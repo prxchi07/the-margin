@@ -10,7 +10,7 @@ const inputClasses =
   "rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent";
 
 export default function DeckList() {
-  const { decks, cards, addDeck } = useFlashcards();
+  const { decks, cards, loading, addDeck } = useFlashcards();
   const today = useToday();
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("");
@@ -28,7 +28,7 @@ export default function DeckList() {
     setError("");
   }
 
-  if (today === null) {
+  if (today === null || loading) {
     return <p className="text-sm text-text-muted">Loading your decks…</p>;
   }
 
@@ -73,7 +73,8 @@ export default function DeckList() {
             {totalDue === 0 ? "No cards due today." : `${totalDue} ${totalDue === 1 ? "card" : "cards"} due today across all decks.`}
           </p>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {decks.map((deck) => {
+            {/* oldest deck first; Firestore doesn't keep insertion order */}
+            {[...decks].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)).map((deck) => {
               const deckCards = cards.filter((card) => card.deckId === deck.id);
               const dueCount = deckCards.filter((card) => isDue(card, today)).length;
               const newCount = deckCards.filter(isNew).length;

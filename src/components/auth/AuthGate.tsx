@@ -1,0 +1,81 @@
+"use client";
+
+import { useState } from "react";
+import { FirebaseError } from "firebase/app";
+import { isFirebaseConfigured, usingEmulators } from "@/lib/firebase";
+import { useAuth } from "./AuthProvider";
+
+/*
+  Shows the page only to signed-in users; everyone else sees the sign-in
+  screen. (Real protection is in firestore.rules — this is the friendly
+  front door.)
+
+  The page itself is ALWAYS rendered, just hidden until you're signed in:
+  Next.js checks during development that every page can render, and
+  dropping it entirely makes that check fail. That's safe because the data
+  hooks don't load anything without a signed-in user.
+*/
+export default function AuthGate({ children }: { children: React.ReactNode }) {
+  const { user, loading, signInWithGoogle, signInAsTestUser } = useAuth();
+  const [error, setError] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
+
+  const signedIn = isFirebaseConfigured && !loading && user !== null;
+
+  async function handleSignIn() {
+    setSigningIn(true);
+    setError("");
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      // Closing the pop-up isn't really an error, so stay quiet about it
+      const closedByUser = err instanceof FirebaseError && err.code === "auth/popup-closed-by-user";
+      if (!closedByUser) setError("Couldn't sign in. Check your connection and try again.");
+    } finally {
+      setSigningIn(false); // "finally" runs whether it worked or failed, like in Java
+    }
+  }
+
+  let notice: React.ReactNode = null;
+  if (!isFirebaseConfigured) {
+    notice = (
+      <div className="mx-auto mt-16 max-w-md rounded-card border border-border bg-surface p-6 text-sm">
+        <p className="font-medium">Firebase isn&apos;t set up yet</p>
+        <p className="mt-2 text-text-muted">
+          Create a <code>.env.local</code> file with your Firebase web config (see PROGRESS.md), then reload.
+        </p>
+      </div>
+    );
+  } else if (loading) {
+    notice = <p className="mt-16 text-center text-sm text-text-muted">Checking your account…</p>;
+  } else if (!user) {
+    notice = (
+      <div className="mx-auto mt-16 max-w-sm rounded-card border border-border bg-surface p-8 text-center">
+        <p className="text-xl font-semibold">StudyHub</p>
+        <p className="mt-2 text-sm text-text-muted">Your tasks, focus time and flashcards, synced across your devices.</p>
+        <button
+          type="button"
+          onClick={handleSignIn}
+          disabled={signingIn}
+          className="mt-6 w-full rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+        >
+          {signingIn ? "Opening Google…" : "Continue with Google"}
+        </button>
+        {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+        {/* Only exists when running against the local emulators, never in the real app */}
+        {usingEmulators && (
+          <button type="button" onClick={signInAsTestUser} className="mt-3 text-xs text-text-muted hover:text-text">
+            Emulator: sign in as test user
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {notice}
+      <div hidden={!signedIn}>{children}</div>
+    </>
+  );
+}

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Sidebar from "@/components/Sidebar";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import AuthGate from "@/components/auth/AuthGate";
+import ImportLocalData from "@/components/auth/ImportLocalData";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,16 +31,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full font-sans">
-        {/* The sidebar reads the current URL. Next.js asks for a Suspense
-            boundary around such components so the rest of the page can
-            still be prerendered if a future route's URL isn't known at build time. */}
-        <Suspense fallback={null}>
-          <Sidebar />
-        </Suspense>
-        {/* pb-20 leaves room for the phone bottom bar so it never covers content */}
-        <main className="min-w-0 flex-1 p-6 pb-20 md:p-8">
-          <div className="mx-auto max-w-4xl">{children}</div>
-        </main>
+        {/* AuthProvider makes the signed-in user available to every component */}
+        <AuthProvider>
+          {/* The sidebar reads the current URL. Next.js asks for a Suspense
+              boundary around such components so the rest of the page can
+              still be prerendered if a future route's URL isn't known at build time. */}
+          <Suspense fallback={null}>
+            <Sidebar />
+          </Suspense>
+          {/* pb-20 leaves room for the phone bottom bar so it never covers content */}
+          <main className="min-w-0 flex-1 p-6 pb-20 md:p-8">
+            <div className="mx-auto max-w-4xl">
+              {/* Pages only show once you're signed in */}
+              <AuthGate>
+                <ImportLocalData />
+                {children}
+              </AuthGate>
+            </div>
+          </main>
+        </AuthProvider>
       </body>
     </html>
   );

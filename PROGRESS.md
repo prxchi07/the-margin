@@ -3,7 +3,9 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
-**Phase 1 — done.** Next: Phase 2 (Firebase). Decided 2026-12-01: Firebase before AI flashcards.
+**Phase 1 — done. Phase 2 chunk A (accounts + cloud data) — built and tested on the Firebase emulators;
+waiting on the user's real Firebase project for a final real-Google sign-in check.**
+Decided 2026-12-01: Firebase before AI flashcards.
 
 | Phase 1 step | Status |
 |---|---|
@@ -15,20 +17,27 @@ Read this with `PLAN.md` at the start of each session. Newest entries at the top
 | Dashboard wired to real data | ✅ Done |
 
 ## Next steps
-**Phase 2, chunk A — accounts and cloud data** (waiting on the user's Firebase console steps + install OK):
-1. User: Firebase project, Web app, Google sign-in, Firestore (region asia-south1), budget alert,
-   config values into `.env.local` (never committed).
-2. Install `firebase` (web SDK) and `firebase-tools` (CLI, dev dependency) — needs OK.
-3. `src/lib/firebase.ts` (init from `NEXT_PUBLIC_FIREBASE_*` env vars), auth context + `useAuth`,
-   sign-in screen, account menu in the sidebar.
-4. Firestore data hooks replacing localStorage for tasks, focus sessions, timer settings, decks, cards
-   (`users/{uid}/…` as in PLAN.md §7). Keep the *running* timer state on the device.
-5. One-time "import from this browser" for existing localStorage data.
-6. `firestore.rules` (only your own `users/{uid}/**`; `usage` read-only), deployed with the CLI.
+**Phase 2, chunk A — remaining (user steps first):**
+1. User: Firebase console — project `studyhub`, Web app, Google sign-in enabled, Firestore in
+   asia-south1 (production mode), budget alert; create `.env.local` with the 6 `NEXT_PUBLIC_FIREBASE_*` values.
+2. User: `npx firebase login`, then deploy rules:
+   `npx firebase deploy --only firestore:rules --project <project-id>`.
+3. Then check with the real project: Google sign-in pop-up (only thing not testable in the emulator run),
+   import, and that the Firestore console shows `users/{uid}/…`.
+4. Mobile: no sign-out on phones yet (account menu is desktop sidebar only) — add with the Settings page.
 **Chunk B:** onboarding flow + field-profile system. **Also pending:** test setup (Vitest) and turning the
 SM-2 throwaway checks into real unit tests.
 
 ## Open issues / to decide
+- Import banner: the "handled" flag is per account, so on a SHARED computer a second person signing in
+  would be offered the first person's old browser data. Fine for personal laptops; consider clearing the
+  browser copy after a successful import, or asking "Is this your data?".
+- The Google sign-in pop-up itself hasn't been clicked through (the test pane can't do pop-ups) — check
+  with the real project. Consider a redirect fallback if pop-ups are blocked on phones.
+- `npm audit`: 4 "high" in `@grpc/grpc-js` (pulled in by Firestore, used only when Firestore runs in
+  Node.js — not in this browser app). Only "fix" is downgrading Firebase to 2022's v9 — not done. Recheck
+  when Firebase updates. The other 15 moderate are in dev tools (`firebase-tools`).
+- Stray `~/package-lock.json` in the home folder makes Next print a warning; harmless (ask before deleting).
 - Flashcards: "Delete card" / "Delete deck" confirmations weren't clicked by automation — check by hand.
 - Flashcards: opening a deck URL directly (reload on `/flashcards/<id>`) worked only after a manual nudge in
   the hidden test pane (see log). Confirm it loads normally in a real, visible browser tab.
@@ -47,6 +56,49 @@ SM-2 throwaway checks into real unit tests.
 ---
 
 ## Log
+
+### 2026-12-01 — Phase 2A tested on Firebase emulators
+**Done**
+- Emulator support: `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true` connects to local Auth/Firestore; emulator
+  config in `firebase.json`; emulator-only "sign in as test user" (anonymous) button. Recipe in CLAUDE.md.
+- Security rules, 10/10 checks passed: own read/write/delete OK; other user read/write/list → 403;
+  signed-out → 403; writing `usage` → 403; writing outside `users/` → 403.
+- App against emulators: sign-in, import banner (correct counts) → data in Firestore, dashboard from
+  Firestore, tasks add/complete/delete, a task written "from another device" appeared live without reload,
+  deck + cards + review saved (reps/interval/due), deck delete removed its cards only, timer settings doc
+  saved, sign-out → second user sees none of the first user's data. No permission errors in the console.
+- Bug fixed: preset buttons saved their `label` into timer settings (spread copied every field).
+
+**Lessons**
+- The Claude browser pane opens sign-in pop-ups in the same tab, which breaks `signInWithPopup` there.
+- macOS `sed` has no `\b`; use `perl -pi -e` for word-boundary replacements.
+- Don't name a non-hook value `useX` — it reads like a React hook (`usingEmulators`).
+
+### 2026-12-01 — Phase 2A: Firebase sign-in and Firestore data (untested against a real project)
+**Done**
+- Installed `firebase` 13.4 and `firebase-tools` 15.37 (dev).
+- `src/lib/firebase.ts` — lazy, browser-only init; Firestore with persistent offline cache shared by tabs.
+- Auth: `AuthProvider` + `useAuth` (Google pop-up sign-in), `AuthGate` (setup notice / checking /
+  sign-in screen), `AccountMenu` in the desktop sidebar.
+- Data: `useUserCollection`, `useUserDoc`, `useStudyData` (tasks, focus sessions, timer settings),
+  `useFlashcards` rewritten on Firestore (deck delete = batched delete of deck + its cards).
+  Tasks, Focus, Flashcards and Dashboard switched over with loading states; lists now sorted explicitly
+  (Firestore doesn't keep insertion order). Running timer stays in localStorage (device-only).
+- `ImportLocalData` banner: batch-imports Phase 1 browser data into the account once (copy kept as backup).
+- `firestore.rules` + `firebase.json`; `.gitignore` covers Firebase CLI logs.
+- Verified: lint, type check, build; in the browser without `.env.local`, every page shows the setup notice
+  and there are no errors. Sign-in and Firestore NOT tested yet (needs the user's Firebase project).
+
+**Decisions / lessons**
+- Firebase web config is public by design; security = `firestore.rules`.
+- Next's dev "instant navigation" check fails if a layout drops a page; `AuthGate` renders pages hidden
+  instead. (`export const instant = false` on the root layout wouldn't cover navigation between pages.)
+- `useUserCollection` tags its data with uid + collection so a different account never sees stale data.
+
+**Concepts learned**
+- React context, async/await + try/catch/finally, Firebase Auth, Firestore documents/collections,
+  `onSnapshot` real-time listeners, batched writes, offline cache / latency compensation, security rules,
+  `NEXT_PUBLIC_` env vars, bounded generics (`T extends { id: string }`).
 
 ### 2026-12-01 — Dashboard (Phase 1 complete)
 **Done**

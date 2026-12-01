@@ -1,30 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useFocusSessions, useTasks } from "@/hooks/useStudyData";
 import { useFlashcards } from "@/hooks/useFlashcards";
 import { useToday } from "@/hooks/useToday";
 import type { Task } from "@/lib/tasks";
-import type { FocusSession } from "@/lib/timer";
 import { formatMinutes } from "@/lib/timer";
 import { completeTask, isOverdue, matchesFilter, sortTasks } from "@/lib/tasks";
 import { isDue } from "@/lib/flashcards";
 import { focusMinutesOn, focusStreak, formatLongDate } from "@/lib/stats";
 import { formatDueLabel } from "@/lib/dates";
 
-const NO_TASKS: Task[] = [];
-const NO_SESSIONS: FocusSession[] = [];
 const MAX_TASKS_SHOWN = 5;
 
 export default function Dashboard() {
   // The dashboard only READS the same saved data the other pages write
   // (plus ticking off tasks), so it's always in sync with them.
-  const [tasks, setTasks] = useLocalStorage<Task[]>("studyhub.tasks", NO_TASKS);
-  const [sessions] = useLocalStorage<FocusSession[]>("studyhub.focusSessions", NO_SESSIONS);
-  const { decks, cards } = useFlashcards();
+  const { tasks, loading: tasksLoading, saveTask } = useTasks();
+  const { sessions, loading: sessionsLoading } = useFocusSessions();
+  const { decks, cards, loading: cardsLoading } = useFlashcards();
   const today = useToday();
 
-  if (today === null) {
+  if (today === null || tasksLoading || sessionsLoading || cardsLoading) {
     return <p className="text-sm text-text-muted">Loading your day…</p>;
   }
 
@@ -41,7 +38,7 @@ export default function Dashboard() {
   // An arrow function created AFTER the null check: TypeScript knows "today" is a
   // string here. (A normal `function` is "hoisted" to the top, so it wouldn't know.)
   const toggleTask = (task: Task) => {
-    setTasks(tasks.map((t) => (t.id === task.id ? completeTask(task, today) : t)));
+    saveTask(completeTask(task, today));
   };
 
   const stats = [

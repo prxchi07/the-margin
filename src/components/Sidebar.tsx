@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navItems } from "@/config/navigation";
+import AccountMenu from "@/components/auth/AccountMenu";
 
 export default function Sidebar() {
   const pathname = usePathname(); // e.g. "/tasks"
@@ -29,6 +30,7 @@ export default function Sidebar() {
             {item.label}
           </Link>
         ))}
+        <AccountMenu />
       </nav>
 
       {/* Phones: bar fixed to the bottom of the screen */}

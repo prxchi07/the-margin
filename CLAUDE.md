@@ -16,8 +16,8 @@ student learning as we go, so code must stay readable and explainable line by li
 - Next.js 16 (App Router, `src/` dir, Cache Components + Partial Prefetching on in `next.config.ts`),
   React 19, TypeScript (strict), Tailwind CSS 4 (configured in CSS, no tailwind.config file).
 - This Next.js is newer than most training data: read `node_modules/next/dist/docs/` before using an API.
-- Phase 1 stores data in the browser (localStorage). Firebase (Auth, Firestore, Storage, App Hosting)
-  arrives in Phase 2. AI in Phase 5, MCP connector in Phase 6.
+- Firebase web SDK (Auth with Google sign-in, Firestore with offline cache). `firebase-tools` CLI is a dev
+  dependency. Storage and App Hosting come later. AI in Phase 5, MCP connector in Phase 6.
 
 ## Commands
 - `npm run dev` — dev server on http://localhost:3000
@@ -31,8 +31,18 @@ Verify with lint + type check + build, and check the page in the browser, before
   `layout.tsx` wraps every page (sidebar lives there).
 - `src/components/` — reusable UI pieces (Sidebar, PageHeader, …).
 - `src/config/` — data that drives the UI (e.g. `navigation.ts`); later field profiles and themes.
-- `src/hooks/` — React hooks: `useLocalStorage<T>(key, fallback)` for saved data (pass a module-level
-  constant as fallback), `useToday()` for the user's date (null on the server — render a placeholder).
+- `src/hooks/` — React hooks. User data lives in **Firestore** under `users/{uid}/…`:
+  `useUserCollection<T>(name)` (live list, `save`/`remove`), `useUserDoc<T>(name, fallback)` (settings doc),
+  named wrappers in `useStudyData.ts` (`useTasks`, `useFocusSessions`, `useTimerSettings`) and
+  `useFlashcards.ts`. Components use the named hooks, never Firestore paths directly.
+  `useLocalStorage<T>` is now only for device-only state (the running timer, import flag).
+  `useToday()` gives the user's date (null on the server — render a placeholder). Every data hook has
+  `loading`; show a placeholder until it's false.
+- `src/lib/firebase.ts` — lazy Firebase init (browser only) from `NEXT_PUBLIC_FIREBASE_*` in `.env.local`.
+  `src/components/auth/` — `AuthProvider`/`useAuth`, `AuthGate` (always renders the page, hidden until signed
+  in — Next's dev validation needs every page rendered), `AccountMenu`, `ImportLocalData`.
+- `firestore.rules` — security rules (owner-only; `usage` read-only). Deploy:
+  `npx firebase deploy --only firestore:rules --project <project-id>` (user must `npx firebase login` first).
 - `src/lib/` — plain logic with no UI (dates, tasks, later SM-2 and attendance maths). Keep these pure and testable.
   Dates are local "YYYY-MM-DD" keys from `src/lib/dates.ts`; never use `toISOString()` for a day.
 - Don't call `new Date()` during render in client components: Next.js fails the build. Use `useToday()` or
@@ -54,6 +64,20 @@ Verify with lint + type check + build, and check the page in the browser, before
 - Ask before commits, pushes, deleting files, and config changes (package.json scripts, tsconfig,
   next.config, .env).
 - Never commit secrets; `.env*` is gitignored.
+
+## Testing against Firebase emulators (no real project needed)
+1. `npx firebase emulators:start --only auth,firestore --project demo-studyhub` (background; Auth 9099,
+   Firestore 8080; data is in memory and disappears when stopped).
+2. Build + serve on another port so the normal dev server on 3000 keeps running:
+   `NEXT_PUBLIC_FIREBASE_API_KEY=fake-api-key NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=demo-studyhub.firebaseapp.com
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-studyhub NEXT_PUBLIC_FIREBASE_APP_ID=demo-app
+   NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true npm run build && npx next start -p 3001`
+3. In the app, use "Emulator: sign in as test user" (the Claude browser pane can't do sign-in pop-ups).
+4. Inspect data with the REST API and the emulator-only admin token `Authorization: Bearer owner`:
+   `curl 'http://127.0.0.1:8080/v1/projects/demo-studyhub/databases/(default)/documents/users/<uid>/tasks' -H 'Authorization: Bearer owner'`
+5. Rules: create users via `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key`
+   and use their `idToken` as `Authorization: Bearer <idToken>`.
+6. Afterwards: stop 3001 and the emulators, then run a normal `npm run build` (the emulator build replaces `.next`).
 
 ## Known quirks
 - After adding a new route, run `npm run build` before `npx tsc --noEmit` (route types like

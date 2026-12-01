@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Firestore security rules — the REAL protection for everyone's data.
+// They run on Google's servers, so they can't be bypassed from the browser.
+// Anything not explicitly allowed below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Is the person making the request signed in as this user?
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Your own profile document: users/{yourId}
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Your own collections: users/{yourId}/tasks/…, /cards/…, /settings/…, etc.
+    match /users/{userId}/{collectionName}/{docId} {
+      allow read: if isOwner(userId);
+      // "usage" (AI request counts, Phase 5) is written only by the server,
+      // so nobody can raise their own AI limit from the browser.
+      allow write: if isOwner(userId) && collectionName != 'usage';
+    }
+  }
+}

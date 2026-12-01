@@ -21,12 +21,12 @@ type DeckViewProps = {
 export default function DeckView({ params }: DeckViewProps) {
   const { deckId } = use(params);
   const router = useRouter();
-  const { decks, cards, addCard, updateCard, deleteCard, deleteDeck } = useFlashcards();
+  const { decks, cards, loading, addCard, updateCard, deleteCard, deleteDeck } = useFlashcards();
   const today = useToday();
   // When a review starts we freeze the list of due cards for that session
   const [reviewCards, setReviewCards] = useState<Card[] | null>(null);
 
-  if (today === null) {
+  if (today === null || loading) {
     return <p className="text-sm text-text-muted">Loading deck…</p>;
   }
 
@@ -42,7 +42,9 @@ export default function DeckView({ params }: DeckViewProps) {
     );
   }
 
-  const deckCards = cards.filter((card) => card.deckId === deckId);
+  const deckCards = cards
+    .filter((card) => card.deckId === deckId)
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)); // in the order you added them
   const due = dueCards(deckCards, today);
 
   if (reviewCards !== null) {

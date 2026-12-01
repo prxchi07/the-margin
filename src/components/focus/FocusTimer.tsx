@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
-import type { Task } from "@/lib/tasks";
+import { useFocusSessions, useTasks, useTimerSettings } from "@/hooks/useStudyData";
 import type { FocusSession, Phase, TimerSettings, TimerState } from "@/lib/timer";
 import {
   DEFAULT_TIMER_SETTINGS,
@@ -22,19 +22,18 @@ import TimerRing from "./TimerRing";
 import TimerSettingsPanel from "./TimerSettingsPanel";
 import TodaySessions from "./TodaySessions";
 
-// Constant fallbacks (see the note in useLocalStorage)
+// Constant fallback for the device-only timer state (see the note in useLocalStorage)
 const INITIAL_TIMER: TimerState = createTimer(DEFAULT_TIMER_SETTINGS);
-const NO_SESSIONS: FocusSession[] = [];
-const NO_TASKS: Task[] = [];
 const PHASES: Phase[] = ["focus", "shortBreak", "longBreak"];
 
 export default function FocusTimer() {
-  // Everything is saved in the browser, so a running timer survives
-  // switching pages or reloading.
-  const [settings, setSettings] = useLocalStorage<TimerSettings>("studyhub.timerSettings", DEFAULT_TIMER_SETTINGS);
+  // Settings, sessions and tasks live in Firestore (synced across devices).
+  // The RUNNING timer stays on this device: a countdown belongs to the
+  // laptop or phone it's running on.
+  const { settings, saveSettings } = useTimerSettings();
   const [timer, setTimer] = useLocalStorage<TimerState>("studyhub.timer", INITIAL_TIMER);
-  const [sessions, setSessions] = useLocalStorage<FocusSession[]>("studyhub.focusSessions", NO_SESSIONS);
-  const [tasks] = useLocalStorage<Task[]>("studyhub.tasks", NO_TASKS);
+  const { sessions, addSession } = useFocusSessions();
+  const { tasks } = useTasks();
   const today = useToday();
 
   // "now" only exists to make the clock re-render while running. It's null
@@ -59,7 +58,7 @@ export default function FocusTimer() {
       taskTitle: selectedTask?.title ?? "",
       subject: selectedTask?.subject ?? "",
     };
-    setSessions([...sessions, session]);
+    addSession(session);
   }
 
   /** Move on from the current phase: log focus time, then go to the next phase. */
@@ -129,7 +128,7 @@ export default function FocusTimer() {
   }
 
   function handleSettingsChange(newSettings: TimerSettings) {
-    setSettings(newSettings);
+    saveSettings(newSettings);
     // Apply new lengths straight away if nothing is in progress
     if (timer.status === "idle") {
       setTimer(switchPhase(timer, timer.phase, newSettings, null));

@@ -22,8 +22,8 @@ export default function TodaySessions({ sessions }: TodaySessionsProps) {
         <p className="py-2 text-sm text-text-muted">Finish a focus session and it will be logged here.</p>
       ) : (
         <ul>
-          {/* newest first: copy the array, then reverse the copy */}
-          {[...sessions].reverse().map((session) => (
+          {/* newest first (ISO timestamps sort correctly as text) */}
+          {[...sessions].sort((a, b) => (a.endedAt < b.endedAt ? 1 : -1)).map((session) => (
             <li key={session.id} className="flex justify-between gap-3 border-b border-border py-2 text-sm last:border-b-0">
               <span className="min-w-0 truncate">
                 {session.taskTitle || "Unlabelled session"}

@@ -80,7 +80,15 @@ export default function TimerSettingsPanel({ settings, onChange }: TimerSettings
           <button
             key={preset.label}
             type="button"
-            onClick={() => onChange({ ...settings, ...preset })}
+            // Copy only the three lengths: spreading the whole preset would also save its "label"
+            onClick={() =>
+              onChange({
+                ...settings,
+                focusMinutes: preset.focusMinutes,
+                shortBreakMinutes: preset.shortBreakMinutes,
+                longBreakMinutes: preset.longBreakMinutes,
+              })
+            }
             className={chipClasses(matchingPreset?.label === preset.label)}
           >
             {preset.label}

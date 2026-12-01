@@ -1,16 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
-import type { NewTaskInput, Task, TaskFilter } from "@/lib/tasks";
+import { useTasks } from "@/hooks/useStudyData";
+import type { NewTaskInput, TaskFilter } from "@/lib/tasks";
 import { createTask, matchesFilter, sortTasks } from "@/lib/tasks";
 import { useToday } from "@/hooks/useToday";
 import AddTaskForm from "./AddTaskForm";
 import TaskItem from "./TaskItem";
-
-// Defined outside the component so it's the same array every render
-// (see the note on "fallback" in useLocalStorage).
-const NO_TASKS: Task[] = [];
 
 const filters: { id: TaskFilter; label: string }[] = [
   { id: "today", label: "Today" },
@@ -29,27 +25,18 @@ const emptyMessages: Record<TaskFilter, string> = {
 };
 
 export default function TaskList() {
-  const [tasks, setTasks] = useLocalStorage<Task[]>("studyhub.tasks", NO_TASKS);
+  // Each task is its own Firestore document: saving one task only writes that task.
+  const { tasks, loading, saveTask, deleteTask } = useTasks();
   const [filter, setFilter] = useState<TaskFilter>("today");
   const today = useToday(); // null until the page is running in the browser
 
-  // The list only changes through these three functions,
-  // and each one saves a new array (never edits the old one).
   function addTask(input: NewTaskInput) {
-    setTasks([...tasks, createTask(input)]);
+    saveTask(createTask(input));
   }
 
-  function updateTask(updated: Task) {
-    setTasks(tasks.map((task) => (task.id === updated.id ? updated : task)));
-  }
-
-  function deleteTask(id: string) {
-    setTasks(tasks.filter((task) => task.id !== id));
-  }
-
-  // Before the browser takes over we don't know the date (or the saved tasks),
-  // so show a quiet placeholder for that split second instead of wrong data.
-  if (today === null) {
+  // Until we know the date and the tasks have arrived from Firestore,
+  // show a quiet placeholder instead of an empty (wrong) list.
+  if (today === null || loading) {
     return <p className="text-sm text-text-muted">Loading your tasks…</p>;
   }
 
@@ -90,7 +77,7 @@ export default function TaskList() {
           <ul>
             {visibleTasks.map((task) => (
               // "key" helps React track which row is which when the list changes
-              <TaskItem key={task.id} task={task} today={today} onChange={updateTask} onDelete={deleteTask} />
+              <TaskItem key={task.id} task={task} today={today} onChange={saveTask} onDelete={deleteTask} />
             ))}
           </ul>
         )}
