@@ -31,7 +31,12 @@ Verify with lint + type check + build, and check the page in the browser, before
   `layout.tsx` wraps every page (sidebar lives there).
 - `src/components/` — reusable UI pieces (Sidebar, PageHeader, …).
 - `src/config/` — data that drives the UI (e.g. `navigation.ts`); later field profiles and themes.
-- `src/lib/` — plain logic with no UI (storage helpers, SM-2, attendance maths). Keep these pure and testable.
+- `src/hooks/` — React hooks: `useLocalStorage<T>(key, fallback)` for saved data (pass a module-level
+  constant as fallback), `useToday()` for the user's date (null on the server — render a placeholder).
+- `src/lib/` — plain logic with no UI (dates, tasks, later SM-2 and attendance maths). Keep these pure and testable.
+  Dates are local "YYYY-MM-DD" keys from `src/lib/dates.ts`; never use `toISOString()` for a day.
+- Don't call `new Date()` during render in client components: Next.js fails the build. Use `useToday()` or
+  read the time inside event handlers.
 - Imports use `@/` for `src/` (e.g. `@/components/Sidebar`).
 
 ## Conventions
