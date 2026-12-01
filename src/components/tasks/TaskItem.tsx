@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Priority, Task } from "@/lib/tasks";
 import { completeTask, createSubtask, isOverdue, reopenTask } from "@/lib/tasks";
 import { formatDueLabel } from "@/lib/dates";
+import { useChainedEdits } from "@/hooks/useChainedEdits";
 
 type TaskItemProps = {
   task: Task;
@@ -26,26 +27,36 @@ export default function TaskItem({ task, today, onChange, onDelete }: TaskItemPr
   const overdue = isOverdue(task, today);
   const doneSubtasks = task.subtasks.filter((subtask) => subtask.done).length;
 
+  // Quick clicks (e.g. ticking two subtasks) build on each other instead of
+  // on a task value that hasn't come back from the database yet
+  const chain = useChainedEdits(task);
+  function apply(change: (current: Task) => Task) {
+    onChange(chain(change));
+  }
+
   function toggleDone() {
-    onChange(task.done ? reopenTask(task) : completeTask(task, today));
+    apply((current) => (current.done ? reopenTask(current) : completeTask(current, today)));
   }
 
   function toggleSubtask(subtaskId: string) {
-    const subtasks = task.subtasks.map((subtask) =>
-      subtask.id === subtaskId ? { ...subtask, done: !subtask.done } : subtask,
-    );
-    onChange({ ...task, subtasks });
+    apply((current) => ({
+      ...current,
+      subtasks: current.subtasks.map((subtask) =>
+        subtask.id === subtaskId ? { ...subtask, done: !subtask.done } : subtask,
+      ),
+    }));
   }
 
   function addSubtask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (newSubtask.trim() === "") return;
-    onChange({ ...task, subtasks: [...task.subtasks, createSubtask(newSubtask)] });
+    const subtask = createSubtask(newSubtask);
+    apply((current) => ({ ...current, subtasks: [...current.subtasks, subtask] }));
     setNewSubtask("");
   }
 
   function deleteSubtask(subtaskId: string) {
-    onChange({ ...task, subtasks: task.subtasks.filter((subtask) => subtask.id !== subtaskId) });
+    apply((current) => ({ ...current, subtasks: current.subtasks.filter((subtask) => subtask.id !== subtaskId) }));
   }
 
   function handleDelete() {

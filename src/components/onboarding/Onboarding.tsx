@@ -153,7 +153,9 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
               Year
               <input value={draft.year} onChange={(e) => update({ year: e.target.value })} placeholder="2nd year" className={inputClasses} />
             </label>
-            <p className="text-xs text-text-muted">You&apos;ll add your subjects and syllabus on the Subjects page (coming soon).</p>
+            <p className="text-xs text-text-muted">
+              After setup, add your subjects on the Subjects page and your weekly timetable on the Attendance page.
+            </p>
           </div>
         )}
 

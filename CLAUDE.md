@@ -39,6 +39,11 @@ Verify with lint + type check + build, and check the page in the browser, before
   `useUserCollection<T>(name)` (live list, `save`/`remove`), `useUserDoc<T>(name, fallback)` (settings doc),
   named wrappers in `useStudyData.ts` (`useTasks`, `useFocusSessions`, `useTimerSettings`) and
   `useFlashcards.ts`. Components use the named hooks, never Firestore paths directly.
+  Phase 3: `useSubjects` (`addSubject` = save, `updateSubject(id, changes)` = merge — NEVER save a whole
+  subject, it would overwrite the attendance counters), `useTimetable`, `useAttendanceRecords`, and
+  `useAttendanceActions` (record + counter changes in one batch using `increment()`).
+  `useChainedEdits(value)` — use it for any edit computed from a value shown on screen (lists inside a
+  document, task fields) so quick successive edits don't lose each other.
   `useLocalStorage<T>` is now only for device-only state (the running timer, import flag).
   `useToday()` gives the user's date (null on the server — render a placeholder). Every data hook has
   `loading`; show a placeholder until it's false.

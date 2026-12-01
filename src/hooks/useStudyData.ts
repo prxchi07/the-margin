@@ -6,6 +6,9 @@ import type { Task } from "@/lib/tasks";
 import type { FocusSession, TimerSettings } from "@/lib/timer";
 import { DEFAULT_TIMER_SETTINGS } from "@/lib/timer";
 import type { Profile } from "@/lib/profile";
+import type { Subject } from "@/lib/subjects";
+import type { TimetableSlot } from "@/lib/timetable";
+import type { AttendanceRecord } from "@/lib/attendance";
 import { DEFAULT_PROFILE } from "@/lib/profile";
 
 /*
@@ -21,6 +24,23 @@ export function useTasks() {
 export function useFocusSessions() {
   const { items, loading, save } = useUserCollection<FocusSession>("focusSessions");
   return { sessions: items, loading, addSession: save };
+}
+
+export function useSubjects() {
+  const { items, loading, save, update } = useUserCollection<Subject>("subjects");
+  // Creating uses save (whole new doc). Editing uses update (only the changed
+  // fields), so an edit can never overwrite the attendance counters.
+  return { subjects: items, loading, addSubject: save, updateSubject: update };
+}
+
+export function useTimetable() {
+  const { items, loading, save, remove } = useUserCollection<TimetableSlot>("timetable");
+  return { slots: items, loading, addSlot: save, deleteSlot: remove };
+}
+
+export function useAttendanceRecords() {
+  const { items, loading } = useUserCollection<AttendanceRecord>("attendance");
+  return { records: items, loading };
 }
 
 export function useProfile() {

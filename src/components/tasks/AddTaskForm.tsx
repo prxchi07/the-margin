@@ -6,12 +6,13 @@ import type { NewTaskInput, Priority, Repeat } from "@/lib/tasks";
 type AddTaskFormProps = {
   onAdd: (input: NewTaskInput) => void; // the parent decides what "adding" means
   today: string; // used as the default due date
+  subjectNames: string[]; // your subjects, suggested while typing
 };
 
 const inputClasses =
   "rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent";
 
-export default function AddTaskForm({ onAdd, today }: AddTaskFormProps) {
+export default function AddTaskForm({ onAdd, today, subjectNames }: AddTaskFormProps) {
   // Each form field is "controlled": React state holds its value.
   const [title, setTitle] = useState("");
   const [dueDate, setDueDate] = useState(today);
@@ -84,8 +85,14 @@ export default function AddTaskForm({ onAdd, today }: AddTaskFormProps) {
             onChange={(event) => setSubject(event.target.value)}
             placeholder="Subject, e.g. DBMS"
             aria-label="Subject"
+            list="task-subject-options" // links to the <datalist> below: the browser suggests these as you type
             className={`${inputClasses} flex-1`}
           />
+          <datalist id="task-subject-options">
+            {subjectNames.map((subjectName) => (
+              <option key={subjectName} value={subjectName} />
+            ))}
+          </datalist>
           <select
             value={repeat}
             onChange={(event) => setRepeat(event.target.value as Repeat)}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navItems } from "@/config/navigation";
+import { moreItem, navItems } from "@/config/navigation";
 import AccountMenu from "@/components/auth/AccountMenu";
 
 export default function Sidebar() {
@@ -35,12 +35,17 @@ export default function Sidebar() {
 
       {/* Phones: bar fixed to the bottom of the screen */}
       <nav className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-border bg-surface px-1 py-2 md:hidden">
-        {navItems.map((item) => (
-          // Short labels and tighter padding so all tabs fit on a narrow phone
-          <Link key={item.href} href={item.href} className={`${linkClasses(item.href)} px-2`}>
-            {item.shortLabel}
-          </Link>
-        ))}
+        {navItems
+          .filter((item) => item.onPhoneBar)
+          .map((item) => (
+            // Short labels and tighter padding so the tabs fit on a narrow phone
+            <Link key={item.href} href={item.href} className={`${linkClasses(item.href)} px-2`}>
+              {item.shortLabel}
+            </Link>
+          ))}
+        <Link href={moreItem.href} className={`${linkClasses(moreItem.href)} px-2`}>
+          {moreItem.shortLabel}
+        </Link>
       </nav>
     </>
   );

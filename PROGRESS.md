@@ -3,10 +3,11 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
-**Phase 1 — done. Phase 2 — done** (chunk A: accounts + Firestore; chunk B: onboarding, field profiles,
-Settings). Both tested on the Firebase emulators. Real project `studyhub-9a7c9` is set up and rules are
-deployed; the user was finishing `.env.local` (a stray `"` in the API key) — confirm real Google sign-in works.
-**Next: Phase 3 — subjects, syllabus checklist, timetable, attendance + bunk calculator.**
+**Phases 1, 2 and 3 — done.** Phase 3 (subjects, syllabus, timetable, attendance + bunk calculator) tested
+on the Firebase emulators. Real project `studyhub-9a7c9` is set up and rules are deployed; confirm real
+Google sign-in works (the user was fixing a stray `"` in the API key in `.env.local`).
+**Next: Phase 4 — building blocks (templated notes, practice tracker, trackers/kanban, reading list,
+logbook) driven by field profiles, plus a Stats page.**
 Decided 2026-12-01: Firebase before AI flashcards.
 
 | Phase 1 step | Status |
@@ -23,12 +24,11 @@ Decided 2026-12-01: Firebase before AI flashcards.
    Firebase setup facts: web app `studyhub-web`, Firestore `(default)` Standard edition in **nam5 (US)** —
    DECIDED to keep it (location can never change; ~0.2–0.3 s extra per sync, hidden by the offline cache).
    CLI is logged in; rules deployed with `npx firebase deploy --only firestore:rules --project studyhub-9a7c9`.
-2. **Phase 3:** subjects (`users/{uid}/subjects`), syllabus checklist (manual first; PDF→AI in Phase 5),
-   weekly timetable, attendance records + counters, bunk calculator using
-   `subject.minAttendance ?? profile.attendanceRule` (percent → divide by 100), attendance warnings on the
-   dashboard, subject tag on tasks linked to real subjects. Onboarding step 3 then links to Subjects.
+2. **Phase 4** (see PLAN.md §4): the 5 building blocks (`notes`, `practice`, `trackers`, `readings`, `logs`
+   collections, each `kind` + `fields{}`), named per field profile (`trackerLabel`, `noteTemplates`,
+   `practiceKinds`), Stats page (focus hours per day/subject, flashcard accuracy, attendance history).
 3. **Also pending:** test setup (Vitest — ask before installing) and real unit tests for SM-2, attendance
-   maths, tasks, dates.
+   maths (the brute-force check is a good test to keep), tasks, dates, syllabus, timetable.
 
 ## Open issues / to decide
 - Import banner: the "handled" flag is per account, so on a SHARED computer a second person signing in
@@ -58,6 +58,41 @@ Decided 2026-12-01: Firebase before AI flashcards.
 ---
 
 ## Log
+
+### 2026-12-01 — Phase 3: subjects, syllabus, timetable, attendance
+**Done**
+- Logic (`src/lib/`): `attendance.ts` (summary, can-skip / must-attend with an epsilon for float error,
+  levels none/safe/edge/low, floor-rounded %, advice sentence, per-subject rule fallback), `syllabus.ts`
+  (units/topics, immutable add/toggle/remove, progress), `subjects.ts` (Subject type with counters, next exam),
+  `timetable.ts` (slots Mon=0…Sun=6, per-day sorting, deterministic record id `date_slotId`, 12-hour times),
+  `dates.ts` (+ `daysBetween`, `dayOfWeek`).
+- Tested with a throwaway Node script, incl. a brute-force proof that can-skip/must-attend are exactly
+  right for 7 rules × every attended/total up to 60 classes.
+- Data: `useSubjects` (add = save, edit = merge update), `useTimetable`, `useAttendanceRecords`;
+  `useAttendanceActions` writes record + counters in one batch with Firestore `increment()` (re-marking a
+  timetable class replaces its record and adjusts counters by the difference); deleting a subject removes
+  its records and slots. `useUserCollection` gained `update(id, changes)`.
+- Pages: `/subjects` (add with validation, cards with attendance meter, syllabus %, next exam),
+  `/subjects/[subjectId]` (tabs: Syllabus editor, Attendance with extra-class marking + history/remove,
+  Details incl. own min % and exam dates, delete), `/attendance` (mark any day's timetable classes in one tap,
+  all subjects worst-first, weekly timetable editor), `/more` (phone list of all pages).
+- Dashboard: attendance section (classes today, low/edge subjects with advice). Tasks: subject suggestions
+  from your subjects (`<datalist>`). Phone bar: Home, Tasks, Attend, Cards, More.
+- Verified on emulators: subject validation, per-subject 80% rule, timetable incl. end-before-start check,
+  marking + re-marking (no double count), worst-first order, advice maths on screen, extra class + remove
+  (6/7 → 85% → back to 6/6), other-device increment preserved through syllabus/details edits (6/6),
+  dashboard warning, cascade delete, phone layout (no horizontal scroll), no console errors.
+
+**Bug found and fixed:** two quick syllabus edits (or subtask ticks) lost the first edit — the second was
+built from the value before the first had come back from Firestore. New `useChainedEdits` hook: for 2 s after
+your own edit, the next edit builds on your latest result. Used by the syllabus editor, exam dates and task
+rows. Re-tested: three fast topic adds and two fast ticks all saved.
+
+**Concepts learned**
+- Floating-point error and epsilons; why to round percentages down; brute-force testing of formulas;
+  atomic `increment()` vs read-modify-write; batched writes keeping records and counters in sync;
+  deterministic ids for idempotent marking; race conditions between quick UI actions and async saves;
+  `Omit<>`, `flatMap`, computed object keys, `<datalist>`.
 
 ### 2026-12-01 — Phase 2B: onboarding, field profiles, Settings
 **Done**

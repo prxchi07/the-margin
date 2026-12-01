@@ -53,6 +53,17 @@ export function useUserCollection<T extends { id: string }>(name: string) {
     [uid, name],
   );
 
+  /** Change only some fields of one item (merge), leaving its other fields alone. */
+  const update = useCallback(
+    (id: string, changes: Partial<T>) => {
+      if (uid === null) return;
+      setDoc(doc(getDb(), "users", uid, name, id), changes as object, { merge: true }).catch((error) =>
+        console.error(`Could not update ${name}:`, error),
+      );
+    },
+    [uid, name],
+  );
+
   const remove = useCallback(
     (id: string) => {
       if (uid === null) return;
@@ -63,5 +74,5 @@ export function useUserCollection<T extends { id: string }>(name: string) {
     [uid, name],
   );
 
-  return { items, loading, save, remove };
+  return { items, loading, save, update, remove };
 }

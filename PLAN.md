@@ -164,8 +164,9 @@ users/{userId}
   │                                 minAttendance? (overrides attendanceRule),
   │                                 attended, totalClasses (counters),
   │                                 syllabus: { units: [ { title, topics: [ { title, done } ] } ] }
-  ├─ timetable/{slotId}             subjectId, day, start, end, type (lecture | lab)
-  ├─ attendance/{recordId}          subjectId, date, status (present | absent | cancelled)
+  ├─ timetable/{slotId}             subjectId, day (0=Mon…6=Sun), start, end ("HH:MM"), type (lecture | lab | tutorial), room
+  ├─ attendance/{recordId}          subjectId, date, status (present | absent | cancelled), slotId|null
+  │                                 (id = "date_slotId" for timetable classes, so re-marking replaces)
   ├─ tasks/{taskId}                 title, subjectId?, priority, dueDate, status, subtasks[], repeat
   ├─ focusSessions/{sessionId}      startedAt, minutes, subjectId?, taskId?
   ├─ decks/{deckId}                 name, subjectId?, cardCount
@@ -233,9 +234,9 @@ Each phase ends with something working. A "session" ≈ 1–2 hours.
 
 | # | Phase | Outcome | Effort |
 |---|---|---|---|
-| 1 | Setup, layout, design-token system, tasks, focus timer, flashcards + SM-2 (browser storage) | Usable offline study tools | 3–4 sessions |
-| 2 | Firebase Auth + Firestore + security rules; onboarding; field-profile system | Synced, personalised accounts | 2–3 sessions |
-| 3 | Subjects, syllabus checklist, timetable, attendance + bunk calculator | Amity-specific core | 2–3 sessions |
+| 1 | Setup, layout, design-token system, tasks, focus timer, flashcards + SM-2 (browser storage) | Usable offline study tools | ✅ Done |
+| 2 | Firebase Auth + Firestore + security rules; onboarding; field-profile system | Synced, personalised accounts | ✅ Done |
+| 3 | Subjects, syllabus checklist, timetable, attendance + bunk calculator | Amity-specific core | ✅ Done 2026-12-01 |
 | 4 | Building blocks (notes, practice, trackers, readings, logs), dashboard, stats | Everything in one view | 3 sessions |
 | 5 | In-app AI: Gemini → AI adapter + OpenRouter; syllabus PDF → topics; RAG | AI inside StudyHub | 3–4 sessions |
 | 6 | MCP connector: read tools, safe create tools, OAuth | StudyHub inside Claude / ChatGPT | 3 sessions |

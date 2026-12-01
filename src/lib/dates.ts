@@ -32,6 +32,18 @@ export function addDays(dateKey: string, days: number): string {
   return toDateKey(date);
 }
 
+/** Whole days from one date key to another (negative if `to` is earlier). */
+export function daysBetween(from: string, to: string): number {
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  // Math.round handles the odd 23- or 25-hour day around daylight-saving changes
+  return Math.round((fromDateKey(to).getTime() - fromDateKey(from).getTime()) / MS_PER_DAY);
+}
+
+/** Weekday of a date key: 0 = Monday … 6 = Sunday. (JS's getDay() starts at Sunday = 0.) */
+export function dayOfWeek(dateKey: string): number {
+  return (fromDateKey(dateKey).getDay() + 6) % 7;
+}
+
 /** Friendly label for a due date: "Today", "Tomorrow", "Yesterday" or "28 Nov". */
 export function formatDueLabel(dateKey: string, today: string): string {
   if (dateKey === today) return "Today";

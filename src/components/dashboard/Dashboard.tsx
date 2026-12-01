@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useFocusSessions, useTasks } from "@/hooks/useStudyData";
+import { useFocusSessions, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
+import { attendanceAdvice, effectiveRule, formatPercent, summarize } from "@/lib/attendance";
+import { slotsOnDate } from "@/lib/timetable";
 import { useFlashcards } from "@/hooks/useFlashcards";
 import { useToday } from "@/hooks/useToday";
 import type { Task } from "@/lib/tasks";
@@ -22,11 +24,13 @@ export default function Dashboard() {
   const { tasks, loading: tasksLoading, saveTask } = useTasks();
   const { sessions, loading: sessionsLoading } = useFocusSessions();
   const { decks, cards, loading: cardsLoading } = useFlashcards();
+  const { subjects, loading: subjectsLoading } = useSubjects();
+  const { slots } = useTimetable();
   const { profile } = useProfile();
   const field = fieldProfiles[profile.field] ?? fieldProfiles.other; // ?? guards against an unknown saved value
   const today = useToday();
 
-  if (today === null || tasksLoading || sessionsLoading || cardsLoading) {
+  if (today === null || tasksLoading || sessionsLoading || cardsLoading || subjectsLoading) {
     return <p className="text-sm text-text-muted">Loading your day…</p>;
   }
 
@@ -39,6 +43,16 @@ export default function Dashboard() {
   const decksWithDueCards = decks
     .map((deck) => ({ deck, due: cards.filter((card) => card.deckId === deck.id && isDue(card, today)).length }))
     .filter(({ due }) => due > 0);
+
+  // Subjects below or right at their attendance minimum, worst first
+  const attendanceWarnings = subjects
+    .map((subject) => ({
+      subject,
+      summary: summarize(subject.attended, subject.totalClasses, effectiveRule(subject.minAttendance, profile.attendanceRule)),
+    }))
+    .filter(({ summary }) => summary.level === "low" || summary.level === "edge")
+    .sort((a, b) => (a.summary.level === "low" ? 0 : 1) - (b.summary.level === "low" ? 0 : 1)); // "low" before "edge"
+  const classesToday = slotsOnDate(slots, today).filter((slot) => subjects.some((s) => s.id === slot.subjectId)).length;
 
   // An arrow function created AFTER the null check: TypeScript knows "today" is a
   // string here. (A normal `function` is "hoisted" to the top, so it wouldn't know.)
@@ -95,6 +109,37 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
+
+      {/* Attendance: only shown once you've added subjects */}
+      {subjects.length > 0 && (
+        <section className="mb-4 rounded-card border border-border bg-surface p-4">
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="text-sm font-medium">
+              Attendance{classesToday > 0 && <span className="font-normal text-text-muted"> · {classesToday} {classesToday === 1 ? "class" : "classes"} today</span>}
+            </h2>
+            <Link href="/attendance" className="text-xs text-accent">
+              {classesToday > 0 ? "Mark today" : "Open"}
+            </Link>
+          </div>
+          {attendanceWarnings.length === 0 ? (
+            <p className="text-sm text-text-muted">Every subject is above its minimum. Keep it up.</p>
+          ) : (
+            <ul>
+              {attendanceWarnings.map(({ subject, summary }) => (
+                <li key={subject.id} className="border-b border-border last:border-b-0">
+                  <Link href={`/subjects/${subject.id}`} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 text-sm hover:text-accent">
+                    <span>
+                      {subject.name}{" "}
+                      <span className={summary.level === "low" ? "text-danger" : "text-warning"}>{formatPercent(summary.percent)}</span>
+                    </span>
+                    <span className="text-xs text-text-muted">{attendanceAdvice(summary)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[3fr_2fr]">
         {/* Today's tasks, tickable right here */}

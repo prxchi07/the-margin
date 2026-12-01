@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTasks } from "@/hooks/useStudyData";
+import { useSubjects, useTasks } from "@/hooks/useStudyData";
 import type { NewTaskInput, TaskFilter } from "@/lib/tasks";
 import { createTask, matchesFilter, sortTasks } from "@/lib/tasks";
 import { useToday } from "@/hooks/useToday";
@@ -27,6 +27,7 @@ const emptyMessages: Record<TaskFilter, string> = {
 export default function TaskList() {
   // Each task is its own Firestore document: saving one task only writes that task.
   const { tasks, loading, saveTask, deleteTask } = useTasks();
+  const { subjects } = useSubjects();
   const [filter, setFilter] = useState<TaskFilter>("today");
   const today = useToday(); // null until the page is running in the browser
 
@@ -44,7 +45,7 @@ export default function TaskList() {
 
   return (
     <>
-      <AddTaskForm onAdd={addTask} today={today} />
+      <AddTaskForm onAdd={addTask} today={today} subjectNames={subjects.map((s) => s.name).sort()} />
 
       {/* Filter chips, each with a live count */}
       <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Filter tasks">
