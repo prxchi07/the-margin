@@ -50,6 +50,15 @@ Verify with lint + type check + build, and check the page in the browser, before
 - `src/lib/firebase.ts` — lazy Firebase init (browser only) from `NEXT_PUBLIC_FIREBASE_*` in `.env.local`.
   `src/components/auth/` — `AuthProvider`/`useAuth`, `AuthGate` (always renders the page, hidden until signed
   in — Next's dev validation needs every page rendered), `AccountMenu`, `ImportLocalData`.
+- `src/lib/server/` — server-only code (`import "server-only"`): `verifyUser` (checks the Firebase ID token
+  via Identity Toolkit `accounts:lookup`, emulator-aware), `rateLimit` (in-memory daily cap per user,
+  `AI_DAILY_LIMIT`, default 10 — resets on restart; move to Firestore `usage` + Admin SDK when deploying),
+  `gemini.ts` (plain `fetch` to Gemini `generateContent`, JSON mode; `GEMINI_API_KEY`, `GEMINI_MODEL`
+  default `gemini-3.8-flash`; in emulator mode without a key it returns a SAMPLE answer for testing).
+- `src/app/api/import-syllabus/route.ts` — POST route: auth → file checks → quota → Gemini → `cleanExtraction`.
+  `src/lib/syllabusImport.ts` cleans/validates AI output (never trust AI JSON). UI: `SyllabusImport` on the
+  Subjects page with a review step; nothing is saved without the user confirming.
+- Secrets: `GEMINI_API_KEY` must NOT have the `NEXT_PUBLIC_` prefix (that would ship it to browsers).
 - `firestore.rules` — security rules (owner-only; `usage` read-only). Deploy:
   `npx firebase deploy --only firestore:rules --project <project-id>` (user must `npx firebase login` first).
 - `src/lib/` — plain logic with no UI (dates, tasks, later SM-2 and attendance maths). Keep these pure and testable.

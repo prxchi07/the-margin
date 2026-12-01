@@ -9,12 +9,13 @@ import { effectiveRule, summarize } from "@/lib/attendance";
 import { allTopics, progress } from "@/lib/syllabus";
 import { parseAttendanceRule } from "@/lib/profile";
 import AttendanceMeter from "@/components/attendance/AttendanceMeter";
+import SyllabusImport from "./SyllabusImport";
 
 const inputClasses =
   "rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent";
 
 export default function SubjectList() {
-  const { subjects, loading, addSubject } = useSubjects();
+  const { subjects, loading, addSubject, updateSubject } = useSubjects();
   const { profile, loading: profileLoading } = useProfile();
   const today = useToday();
 
@@ -58,6 +59,8 @@ export default function SubjectList() {
 
   return (
     <>
+      {/* Two ways in: AI import (with review) or the manual form below */}
+      <SyllabusImport subjects={subjects} addSubject={addSubject} updateSubject={updateSubject} />
       <form onSubmit={handleAdd} className="mb-6 rounded-card border border-border bg-surface p-4">
         <p className="mb-2 text-sm font-medium">Add a subject</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-6">

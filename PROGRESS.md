@@ -6,6 +6,8 @@ Read this with `PLAN.md` at the start of each session. Newest entries at the top
 **Phases 1, 2 and 3 — done.** Phase 3 (subjects, syllabus, timetable, attendance + bunk calculator) tested
 on the Firebase emulators. Real project `studyhub-9a7c9` is set up and rules are deployed; confirm real
 Google sign-in works (the user was fixing a stray `"` in the API key in `.env.local`).
+**AI syllabus import (moved up from Phase 5) — built and tested on emulators with a sample answer;
+needs the user's `GEMINI_API_KEY` in `.env.local` to try with a real PDF/photo.**
 **Next: Phase 4 — building blocks (templated notes, practice tracker, trackers/kanban, reading list,
 logbook) driven by field profiles, plus a Stats page.**
 Decided 2026-12-01: Firebase before AI flashcards.
@@ -24,10 +26,14 @@ Decided 2026-12-01: Firebase before AI flashcards.
    Firebase setup facts: web app `studyhub-web`, Firestore `(default)` Standard edition in **nam5 (US)** —
    DECIDED to keep it (location can never change; ~0.2–0.3 s extra per sync, hidden by the offline cache).
    CLI is logged in; rules deployed with `npx firebase deploy --only firestore:rules --project studyhub-9a7c9`.
-2. **Phase 4** (see PLAN.md §4): the 5 building blocks (`notes`, `practice`, `trackers`, `readings`, `logs`
+2. **Real AI import test:** user creates a Gemini API key (Google AI Studio), adds `GEMINI_API_KEY=` to
+   `.env.local` (no `NEXT_PUBLIC_`), then imports a real Amizone syllabus PDF and a phone photo. Check the
+   model name still works (`GEMINI_MODEL` to change it) and how accurate units/topics/codes are; tune the
+   prompt in `src/lib/server/gemini.ts` if needed. Possible follow-up: timetable-from-photo import.
+3. **Phase 4** (see PLAN.md §4): the 5 building blocks (`notes`, `practice`, `trackers`, `readings`, `logs`
    collections, each `kind` + `fields{}`), named per field profile (`trackerLabel`, `noteTemplates`,
    `practiceKinds`), Stats page (focus hours per day/subject, flashcard accuracy, attendance history).
-3. **Also pending:** test setup (Vitest — ask before installing) and real unit tests for SM-2, attendance
+4. **Also pending:** test setup (Vitest — ask before installing) and real unit tests for SM-2, attendance
    maths (the brute-force check is a good test to keep), tasks, dates, syllabus, timetable.
 
 ## Open issues / to decide
@@ -58,6 +64,28 @@ Decided 2026-12-01: Firebase before AI flashcards.
 ---
 
 ## Log
+
+### 2026-12-01 — AI syllabus import (PDF or photo) with review
+**Done**
+- Decided: keep manual entry AND add AI import; AI only fills a draft the user reviews and edits.
+- No new packages: Gemini called with `fetch`; ID tokens verified via Identity Toolkit REST.
+- Docs check: ai.google.dev now redirects to aistudio.google.com; `responseSchema` is marked deprecated and
+  the docs didn't clearly confirm the replacement, so we use JSON mode + our own validation, and make the
+  model a setting (`GEMINI_MODEL`, default `gemini-3.8-flash`, marked Stable on the models page).
+- Route `POST /api/import-syllabus` with checks in cheapest-first order; `cleanExtraction` validates AI JSON.
+- `SyllabusImport` UI: upload (PDF/photo, 10 MB) → review (edit name/code/credits, units, topics one per
+  line, untick, "new subject" vs "add units to existing" — auto-matched by code/name) → save via the same
+  functions as manual entry.
+- Tests: cleaning step vs garbage/messy/oversized answers (throwaway script, all pass); API checks on the
+  emulator build — no/fake token 401, .txt 415, 11 MB 413, no file 400, 3 OK then 429 with limit 3,
+  GET 405; UI flow with the sample answer — match to existing subject (case-insensitive code), cleaning
+  visible in review, edits saved, merge added 9 topics without a duplicate subject; no console errors.
+- NOT yet tested with the real Gemini API (no key yet).
+
+**Concepts learned**
+- Route Handlers (server API), HTTP status codes (400/401/405/413/415/429/502), verifying ID tokens on the
+  server, keeping secrets out of `NEXT_PUBLIC_`, multimodal AI input as base64, JSON mode, validating
+  untrusted AI output, rate limiting, human-in-the-loop design, `server-only`.
 
 ### 2026-12-01 — Phase 3: subjects, syllabus, timetable, attendance
 **Done**
