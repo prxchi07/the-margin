@@ -1,10 +1,10 @@
 "use client";
 
-import { doc, writeBatch } from "firebase/firestore";
+import { doc, increment, setDoc, writeBatch } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useUserCollection } from "@/hooks/useUserCollection";
-import type { Card, Deck } from "@/lib/flashcards";
+import type { Card, Deck, ReviewDay } from "@/lib/flashcards";
 
 // Firestore allows at most 500 writes in one batch; stay safely under it.
 const BATCH_LIMIT = 400;
@@ -18,6 +18,16 @@ export function useFlashcards() {
   const { user } = useAuth();
   const decks = useUserCollection<Deck>("decks");
   const cards = useUserCollection<Card>("cards");
+  const reviewDays = useUserCollection<ReviewDay>("reviewDays");
+
+  /** Count one review in today's totals (for the Stats page). increment() is safe across devices. */
+  function recordReview(dateKey: string, remembered: boolean) {
+    if (!user) return;
+    const ref = doc(getDb(), "users", user.uid, "reviewDays", dateKey);
+    setDoc(ref, { id: dateKey, reviews: increment(1), remembered: increment(remembered ? 1 : 0) }, { merge: true }).catch((error) =>
+      console.error("Could not record review:", error),
+    );
+  }
 
   async function deleteDeck(deckId: string) {
     if (!user) return;
@@ -37,11 +47,13 @@ export function useFlashcards() {
   return {
     decks: decks.items,
     cards: cards.items,
+    reviewDays: reviewDays.items,
     loading: decks.loading || cards.loading,
     addDeck: decks.save,
     deleteDeck,
     addCard: cards.save,
     updateCard: cards.save,
     deleteCard: cards.remove,
+    recordReview,
   };
 }

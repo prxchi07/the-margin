@@ -10,6 +10,7 @@ import type { Subject } from "@/lib/subjects";
 import type { TimetableSlot } from "@/lib/timetable";
 import type { AttendanceRecord } from "@/lib/attendance";
 import { DEFAULT_PROFILE } from "@/lib/profile";
+import type { BoardItem, LogEntry, Note, PracticeLog, Reading } from "@/lib/blocks";
 
 /*
   Named hooks for each kind of data, so components say what they want
@@ -51,4 +52,32 @@ export function useProfile() {
 export function useTimerSettings() {
   const { value, loading, save } = useUserDoc<TimerSettings>("timer", DEFAULT_TIMER_SETTINGS);
   return { settings: value, loading, saveSettings: save };
+}
+
+// ----- Phase 4 building blocks. Edits use update (merge) so two quick edits
+// to different fields of the same item can't undo each other. -----
+
+export function useNotes() {
+  const { items, loading, save, update, remove } = useUserCollection<Note>("notes");
+  return { notes: items, loading, addNote: save, updateNote: update, deleteNote: remove };
+}
+
+export function usePractice() {
+  const { items, loading, save, remove } = useUserCollection<PracticeLog>("practice");
+  return { logs: items, loading, addLog: save, deleteLog: remove };
+}
+
+export function useBoard() {
+  const { items, loading, save, update, remove } = useUserCollection<BoardItem>("board");
+  return { items, loading, addItem: save, updateItem: update, deleteItem: remove };
+}
+
+export function useReadings() {
+  const { items, loading, save, update, remove } = useUserCollection<Reading>("readings");
+  return { readings: items, loading, addReading: save, updateReading: update, deleteReading: remove };
+}
+
+export function useLogbook() {
+  const { items, loading, save, remove } = useUserCollection<LogEntry>("logbook");
+  return { entries: items, loading, addEntry: save, deleteEntry: remove };
 }

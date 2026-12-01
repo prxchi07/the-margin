@@ -2,11 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { moreItem, navItems } from "@/config/navigation";
+import { moreItem, navItemsFor } from "@/config/navigation";
+import { fieldProfiles } from "@/config/fields";
+import { useProfile } from "@/hooks/useStudyData";
 import AccountMenu from "@/components/auth/AccountMenu";
 
 export default function Sidebar() {
   const pathname = usePathname(); // e.g. "/tasks"
+  const { profile } = useProfile();
+  const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
+  const navItems = navItemsFor(field.blocks, field.trackerLabel); // your field decides which tools appear
 
   // "/" must match exactly, otherwise Dashboard would look active on every page
   function isActive(href: string) {

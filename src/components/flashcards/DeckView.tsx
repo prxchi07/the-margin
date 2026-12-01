@@ -21,7 +21,7 @@ type DeckViewProps = {
 export default function DeckView({ params }: DeckViewProps) {
   const { deckId } = use(params);
   const router = useRouter();
-  const { decks, cards, loading, addCard, updateCard, deleteCard, deleteDeck } = useFlashcards();
+  const { decks, cards, loading, addCard, updateCard, deleteCard, deleteDeck, recordReview } = useFlashcards();
   const today = useToday();
   // When a review starts we freeze the list of due cards for that session
   const [reviewCards, setReviewCards] = useState<Card[] | null>(null);
@@ -56,6 +56,7 @@ export default function DeckView({ params }: DeckViewProps) {
           allCards={cards}
           today={today}
           onUpdateCard={updateCard}
+          onReviewed={(remembered) => recordReview(today, remembered)}
           onExit={() => setReviewCards(null)}
         />
       </>

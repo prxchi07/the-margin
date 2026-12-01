@@ -66,3 +66,10 @@ export function dueCards(cards: Card[], today: string): Card[] {
       return a.createdAt < b.createdAt ? -1 : 1;
     });
 }
+
+/** One day's review totals, stored at users/{uid}/reviewDays/{dateKey} (for the Stats page). */
+export type ReviewDay = {
+  id: string; // the date key, "YYYY-MM-DD"
+  reviews: number;
+  remembered: number; // every grade except "Again"
+};

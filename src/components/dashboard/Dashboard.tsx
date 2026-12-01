@@ -12,7 +12,8 @@ import { completeTask, isOverdue, matchesFilter, sortTasks } from "@/lib/tasks";
 import { isDue } from "@/lib/flashcards";
 import { focusMinutesOn, focusStreak, formatLongDate } from "@/lib/stats";
 import { formatDueLabel } from "@/lib/dates";
-import { useProfile } from "@/hooks/useStudyData";
+import { useBoard, useProfile, useReadings } from "@/hooks/useStudyData";
+import { boardDueSoon } from "@/lib/blocks";
 import { firstName } from "@/lib/profile";
 import { fieldProfiles } from "@/config/fields";
 
@@ -26,6 +27,8 @@ export default function Dashboard() {
   const { decks, cards, loading: cardsLoading } = useFlashcards();
   const { subjects, loading: subjectsLoading } = useSubjects();
   const { slots } = useTimetable();
+  const { items: boardItems } = useBoard();
+  const { readings } = useReadings();
   const { profile } = useProfile();
   const field = fieldProfiles[profile.field] ?? fieldProfiles.other; // ?? guards against an unknown saved value
   const today = useToday();
@@ -52,6 +55,8 @@ export default function Dashboard() {
     }))
     .filter(({ summary }) => summary.level === "low" || summary.level === "edge")
     .sort((a, b) => (a.summary.level === "low" ? 0 : 1) - (b.summary.level === "low" ? 0 : 1)); // "low" before "edge"
+  const dueSoon = boardDueSoon(boardItems, today, 7).slice(0, 4);
+  const currentReadings = readings.filter((reading) => reading.status === "reading").slice(0, 3);
   const classesToday = slotsOnDate(slots, today).filter((slot) => subjects.some((s) => s.id === slot.subjectId)).length;
 
   // An arrow function created AFTER the null check: TypeScript knows "today" is a
@@ -138,6 +143,35 @@ export default function Dashboard() {
               ))}
             </ul>
           )}
+        </section>
+      )}
+
+      {/* Board items due within a week + what you're reading (only if there are any) */}
+      {(dueSoon.length > 0 || currentReadings.length > 0) && (
+        <section className="mb-4 rounded-card border border-border bg-surface p-4">
+          <h2 className="mb-2 text-sm font-medium">Coming up</h2>
+          <ul>
+            {dueSoon.map((item) => (
+              <li key={item.id} className="border-b border-border last:border-b-0">
+                <Link href="/board" className="flex justify-between gap-3 py-2 text-sm hover:text-accent">
+                  <span className="truncate">
+                    {item.title} <span className="text-text-muted">· {field.trackerLabel}</span>
+                  </span>
+                  <span className={`shrink-0 text-xs ${item.dueDate !== null && item.dueDate < today ? "text-danger" : "text-text-muted"}`}>
+                    {item.dueDate && formatDueLabel(item.dueDate, today)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {currentReadings.map((reading) => (
+              <li key={reading.id} className="border-b border-border last:border-b-0">
+                <Link href="/readings" className="flex justify-between gap-3 py-2 text-sm hover:text-accent">
+                  <span className="truncate">{reading.title}</span>
+                  <span className="shrink-0 text-xs text-text-muted">reading</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

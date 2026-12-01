@@ -51,3 +51,8 @@ export function formatDueLabel(dateKey: string, today: string): string {
   if (dateKey === addDays(today, -1)) return "Yesterday";
   return fromDateKey(dateKey).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
+
+/** "1 day", "3 days" — the right word for a count of days. */
+export function formatDayCount(count: number): string {
+  return `${count} ${count === 1 ? "day" : "days"}`;
+}

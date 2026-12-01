@@ -6,20 +6,25 @@
   Adding a field later = adding one more object here (the Open/Closed
   principle: open to extension, closed to modification).
 
-  Most of these settings are used by modules that come in later phases
-  (trackers, templated notes, practice logs, AI). They live here now so
-  the user's choice is saved from day one.
+  Used by: the sidebar (which building blocks to show), the board, notes,
+  practice and logbook pages (names and templates), the dashboard tip and
+  the AI assistant (aiStyle).
 */
 
 export type FieldId = "engineering" | "medical" | "commerce" | "management" | "law" | "sciences" | "arts" | "other";
+
+// The 5 "building blocks" (Phase 4). Each field switches on the ones it needs.
+export type BlockId = "notes" | "practice" | "board" | "readings" | "logbook";
 
 export type FieldProfile = {
   id: FieldId;
   label: string;
   youGet: string; // shown in onboarding: what this choice changes
-  trackerLabel: string; // name of the kanban board (Phase 4)
-  noteTemplates: string[]; // templated notes (Phase 4)
-  practiceKinds: string[]; // practice tracker types (Phase 4)
+  blocks: BlockId[]; // building blocks shown in the sidebar for this field (all stay reachable from "More")
+  trackerLabel: string; // name of the kanban board
+  noteTemplates: string[]; // ids of templates in src/config/noteTemplates.ts (first one is the default)
+  practiceKinds: string[]; // practice tracker types
+  logKinds: string[]; // logbook entry types
   aiStyle: string; // how the AI should explain things (Phase 5)
   studyTip: string; // a short tip shown on the dashboard
 };
@@ -29,9 +34,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "engineering",
     label: "Engineering and tech",
     youGet: "Projects board, coding practice streak, lab files and formula sheets.",
+    blocks: ["notes", "practice", "board"],
     trackerLabel: "Projects",
     noteTemplates: ["Lab record", "Formula sheet"],
     practiceKinds: ["Coding problems"],
+    logKinds: ["Lab session", "Workshop"],
     aiStyle: "Explain with a worked example and, where it helps, short code.",
     studyTip: "Two DSA problems a day adds up to 120 by the end of the semester.",
   },
@@ -39,9 +46,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "medical",
     label: "Medical and health",
     youGet: "Large flashcard decks, diagram cards, MCQ practice and a clinical postings log.",
+    blocks: ["notes", "practice", "logbook"],
     trackerLabel: "Postings",
     noteTemplates: ["Case history", "Drug card"],
     practiceKinds: ["MCQs"],
+    logKinds: ["Clinical posting", "Ward round", "Procedure observed"],
     aiStyle: "Explain with clinical relevance and a memorable mnemonic.",
     studyTip: "Clear your due flashcards before learning new ones — reviews are cheaper than relearning.",
   },
@@ -49,9 +58,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "commerce",
     label: "Commerce and finance",
     youGet: "Numerical practice tracker, formula and standards sheets, exam attempt planner.",
+    blocks: ["notes", "practice", "board"],
     trackerLabel: "Assignments",
     noteTemplates: ["Formula sheet", "Standard summary"],
     practiceKinds: ["Numericals"],
+    logKinds: ["Internship day", "Audit visit"],
     aiStyle: "Explain with a fully worked numerical example.",
     studyTip: "Numericals stick through repetition: redo yesterday's sums before new ones.",
   },
@@ -59,9 +70,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "management",
     label: "Management",
     youGet: "Case-study tracker, presentations and group-work board, internship tracker.",
+    blocks: ["notes", "board", "readings"],
     trackerLabel: "Presentations",
     noteTemplates: ["Case study", "Meeting notes"],
     practiceKinds: ["Case studies"],
+    logKinds: ["Internship day", "Group meeting"],
     aiStyle: "Explain with real company examples and a clear framework.",
     studyTip: "Summarise each case in three lines: problem, decision, result.",
   },
@@ -69,9 +82,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "law",
     label: "Law",
     youGet: "Case-brief template, statutes and sections flashcards, moot court tracker.",
+    blocks: ["notes", "readings", "board"],
     trackerLabel: "Moots",
     noteTemplates: ["Case brief (IRAC)", "Statute summary"],
     practiceKinds: ["Problem questions"],
+    logKinds: ["Court visit", "Moot practice"],
     aiStyle: "Explain using IRAC: issue, rule, application, conclusion.",
     studyTip: "Brief every case the day you read it, while the facts are fresh.",
   },
@@ -79,9 +94,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "sciences",
     label: "Pure sciences",
     youGet: "Formula and derivation cards, lab records and problem sets.",
+    blocks: ["notes", "practice", "logbook"],
     trackerLabel: "Lab work",
     noteTemplates: ["Lab record", "Derivation"],
     practiceKinds: ["Problem sets"],
+    logKinds: ["Lab session", "Field work"],
     aiStyle: "Explain step by step, showing each line of a derivation.",
     studyTip: "Re-derive one key result from scratch each week instead of re-reading it.",
   },
@@ -89,9 +106,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "arts",
     label: "Arts and humanities",
     youGet: "Reading list, essay planner (outline → draft → final) and a quotes bank.",
+    blocks: ["notes", "readings", "board"],
     trackerLabel: "Essays",
     noteTemplates: ["Reading notes", "Essay outline"],
     practiceKinds: ["Readings"],
+    logKinds: ["Library session", "Field visit"],
     aiStyle: "Explain the argument, its context, and who disagrees.",
     studyTip: "Write one line on what each reading argues before moving to the next.",
   },
@@ -99,9 +118,11 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "other",
     label: "Something else",
     youGet: "The standard set: tasks, focus timer, flashcards and a general board.",
+    blocks: ["notes", "board", "practice"],
     trackerLabel: "Projects",
     noteTemplates: ["Notes"],
     practiceKinds: ["Practice"],
+    logKinds: ["Session"],
     aiStyle: "Explain simply, with an everyday example.",
     studyTip: "Short daily sessions beat one long cram before the exam.",
   },

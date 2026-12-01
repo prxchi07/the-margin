@@ -10,6 +10,7 @@ type ReviewSessionProps = {
   allCards: Card[]; // live list, so we always grade the latest version of a card
   today: string;
   onUpdateCard: (card: Card) => void;
+  onReviewed: (remembered: boolean) => void; // counted for the Stats page
   onExit: () => void;
 };
 
@@ -20,7 +21,7 @@ const gradeButtons: { grade: Grade; label: string; key: string }[] = [
   { grade: "easy", label: "Easy", key: "4" },
 ];
 
-export default function ReviewSession({ startingCards, allCards, today, onUpdateCard, onExit }: ReviewSessionProps) {
+export default function ReviewSession({ startingCards, allCards, today, onUpdateCard, onReviewed, onExit }: ReviewSessionProps) {
   // The queue holds card ids still to review. "Again" puts a card at the back.
   // useState(() => …) computes the starting value only once, on the first render.
   const [queue, setQueue] = useState<string[]>(() => startingCards.map((card) => card.id));
@@ -37,6 +38,7 @@ export default function ReviewSession({ startingCards, allCards, today, onUpdate
       ...review(currentCard, choice, today), // new ease / interval / due date
       lastReviewedAt: new Date().toISOString(),
     });
+    onReviewed(choice !== "again");
 
     const [, ...rest] = queue; // "destructuring": skip the first id, keep the rest
     setQueue(choice === "again" ? [...rest, currentCard.id] : rest);
