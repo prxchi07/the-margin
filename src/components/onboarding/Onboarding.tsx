@@ -85,7 +85,7 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
       <p className="text-xs text-text-muted">
         Step {step + 1} of {STEP_TITLES.length}
       </p>
-      <h1 className="mb-5 mt-1 text-xl font-semibold">{STEP_TITLES[step]}</h1>
+      <h1 className="mb-5 mt-1 border-b-2 border-ink pb-2 font-display text-4xl leading-tight">{STEP_TITLES[step]}</h1>
 
       <div className="rounded-card border border-border bg-surface p-5">
         {step === 0 && (
@@ -200,7 +200,7 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
           <button
             type="button"
             onClick={() => goNext(false)}
-            className="rounded-control bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-control bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
           >
             {isLastStep ? "Finish" : "Continue"}
           </button>

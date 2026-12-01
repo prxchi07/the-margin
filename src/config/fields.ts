@@ -1,5 +1,5 @@
 /*
-  Field profiles — what StudyHub looks like for each field of study.
+  Field profiles — what The Margin looks like for each field of study.
 
   This is "config-driven design": instead of building 7 different apps, the
   app reads one of these objects and adjusts names, templates and AI style.

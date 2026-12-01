@@ -14,10 +14,11 @@ type TaskItemProps = {
 };
 
 // Colour of the priority pill, using design tokens only
-const priorityStyles: Record<Priority, string> = {
-  high: "bg-danger-soft text-danger",
-  medium: "bg-warning-soft text-warning",
-  low: "bg-surface-muted text-text-muted",
+// Priority is written in the margin by hand: red and loud for high, quiet for low
+const priorityNotes: Record<Priority, { text: string; style: string }> = {
+  high: { text: "urgent!", style: "text-danger" },
+  medium: { text: "", style: "" },
+  low: { text: "whenever", style: "text-text-muted" },
 };
 
 export default function TaskItem({ task, today, onChange, onDelete }: TaskItemProps) {
@@ -65,7 +66,7 @@ export default function TaskItem({ task, today, onChange, onDelete }: TaskItemPr
   }
 
   return (
-    <li className="border-b border-border py-3 last:border-b-0">
+    <li className="border-b border-rule py-3 last:border-b-0">
       <div className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -79,9 +80,10 @@ export default function TaskItem({ task, today, onChange, onDelete }: TaskItemPr
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className={`text-left text-sm ${task.done ? "text-text-muted line-through" : ""}`}
+            className={`text-left text-[15px] ${task.done ? "text-text-muted line-through" : ""}`}
           >
-            {task.title}
+            {/* High-priority tasks get the highlighter */}
+            <span className={task.priority === "high" && !task.done ? "highlight" : ""}>{task.title}</span>
           </button>
 
           {/* Small details line under the title */}
@@ -93,7 +95,7 @@ export default function TaskItem({ task, today, onChange, onDelete }: TaskItemPr
               </span>
             )}
             {task.subject && (
-              <span className="rounded-control bg-surface-muted px-2 py-0.5">{task.subject}</span>
+              <span className="kicker">{task.subject}</span>
             )}
             {task.repeat !== "none" && <span>Repeats {task.repeat}</span>}
             {task.subtasks.length > 0 && (
@@ -104,9 +106,9 @@ export default function TaskItem({ task, today, onChange, onDelete }: TaskItemPr
           </div>
         </div>
 
-        <span className={`rounded-control px-2 py-0.5 text-xs capitalize ${priorityStyles[task.priority]}`}>
-          {task.priority}
-        </span>
+        {priorityNotes[task.priority].text && !task.done && (
+          <span className={`font-hand text-xl leading-none ${priorityNotes[task.priority].style}`}>{priorityNotes[task.priority].text}</span>
+        )}
         <button
           type="button"
           onClick={handleDelete}

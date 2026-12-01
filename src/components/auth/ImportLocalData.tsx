@@ -81,7 +81,7 @@ export default function ImportLocalData() {
           type="button"
           onClick={handleImport}
           disabled={status === "importing"}
-          className="rounded-control bg-accent px-4 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-60"
+          className="rounded-control bg-accent px-4 py-1.5 font-medium text-on-accent hover:opacity-90 disabled:opacity-60"
         >
           {status === "importing" ? "Importing…" : "Import"}
         </button>

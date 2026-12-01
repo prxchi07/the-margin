@@ -8,7 +8,7 @@ export default function AiSettings() {
   const { status } = useAiStatus();
   return (
     <section className={`${cardClasses} p-5 text-sm`}>
-      <h2 className="mb-2 font-medium">AI</h2>
+      <h2 className="kicker mb-3 border-b border-ink pb-1">AI</h2>
       {status === null ? (
         <p className="text-text-muted">Checking…</p>
       ) : status.providers.length === 0 ? (

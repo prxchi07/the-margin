@@ -57,7 +57,7 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
   return (
     <div className="flex flex-col gap-6">
       <form onSubmit={handleSave} className="rounded-card border border-border bg-surface p-5">
-        <h2 className="mb-4 text-sm font-medium">Profile</h2>
+        <h2 className="kicker mb-3 border-b border-ink pb-1">Profile</h2>
         <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-text-muted">
             Name
@@ -109,7 +109,7 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
           </label>
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90">
             Save changes
           </button>
           {message && <p className={`text-sm ${message.kind === "ok" ? "text-success" : "text-danger"}`}>{message.text}</p>}
@@ -117,7 +117,7 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
       </form>
 
       <section className="rounded-card border border-border bg-surface p-5">
-        <h2 className="mb-3 text-sm font-medium">Theme</h2>
+        <h2 className="kicker mb-3 border-b border-ink pb-1">Theme</h2>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(themeLabels) as ThemeChoice[]).map((theme) => (
             <button
@@ -136,7 +136,7 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
       </section>
 
       <section className="rounded-card border border-border bg-surface p-5 text-sm">
-        <h2 className="mb-3 font-medium">Account</h2>
+        <h2 className="kicker mb-3 border-b border-ink pb-1">Account</h2>
         <p className="text-text-muted">Signed in as {user?.email ?? user?.displayName ?? "a test user"}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={signOutUser} className="rounded-control border border-border px-3 py-1.5 hover:bg-surface-muted">

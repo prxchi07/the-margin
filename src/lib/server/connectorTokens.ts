@@ -4,7 +4,7 @@ import { adminDb } from "./admin";
 
 /*
   Connector tokens: personal keys that let an AI app (Claude, ChatGPT…)
-  use StudyHub as you, through the MCP endpoint.
+  use The Margin as you, through the MCP endpoint.
 
   We store only a SHA-256 HASH of each token (a one-way fingerprint), never
   the token itself — the same idea as storing password hashes. If the

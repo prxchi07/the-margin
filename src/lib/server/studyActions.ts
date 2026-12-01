@@ -16,7 +16,7 @@ import { retrieve } from "@/lib/retrieval";
 import { buildStudyDocs } from "@/lib/studyContext";
 
 /*
-  "Study actions": what an outside AI app may do with YOUR StudyHub data.
+  "Study actions": what an outside AI app may do with YOUR data in The Margin.
   Used by the MCP endpoint. Every function takes the uid that was verified
   from the connector token — never a uid from the request.
 

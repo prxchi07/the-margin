@@ -166,7 +166,7 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
   return (
     <div className="mb-6 rounded-card border border-accent bg-surface p-4">
       <div className="mb-3 flex items-baseline justify-between">
-        <p className="text-sm font-medium">Import syllabus with AI</p>
+        <p className="kicker">Import syllabus with AI</p>
         <button type="button" onClick={() => { reset(); setOpen(false); }} className="text-xs text-text-muted hover:text-text">
           Close
         </button>
@@ -261,7 +261,7 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
             ))}
           </div>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={handleSave} className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+            <button type="button" onClick={handleSave} className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90">
               Save {drafts.filter((d) => d.include).length} {drafts.filter((d) => d.include).length === 1 ? "subject" : "subjects"}
             </button>
             <button type="button" onClick={reset} className="rounded-control px-3 py-2 text-sm text-text-muted hover:text-text">

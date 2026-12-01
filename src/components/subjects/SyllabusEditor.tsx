@@ -118,7 +118,7 @@ export default function SyllabusEditor({ syllabus, onChange }: SyllabusEditorPro
           aria-label="New unit"
           className={inputClasses}
         />
-        <button type="submit" className="rounded-control bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90">
+        <button type="submit" className="rounded-control bg-accent px-4 py-1.5 text-sm font-medium text-on-accent hover:opacity-90">
           Add unit
         </button>
       </form>

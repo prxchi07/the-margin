@@ -41,7 +41,7 @@ export default function SubjectAttendance({ subjectId, summary, records, today, 
       </div>
 
       <div className="rounded-card border border-border bg-surface p-4">
-        <p className="mb-2 text-sm font-medium">Mark a class</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Mark a class</p>
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="date"

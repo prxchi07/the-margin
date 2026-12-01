@@ -57,7 +57,7 @@ export default function NotesView() {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_3fr]">
       <div className="flex flex-col gap-3">
         <div className={cardClasses}>
-          <p className="mb-2 text-sm font-medium">New note</p>
+          <p className="kicker mb-3 border-b border-ink pb-1">New note</p>
           <div className="flex gap-2">
             <select value={newTemplate || templateOrder[0]} onChange={(e) => setNewTemplate(e.target.value)} aria-label="Template" className={inputClasses}>
               {templateOrder.map((id) => (

@@ -37,7 +37,7 @@ export default function DeckList() {
   return (
     <>
       <form onSubmit={handleCreate} className="mb-6 rounded-card border border-border bg-surface p-4">
-        <p className="mb-2 text-sm font-medium">New deck</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">New deck</p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             value={name}
@@ -56,7 +56,7 @@ export default function DeckList() {
             aria-label="Subject"
             className={inputClasses}
           />
-          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90">
             Create
           </button>
         </div>
@@ -85,7 +85,7 @@ export default function DeckList() {
                     className="block rounded-card border border-border bg-surface p-4 hover:border-accent"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-medium">{deck.name}</p>
+                      <p className="font-display text-2xl leading-tight">{deck.name}</p>
                       {dueCount > 0 && (
                         <span className="shrink-0 rounded-control bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                           {dueCount} due

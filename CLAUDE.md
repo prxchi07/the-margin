@@ -1,4 +1,4 @@
-# StudyHub — project instructions
+# The Margin (formerly StudyHub) — project instructions
 
 @AGENTS.md
 
@@ -87,6 +87,17 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - Work in bigger chunks: build a whole phase step or several related features per turn, verify everything
   (lint, type check, build, browser), then report once with a single summary and one commit question.
   Still ask before installs, config changes, commits and anything that costs money.
+
+## Design system ("The Margin": newspaper on notebook paper)
+- Fonts (next/font in `layout.tsx`): `font-display` Instrument Serif (headlines, big numbers), `font-hand` Caveat
+  (margin notes), body Space Grotesk. Tokens add `ink`, `rule`, `margin`, `highlight`, `sticky`, `on-accent`
+  (use `text-on-accent` on accent buttons, never `text-white`).
+- CSS helpers in globals.css: `.kicker` (small caps label), `.ruled`, `.highlight`, `.stamp`, `.sticky-note`,
+  `.index-card`, `.flip`. Components in `src/components/ui/journal.tsx` (Kicker, HandNote, BigFigure, Stamp,
+  StickyNote, Column, tiltFor) and `styles.ts` (inputs, buttons, paper cards, newspaper tabs).
+- `PageHeader` = newspaper section header. Section labels inside cards: `kicker mb-3 border-b border-ink pb-1`.
+- Icons: `lucide-react`, set per page in `src/config/navigation.ts`. Front-page headline rules: `src/lib/frontPage.ts`.
+- Folder/package name stays `study-hub`; the Firebase project ids stay `studyhub-9a7c9` / `demo-studyhub`.
 
 ## Conventions
 - **Design tokens only.** Colours/radii come from CSS variables in `src/app/globals.css`, used through

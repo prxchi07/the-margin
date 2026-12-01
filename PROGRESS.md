@@ -1,8 +1,9 @@
-# StudyHub — Progress log
+# The Margin (formerly StudyHub) — Progress log
 
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
+**Renamed to The Margin and redesigned (2026-12-01):** newspaper front page on notebook paper — see CLAUDE.md "Design system".
 **All 7 phases built (overnight session 2026-12-01).** Phases 1–3 earlier; Phase 4 (building blocks +
 Stats), Phase 5 (AI adapter, AI flashcards, assistant with RAG), Phase 6 (MCP connector), Phase 7 (themes,
 quick add, Vitest tests, README, deploy config) built and tested on the Firebase emulators.
@@ -47,13 +48,31 @@ real Claude connection, deploy.
   `--legacy-peer-deps` once. Plain `npm install` works afterwards. Updating npm would likely fix it.
 - Import banner on SHARED computers (see earlier note); Google pop-up sign-in on phones (consider redirect).
 - `npm audit`: grpc-js warnings come from Firebase (server-side only); firebase-admin added more transitive ones. Recheck later.
-- Stray `~/package-lock.json`; unused starter images in `public/`; icons (lucide-react) — ask first.
+- Stray `~/package-lock.json`; unused starter images in `public/` (ask before deleting).
+- Design: per-subject colours not done; the dark-mode highlighter is faint (readable, ~4.9:1).
 - Delete confirmations (`window.confirm`) can't be clicked by the test browser — check by hand
   (notes, board, readings, logbook, tokens).
 
 ---
 
 ## Log
+
+### 2026-12-01 — Redesign: "The Margin"
+**Why:** the user found the UI "very basic" and then the first redesign options "generic". Chose a concept
+instead of a palette: a newspaper front page printed on notebook paper (combining two of three proposed concepts),
+and renamed the app **The Margin** (notebook margin + the attendance margin above 75%).
+**Done**
+- Tokens rewritten (Paper, Night journal, Forest, Rain, Game) + new tokens `ink`, `rule`, `margin`, `highlight`,
+  `sticky`, `on-accent` (fixes white-on-accent contrast). Fonts: Instrument Serif, Caveat, Space Grotesk (next/font).
+- Installed `lucide-react` 1.73.0 (icons in sidebar, phone bar, More page).
+- `src/lib/frontPage.ts`: rule-based lead story (exam with open topics → low attendance → overdue tasks → cards
+  due → attendance edge → all clear) + issue number; 6 tests (caught a "classs" plural bug).
+- Front page rebuilt as a newspaper; sidebar = notebook margin with highlighter on the active page; newspaper
+  section headers on every page; tasks on ruled paper with handwritten "urgent!"; attendance and dashboard stamps;
+  subject index-card tabs; flashcards as index cards that flip (answer in handwriting); serif timer and figures;
+  newspaper-style sign-in and onboarding.
+- Verified: lint, types, 44 tests, build; emulator walk-through of all 16 pages (no console errors) in Paper,
+  Night journal and Game; phone width without horizontal scroll; flip shows the next card face up.
 
 ### 2026-12-01 (overnight) — Phases 4–7: the rest of the app
 **Phase 4 — building blocks + Stats**

@@ -1,11 +1,6 @@
-import PageHeader from "@/components/PageHeader";
 import Dashboard from "@/components/dashboard/Dashboard";
 
-export default function DashboardPage() {
-  return (
-    <>
-      <PageHeader title="Dashboard" />
-      <Dashboard />
-    </>
-  );
+// The front page: Dashboard draws its own newspaper masthead.
+export default function FrontPage() {
+  return <Dashboard />;
 }

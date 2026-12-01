@@ -12,7 +12,7 @@ export default function TodaySessions({ sessions }: TodaySessionsProps) {
   return (
     <div className="rounded-card border border-border bg-surface p-4">
       <div className="mb-2 flex items-baseline justify-between">
-        <p className="text-sm font-medium">Today</p>
+        <p className="kicker">Today</p>
         <p className="text-sm text-text-muted">
           {formatMinutes(totalMinutes)} focused · {sessions.length} {sessions.length === 1 ? "session" : "sessions"}
         </p>

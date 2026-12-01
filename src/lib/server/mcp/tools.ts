@@ -3,7 +3,7 @@ import { serverToday } from "@/lib/server/admin";
 import { addFlashcards, addTask, getOverview, getSyllabus, listSubjects, listTasks, searchStudyMaterial } from "@/lib/server/studyActions";
 
 /*
-  The MCP tools StudyHub offers to AI apps. Each has:
+  The MCP tools The Margin offers to AI apps. Each has:
     - a name and a description (the AI reads these to decide when to use it)
     - an inputSchema (JSON Schema: which arguments it takes)
     - run(uid, args): checks the arguments and calls a study action

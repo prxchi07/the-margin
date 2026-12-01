@@ -8,7 +8,7 @@ export default function AccountMenu() {
   if (!user) return null;
 
   return (
-    <div className="mt-auto border-t border-border px-3 pt-3">
+    <div className="border-t border-border px-5 py-3">
       <p className="truncate text-sm">{user.displayName ?? "Signed in"}</p>
       <p className="truncate text-xs text-text-muted">{user.email}</p>
       <button type="button" onClick={signOutUser} className="mt-2 text-xs text-text-muted hover:text-text">

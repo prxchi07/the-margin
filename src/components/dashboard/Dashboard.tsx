@@ -1,30 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useFocusSessions, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
-import { attendanceAdvice, effectiveRule, formatPercent, summarize } from "@/lib/attendance";
-import { slotsOnDate } from "@/lib/timetable";
+import { ArrowRight } from "lucide-react";
+import { useBoard, useFocusSessions, useProfile, useReadings, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
 import { useFlashcards } from "@/hooks/useFlashcards";
 import { useToday } from "@/hooks/useToday";
 import type { Task } from "@/lib/tasks";
-import { formatMinutes } from "@/lib/timer";
 import { completeTask, isOverdue, matchesFilter, sortTasks } from "@/lib/tasks";
+import { formatMinutes } from "@/lib/timer";
 import { isDue } from "@/lib/flashcards";
 import { focusMinutesOn, focusStreak, formatLongDate } from "@/lib/stats";
-import { formatDueLabel } from "@/lib/dates";
-import { useBoard, useProfile, useReadings } from "@/hooks/useStudyData";
+import { formatDayCount, formatDueLabel } from "@/lib/dates";
+import { attendanceAdvice, effectiveRule, formatPercent, summarize } from "@/lib/attendance";
+import { slotsOnDate } from "@/lib/timetable";
 import { boardDueSoon } from "@/lib/blocks";
+import { issueNumber, leadStory } from "@/lib/frontPage";
 import { firstName } from "@/lib/profile";
 import { fieldProfiles } from "@/config/fields";
+import { BigFigure, Column, HandNote, Kicker, Stamp, StickyNote, tiltFor } from "@/components/ui/journal";
 
-const MAX_TASKS_SHOWN = 5;
+const MAX_TASKS_SHOWN = 6;
+const MAX_STAMPS = 4;
 
+/*
+  The front page: your day laid out like a newspaper printed on notebook paper.
+  It only READS the data the other pages write (plus ticking off tasks), so
+  it's always in sync with them.
+*/
 export default function Dashboard() {
-  // The dashboard only READS the same saved data the other pages write
-  // (plus ticking off tasks), so it's always in sync with them.
   const { tasks, loading: tasksLoading, saveTask } = useTasks();
   const { sessions, loading: sessionsLoading } = useFocusSessions();
-  const { decks, cards, loading: cardsLoading } = useFlashcards();
+  const { cards, loading: cardsLoading } = useFlashcards();
   const { subjects, loading: subjectsLoading } = useSubjects();
   const { slots } = useTimetable();
   const { items: boardItems } = useBoard();
@@ -34,218 +40,189 @@ export default function Dashboard() {
   const today = useToday();
 
   if (today === null || tasksLoading || sessionsLoading || cardsLoading || subjectsLoading) {
-    return <p className="text-sm text-text-muted">Loading your day…</p>;
+    return <p className="font-hand text-2xl text-text-muted">Printing today&apos;s edition…</p>;
   }
 
+  // ----- the numbers -----
   const todaysTasks = sortTasks(tasks.filter((task) => matchesFilter(task, "today", today)));
   const overdueCount = todaysTasks.filter((task) => isOverdue(task, today)).length;
   const minutesToday = focusMinutesOn(sessions, today);
-  const sessionsToday = sessions.filter((session) => session.dateKey === today).length;
   const streak = focusStreak(sessions, today);
   const cardsDue = cards.filter((card) => isDue(card, today)).length;
-  const decksWithDueCards = decks
-    .map((deck) => ({ deck, due: cards.filter((card) => card.deckId === deck.id && isDue(card, today)).length }))
-    .filter(({ due }) => due > 0);
-
-  // Subjects below or right at their attendance minimum, worst first
-  const attendanceWarnings = subjects
-    .map((subject) => ({
-      subject,
-      summary: summarize(subject.attended, subject.totalClasses, effectiveRule(subject.minAttendance, profile.attendanceRule)),
-    }))
-    .filter(({ summary }) => summary.level === "low" || summary.level === "edge")
-    .sort((a, b) => (a.summary.level === "low" ? 0 : 1) - (b.summary.level === "low" ? 0 : 1)); // "low" before "edge"
-  const dueSoon = boardDueSoon(boardItems, today, 7).slice(0, 4);
-  const currentReadings = readings.filter((reading) => reading.status === "reading").slice(0, 3);
   const classesToday = slotsOnDate(slots, today).filter((slot) => subjects.some((s) => s.id === slot.subjectId)).length;
+  const attendance = subjects
+    .map((subject) => ({ subject, summary: summarize(subject.attended, subject.totalClasses, effectiveRule(subject.minAttendance, profile.attendanceRule)) }))
+    .filter(({ summary }) => summary.level !== "none")
+    .sort((a, b) => (a.summary.percent ?? 0) - (b.summary.percent ?? 0)); // worst first
+  const dueSoon = boardDueSoon(boardItems, today, 7).slice(0, 3);
+  const currentReadings = readings.filter((reading) => reading.status === "reading").slice(0, 2);
 
-  // An arrow function created AFTER the null check: TypeScript knows "today" is a
-  // string here. (A normal `function` is "hoisted" to the top, so it wouldn't know.)
-  const toggleTask = (task: Task) => {
-    saveTask(completeTask(task, today));
-  };
+  const story = leadStory({ today, subjects, attendance, overdueTasks: overdueCount, cardsDue, focusStreak: streak });
+  const storyColour = story.tone === "urgent" ? "text-danger" : story.tone === "warning" ? "text-warning" : "text-accent";
+  const worst = attendance[0];
 
-  const stats = [
-    {
-      label: "Tasks for today",
-      value: String(todaysTasks.length),
-      detail: overdueCount > 0 ? `${overdueCount} overdue` : "none overdue",
-      warn: overdueCount > 0,
-      href: "/tasks",
-    },
-    {
-      label: "Focus today",
-      value: formatMinutes(minutesToday),
-      detail: `${sessionsToday} ${sessionsToday === 1 ? "session" : "sessions"}`,
-      warn: false,
-      href: "/focus",
-    },
-    {
-      label: "Cards due",
-      value: String(cardsDue),
-      detail: decksWithDueCards.length > 0 ? `in ${decksWithDueCards.length} ${decksWithDueCards.length === 1 ? "deck" : "decks"}` : "all caught up",
-      warn: false,
-      href: "/flashcards",
-    },
-    {
-      label: "Study streak",
-      value: `${streak} ${streak === 1 ? "day" : "days"}`,
-      detail: minutesToday > 0 ? "studied today" : streak > 0 ? "study today to keep it" : "start one today",
-      warn: false,
-      href: "/focus",
-    },
-  ];
+  // An arrow function created AFTER the null check: TypeScript knows "today" is a string here.
+  const toggleTask = (task: Task) => saveTask(completeTask(task, today));
+
+  // The line under the masthead: counts that matter today
+  const strap = [
+    `No. ${issueNumber(today)}`,
+    `${todaysTasks.length} ${todaysTasks.length === 1 ? "task" : "tasks"}`,
+    classesToday > 0 ? `${classesToday} ${classesToday === 1 ? "class" : "classes"}` : "",
+    `${cardsDue} ${cardsDue === 1 ? "card" : "cards"} due`,
+  ].filter(Boolean);
 
   return (
-    <>
-      <p className="-mt-4 mb-6 text-sm text-text-muted">
-        {profile.name ? `Hi ${firstName(profile.name)} · ` : ""}
-        {formatLongDate(today)}
-        {profile.course ? ` · ${profile.course}` : ""}
-      </p>
+    <article>
+      {/* ---------- masthead ---------- */}
+      <header className="mb-5">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b-[3px] border-double border-ink pb-2">
+          <h1 className="font-display text-5xl leading-none sm:text-6xl">The Margin</h1>
+          <p className="kicker pb-1 text-right">
+            {formatLongDate(today)}
+            {profile.course ? ` · ${profile.course}` : ""}
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-4 border-b border-ink py-1">
+          <p className="kicker">{strap.join(" · ")}</p>
+          {profile.name && <p className="kicker">Edition for {firstName(profile.name)}</p>}
+        </div>
+      </header>
 
-      {/* Stat tiles: each one links to its page */}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Link key={stat.label} href={stat.href} className="rounded-control bg-surface-muted p-4 hover:ring-1 hover:ring-border">
-            <p className="text-sm text-text-muted">{stat.label}</p>
-            <p className="mt-1 text-2xl font-semibold">{stat.value}</p>
-            <p className={`mt-1 text-xs ${stat.warn ? "text-danger" : "text-text-muted"}`}>{stat.detail}</p>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {/* ---------- left: lead story + today's list ---------- */}
+        <div className="flex flex-col gap-8">
+          <section>
+            <Kicker className={storyColour}>{story.kicker}</Kicker>
+            <Link href={story.href} className="group block">
+              <h2 className="mt-1 font-display text-4xl leading-[1.05] group-hover:underline group-hover:decoration-1 sm:text-[2.6rem]">
+                {story.headline} {story.emphasis && <em>{story.emphasis}</em>}
+              </h2>
+            </Link>
+            <p className="mt-2 text-sm text-text-muted">{story.summary}</p>
+            <HandNote className="mt-1 -rotate-1" tone={story.tone === "urgent" ? "red" : "ink"}>
+              {story.note}
+            </HandNote>
+          </section>
+
+          <Column kicker="Today's list">
+            {todaysTasks.length === 0 ? (
+              <div className="ruled py-1">
+                <p className="flex h-8 items-end pb-1 text-sm text-text-muted">
+                  Nothing due today.&nbsp;
+                  <Link href="/tasks" className="text-accent underline-offset-2 hover:underline">
+                    Plan something
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <ul className="ruled">
+                {todaysTasks.slice(0, MAX_TASKS_SHOWN).map((task) => {
+                  const overdue = task.dueDate !== null && isOverdue(task, today);
+                  return (
+                    <li key={task.id} className="flex h-8 items-end gap-3 pb-1 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={false}
+                        onChange={() => toggleTask(task)}
+                        aria-label={`Mark "${task.title}" as done`}
+                        className="mb-0.5 h-4 w-4 shrink-0 accent-accent"
+                      />
+                      <span className="min-w-0 flex-1 truncate">
+                        {/* the highlighter goes on the words only, not the whole row */}
+                        <span className={task.priority === "high" ? "highlight" : ""}>{task.title}</span>
+                      </span>
+                      {overdue && task.dueDate && <span className="shrink-0 font-hand text-lg leading-none text-danger">overdue · {formatDueLabel(task.dueDate, today)}</span>}
+                      {!overdue && task.priority === "high" && <span className="shrink-0 font-hand text-lg leading-none text-danger">urgent!</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {todaysTasks.length > MAX_TASKS_SHOWN && (
+              <Link href="/tasks" className="mt-2 inline-flex items-center gap-1 text-xs text-accent">
+                {todaysTasks.length - MAX_TASKS_SHOWN} more on the task page <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            )}
+          </Column>
+
+          {(dueSoon.length > 0 || currentReadings.length > 0) && (
+            <Column kicker="Coming up">
+              <ul className="divide-y divide-border">
+                {dueSoon.map((item) => (
+                  <li key={item.id}>
+                    <Link href="/board" className="flex items-baseline justify-between gap-3 py-2 text-sm hover:text-accent">
+                      <span className="truncate">
+                        <span className="font-display text-lg">{item.title}</span> <span className="text-xs text-text-muted">· {field.trackerLabel}</span>
+                      </span>
+                      <span className={`shrink-0 text-xs ${item.dueDate !== null && item.dueDate < today ? "text-danger" : "text-text-muted"}`}>
+                        {item.dueDate && formatDueLabel(item.dueDate, today)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+                {currentReadings.map((reading) => (
+                  <li key={reading.id}>
+                    <Link href="/readings" className="flex items-baseline justify-between gap-3 py-2 text-sm hover:text-accent">
+                      <span className="truncate font-display text-lg italic">{reading.title}</span>
+                      <span className="shrink-0 text-xs text-text-muted">reading now</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Column>
+          )}
+        </div>
+
+        {/* ---------- right: figures, stamps, sticky note ---------- */}
+        <aside className="flex flex-col gap-7 lg:border-l lg:border-ink lg:pl-7">
+          <Link href="/focus" className="block">
+            <BigFigure label="Focus today" value={formatMinutes(minutesToday)} />
+            <HandNote tone={streak > 0 ? "green" : "ink"} className="mt-1">
+              {minutesToday > 0 ? `${formatDayCount(streak)} in a row ✓` : streak > 0 ? `keep the ${formatDayCount(streak)} streak!` : "start one today →"}
+            </HandNote>
           </Link>
-        ))}
-      </div>
 
-      {/* Attendance: only shown once you've added subjects */}
-      {subjects.length > 0 && (
-        <section className="mb-4 rounded-card border border-border bg-surface p-4">
-          <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-sm font-medium">
-              Attendance{classesToday > 0 && <span className="font-normal text-text-muted"> · {classesToday} {classesToday === 1 ? "class" : "classes"} today</span>}
-            </h2>
-            <Link href="/attendance" className="text-xs text-accent">
-              {classesToday > 0 ? "Mark today" : "Open"}
-            </Link>
-          </div>
-          {attendanceWarnings.length === 0 ? (
-            <p className="text-sm text-text-muted">Every subject is above its minimum. Keep it up.</p>
-          ) : (
-            <ul>
-              {attendanceWarnings.map(({ subject, summary }) => (
-                <li key={subject.id} className="border-b border-border last:border-b-0">
-                  <Link href={`/subjects/${subject.id}`} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 text-sm hover:text-accent">
-                    <span>
-                      {subject.name}{" "}
-                      <span className={summary.level === "low" ? "text-danger" : "text-warning"}>{formatPercent(summary.percent)}</span>
-                    </span>
-                    <span className="text-xs text-text-muted">{attendanceAdvice(summary)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {/* Board items due within a week + what you're reading (only if there are any) */}
-      {(dueSoon.length > 0 || currentReadings.length > 0) && (
-        <section className="mb-4 rounded-card border border-border bg-surface p-4">
-          <h2 className="mb-2 text-sm font-medium">Coming up</h2>
-          <ul>
-            {dueSoon.map((item) => (
-              <li key={item.id} className="border-b border-border last:border-b-0">
-                <Link href="/board" className="flex justify-between gap-3 py-2 text-sm hover:text-accent">
-                  <span className="truncate">
-                    {item.title} <span className="text-text-muted">· {field.trackerLabel}</span>
-                  </span>
-                  <span className={`shrink-0 text-xs ${item.dueDate !== null && item.dueDate < today ? "text-danger" : "text-text-muted"}`}>
-                    {item.dueDate && formatDueLabel(item.dueDate, today)}
-                  </span>
+          <Column kicker="Attendance">
+            {attendance.length === 0 ? (
+              <p className="text-sm text-text-muted">
+                No classes marked yet. <Link href="/attendance" className="text-accent">Open attendance</Link>
+              </p>
+            ) : (
+              <>
+                <Link href="/attendance" className="flex flex-wrap gap-3 py-1" aria-label="Open attendance">
+                  {attendance.slice(0, MAX_STAMPS).map(({ subject, summary }) => (
+                    <Stamp
+                      key={subject.id}
+                      value={formatPercent(summary.percent)}
+                      label={subject.code || subject.name}
+                      tone={summary.level === "low" ? "bad" : summary.level === "edge" ? "edge" : "good"}
+                      tilt={tiltFor(subject.id) * 3}
+                    />
+                  ))}
                 </Link>
-              </li>
-            ))}
-            {currentReadings.map((reading) => (
-              <li key={reading.id} className="border-b border-border last:border-b-0">
-                <Link href="/readings" className="flex justify-between gap-3 py-2 text-sm hover:text-accent">
-                  <span className="truncate">{reading.title}</span>
-                  <span className="shrink-0 text-xs text-text-muted">reading</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                {worst && worst.summary.level !== "safe" && (
+                  <HandNote tone="red" className="mt-1">
+                    {worst.subject.name}: {attendanceAdvice(worst.summary).toLowerCase()}
+                  </HandNote>
+                )}
+              </>
+            )}
+          </Column>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-[3fr_2fr]">
-        {/* Today's tasks, tickable right here */}
-        <section className="rounded-card border border-border bg-surface p-4">
-          <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-sm font-medium">Today&apos;s tasks</h2>
-            <Link href="/tasks" className="text-xs text-accent">
-              All tasks
-            </Link>
-          </div>
-          {todaysTasks.length === 0 ? (
-            <p className="py-3 text-sm text-text-muted">
-              Nothing due today. <Link href="/tasks" className="text-accent">Plan something</Link>
-            </p>
-          ) : (
-            <ul>
-              {todaysTasks.slice(0, MAX_TASKS_SHOWN).map((task) => (
-                <li key={task.id} className="flex items-center gap-3 border-b border-border py-2 text-sm last:border-b-0">
-                  <input
-                    type="checkbox"
-                    checked={false}
-                    onChange={() => toggleTask(task)}
-                    aria-label={`Mark "${task.title}" as done`}
-                    className="h-4 w-4 accent-accent"
-                  />
-                  <span className="min-w-0 flex-1 truncate">{task.title}</span>
-                  {task.dueDate && isOverdue(task, today) && (
-                    <span className="shrink-0 text-xs text-danger">Overdue · {formatDueLabel(task.dueDate, today)}</span>
-                  )}
-                  {task.priority === "high" && (
-                    <span className="shrink-0 rounded-control bg-danger-soft px-2 py-0.5 text-xs text-danger">High</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {todaysTasks.length > MAX_TASKS_SHOWN && (
-            <p className="mt-2 text-xs text-text-muted">+{todaysTasks.length - MAX_TASKS_SHOWN} more on the Tasks page</p>
-          )}
-        </section>
+          <Link href="/flashcards" className="block self-start">
+            <StickyNote tilt={2} className="w-48">
+              <p className="font-hand text-2xl leading-none">{cardsDue === 0 ? "no cards due" : `${cardsDue} ${cardsDue === 1 ? "card" : "cards"} due`}</p>
+              <p className="mt-1 text-xs">{cardsDue === 0 ? "all caught up" : "review now →"}</p>
+            </StickyNote>
+          </Link>
 
-        {/* Flashcards to review */}
-        <section className="rounded-card border border-border bg-surface p-4">
-          <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-sm font-medium">Review</h2>
-            <Link href="/flashcards" className="text-xs text-accent">
-              All decks
-            </Link>
-          </div>
-          {decksWithDueCards.length === 0 ? (
-            <p className="py-3 text-sm text-text-muted">
-              {cards.length === 0 ? "No flashcards yet." : "No cards due. Nice work."}
-            </p>
-          ) : (
-            <ul>
-              {decksWithDueCards.map(({ deck, due }) => (
-                <li key={deck.id} className="border-b border-border last:border-b-0">
-                  <Link href={`/flashcards/${deck.id}`} className="flex justify-between py-2 text-sm hover:text-accent">
-                    <span className="truncate">{deck.name}</span>
-                    <span className="shrink-0 text-text-muted">{due} due</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          <Column kicker="Editor's note">
+            <p className="font-display text-xl italic leading-snug">&ldquo;{field.studyTip}&rdquo;</p>
+            <p className="mt-1 text-xs text-text-muted">— tip for {field.label.toLowerCase()}</p>
+          </Column>
+        </aside>
       </div>
-
-      {/* A tip from your field profile (src/config/fields.ts) */}
-      <p className="mt-6 rounded-control border border-border px-4 py-3 text-sm text-text-muted">
-        <span className="font-medium text-text">Tip for {field.label.toLowerCase()}:</span> {field.studyTip}
-      </p>
-    </>
+    </article>
   );
 }

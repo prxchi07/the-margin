@@ -70,11 +70,11 @@ export default function ReviewSession({ startingCards, allCards, today, onUpdate
     const accuracy = reviewedCount === 0 ? 0 : Math.round((correct / reviewedCount) * 100);
     return (
       <div className="rounded-card border border-border bg-surface p-8 text-center">
-        <p className="text-lg font-semibold">Session complete</p>
+        <p className="font-display text-4xl">Session complete</p>
         <p className="mt-2 text-sm text-text-muted">
           {reviewedCount} {reviewedCount === 1 ? "review" : "reviews"} · {accuracy}% remembered
         </p>
-        <button type="button" onClick={onExit} className="mt-6 rounded-control bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90">
+        <button type="button" onClick={onExit} className="mt-6 rounded-control bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90">
           Back to deck
         </button>
       </div>
@@ -93,16 +93,24 @@ export default function ReviewSession({ startingCards, allCards, today, onUpdate
         </button>
       </div>
 
-      <div className="rounded-card border border-border bg-surface p-8 text-center">
-        <p className="text-xs text-text-muted">Question</p>
-        <p className="mt-2 whitespace-pre-line text-lg">{currentCard.front}</p>
-        {showAnswer && (
-          <>
-            <hr className="my-6 border-border" />
-            <p className="text-xs text-text-muted">Answer</p>
-            <p className="mt-2 whitespace-pre-line">{currentCard.back}</p>
-          </>
-        )}
+      {/*
+        An index card that turns over. Both sides sit in the same grid cell; the
+        "flip" class rotates the card 180° and the back side is pre-rotated, so
+        it faces you after the turn. key = review count: each new card starts
+        face up WITHOUT animating back (which would briefly show its answer).
+      */}
+      <div className="[perspective:1200px]">
+        <div key={reviewedCount} className={`flip grid ${showAnswer ? "is-flipped" : ""}`}>
+          <div className="flip-face index-card min-h-64 rounded-card border border-border px-8 pb-10 pt-3 text-center shadow-sm [grid-area:1/1]">
+            <p className="kicker text-left">Question</p>
+            <p className="mt-10 whitespace-pre-line font-display text-3xl leading-snug">{currentCard.front}</p>
+          </div>
+          <div className="flip-face flip-back index-card min-h-64 rounded-card border border-border px-8 pb-10 pt-3 text-center shadow-sm [grid-area:1/1]">
+            <p className="kicker text-left">Answer</p>
+            <p className="mt-3 text-sm text-text-muted">{currentCard.front}</p>
+            <p className="mt-4 whitespace-pre-line font-hand text-3xl leading-snug text-accent">{currentCard.back}</p>
+          </div>
+        </div>
       </div>
 
       {showAnswer ? (
@@ -128,7 +136,7 @@ export default function ReviewSession({ startingCards, allCards, today, onUpdate
         <button
           type="button"
           onClick={() => setShowAnswer(true)}
-          className="mt-4 w-full rounded-control bg-accent px-4 py-3 text-sm font-medium text-white hover:opacity-90"
+          className="mt-4 w-full rounded-control bg-accent px-4 py-3 text-sm font-medium text-on-accent hover:opacity-90"
         >
           Show answer <span className="opacity-75">(Space)</span>
         </button>

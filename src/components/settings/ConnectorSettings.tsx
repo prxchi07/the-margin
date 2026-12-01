@@ -82,7 +82,7 @@ export default function ConnectorSettings() {
 
   return (
     <section className={`${cardClasses} p-5 text-sm`}>
-      <h2 className="mb-1 font-medium">Connect an AI app (MCP)</h2>
+      <h2 className="kicker mb-3 border-b border-ink pb-1">Connect an AI app (MCP)</h2>
       <p className="mb-3 text-text-muted">
         Lets Claude (or another app that supports MCP connectors) read your subjects, syllabus, attendance and tasks, and add tasks or flashcards when you ask. It can&apos;t delete anything.
       </p>

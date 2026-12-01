@@ -73,7 +73,7 @@ export default function SubjectView({ params }: { params: Promise<{ subjectId: s
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-control bg-surface-muted p-3">
             <p className="truncate text-xs text-text-muted">{stat.label}</p>
-            <p className="mt-0.5 text-lg font-semibold">{stat.value}</p>
+            <p className="mt-0.5 font-display text-3xl leading-none">{stat.value}</p>
           </div>
         ))}
       </div>

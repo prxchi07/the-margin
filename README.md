@@ -1,4 +1,6 @@
-# StudyHub
+# The Margin
+
+_Your semester, printed fresh each day._
 
 An all-in-one study app that **sets itself up for your field of study**: tasks, focus timer, flashcards
 with spaced repetition, subjects and syllabus, attendance with a bunk calculator, notes, practice
@@ -6,12 +8,16 @@ tracking, boards, stats — plus AI inside the app and an **MCP connector** so C
 
 Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Firebase (Auth + Firestore).
 
+**Design:** a newspaper front page printed on notebook paper. Serif headlines (Instrument Serif), handwritten
+margin notes (Caveat), ruled lines, a red margin, highlighter, attendance "stamps", sticky notes and flashcards as
+index cards that flip. The front page's lead story is written from your own data by rules in `src/lib/frontPage.ts`.
+
 ## Features
 
 | Area | What it does |
 |---|---|
 | Onboarding | 7 fields of study (Engineering, Medical, Commerce, Management, Law, Sciences, Arts) + Other. Your field decides which tools appear, what the board is called and which note templates come first. |
-| Dashboard | Today's tasks, focus time, cards due, streak, attendance warnings, things due this week. |
+| Front page | A newspaper-style dashboard: a lead story about what matters most today (close exam, low attendance, overdue tasks…), today's list, focus, attendance stamps, cards due. |
 | Tasks | Priorities, due dates, subtasks, repeating tasks, filters. **Quick add**: "DBMS quiz friday high". |
 | Focus timer | Pomodoro or custom lengths, linked to a task, sessions logged. Survives reloads. |
 | Flashcards | Decks, **SM-2 spaced repetition**, keyboard review, **AI-generated cards** (reviewed before saving). |
@@ -20,7 +26,7 @@ Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Firebase (Auth +
 | Building blocks | Templated notes (lab record, case brief IRAC, essay outline…), practice tracker, kanban board, reading list, logbook. |
 | AI assistant | Answers from **your** syllabus and notes (RAG with BM25 retrieval) and shows its sources. Gemini or OpenRouter. |
 | Stats | Focus per day, time by subject, review accuracy, practice, attendance and syllabus progress. |
-| Themes | Light, Dark, Forest (a tree grows while you focus), Rain, Game (quests and XP). |
+| Themes | Paper, Night journal, Forest (a tree grows while you focus), Rain, Game (quests and XP). |
 | MCP connector | Claude (and other MCP clients) can read your overview, subjects, syllabus, tasks and notes and create tasks/flashcards. No deletes. |
 
 ## Architecture (short)
@@ -79,12 +85,12 @@ Testing against the **Firebase emulators** (no real project needed) is described
 
 ## Connect Claude (MCP)
 
-1. In StudyHub → Settings → **Connect an AI app**, create a token (shown once).
+1. In The Margin → Settings → **Connect an AI app**, create a token (shown once).
 2. Claude Code:
    ```bash
    claude mcp add --transport http studyhub http://localhost:3000/api/mcp --header "Authorization: Bearer <token>"
    ```
-3. Ask: "What's due today in StudyHub?" or "Make 10 flashcards on normalization in my DBMS deck."
+3. Ask: "What's due today in The Margin?" or "Make 10 flashcards on normalization in my DBMS deck."
 
 Claude.ai's connector directory needs the app deployed on HTTPS and OAuth sign-in (planned).
 

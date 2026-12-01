@@ -55,14 +55,18 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     notice = <p className="mt-16 text-center text-sm text-text-muted">Checking your account…</p>;
   } else if (!user) {
     notice = (
-      <div className="mx-auto mt-16 max-w-sm rounded-card border border-border bg-surface p-8 text-center">
-        <p className="text-xl font-semibold">StudyHub</p>
-        <p className="mt-2 text-sm text-text-muted">Your tasks, focus time and flashcards, synced across your devices.</p>
+      <div className="mx-auto mt-12 max-w-md rounded-card border border-border border-l-2 border-l-margin bg-surface px-8 pb-8 pt-6 text-center shadow-sm">
+        <div className="border-b-[3px] border-double border-ink pb-2">
+          <p className="font-display text-6xl leading-none">The Margin</p>
+        </div>
+        <p className="kicker border-b border-ink py-1">Your semester, printed fresh each day</p>
+        <p className="mt-5 font-display text-2xl italic leading-snug">Tasks, attendance, syllabus, flashcards and focus, all on one page.</p>
+        <p className="mt-2 font-hand text-xl text-accent">synced across your devices ✓</p>
         <button
           type="button"
           onClick={handleSignIn}
           disabled={signingIn}
-          className="mt-6 w-full rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+          className="mt-6 w-full rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90 disabled:opacity-60"
         >
           {signingIn ? "Opening Google…" : "Continue with Google"}
         </button>

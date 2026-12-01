@@ -87,7 +87,7 @@ export default function SubjectDetails({ subject, profileRule, today, onUpdate, 
           </label>
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90">
             Save changes
           </button>
           {message && <p className={`text-sm ${message.kind === "ok" ? "text-success" : "text-danger"}`}>{message.text}</p>}
@@ -95,7 +95,7 @@ export default function SubjectDetails({ subject, profileRule, today, onUpdate, 
       </form>
 
       <div className="rounded-card border border-border bg-surface p-4">
-        <p className="mb-2 text-sm font-medium">Exams</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Exams</p>
         {exams.length > 0 && (
           <ul className="mb-3">
             {exams.map((exam) => {

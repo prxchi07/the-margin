@@ -9,6 +9,8 @@ import type { AttendanceLevel, AttendanceStatus } from "@/lib/attendance";
 import { effectiveRule, statusLabels, summarize } from "@/lib/attendance";
 import { formatLongDate } from "@/lib/stats";
 import { SLOT_TYPE_LABELS, formatTime, slotRecordId, slotsOnDate } from "@/lib/timetable";
+import { Stamp, tiltFor } from "@/components/ui/journal";
+import { formatPercent } from "@/lib/attendance";
 import AttendanceMeter from "./AttendanceMeter";
 import TimetableEditor from "./TimetableEditor";
 
@@ -68,7 +70,7 @@ export default function AttendanceView() {
     <div className="flex flex-col gap-6">
       <section className="rounded-card border border-border bg-surface p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-medium">{date === today ? "Today's classes" : "Classes on"} · {formatLongDate(date)}</h2>
+          <h2 className="kicker">{date === today ? "Today's classes" : "Classes on"} · {formatLongDate(date)}</h2>
           <input
             type="date"
             value={date}
@@ -113,12 +115,21 @@ export default function AttendanceView() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-sm font-medium">All subjects</h2>
+        <h2 className="kicker mb-3 border-b border-ink pb-1">All subjects</h2>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {overview.map(({ subject, summary }) => (
             <li key={subject.id}>
               <Link href={`/subjects/${subject.id}`} className="block rounded-card border border-border bg-surface p-4 hover:border-accent">
-                <p className="mb-2 text-sm font-medium">{subject.name}</p>
+                <div className="mb-2 flex items-start justify-between gap-3">
+                  <p className="font-display text-2xl leading-tight">{subject.name}</p>
+                  <Stamp
+                    value={formatPercent(summary.percent)}
+                    label={subject.code || "attendance"}
+                    tone={summary.level === "low" ? "bad" : summary.level === "edge" ? "edge" : summary.level === "none" ? "none" : "good"}
+                    tilt={tiltFor(subject.id) * 3}
+                    size={58}
+                  />
+                </div>
                 <AttendanceMeter summary={summary} />
               </Link>
             </li>
@@ -127,7 +138,7 @@ export default function AttendanceView() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-sm font-medium">Weekly timetable</h2>
+        <h2 className="kicker mb-3 border-b border-ink pb-1">Weekly timetable</h2>
         <TimetableEditor subjects={subjects} slots={slots} onAdd={addSlot} onDelete={deleteSlot} />
       </section>
     </div>

@@ -104,7 +104,7 @@ export default function FocusTimer() {
     if (timer.status === "idle") return;
     document.title = `${clock} · ${phaseLabels[timer.phase]}`;
     return () => {
-      document.title = "StudyHub";
+      document.title = "The Margin";
     };
   }, [clock, timer.status, timer.phase]);
 
@@ -168,7 +168,7 @@ export default function FocusTimer() {
         </div>
 
         <TimerVisual visual={themeExtras.timer} progress={progress} isBreak={isBreak} level={sessionNumber}>
-          <p className="font-mono text-5xl font-semibold tabular-nums" aria-live="off">
+          <p className="font-display text-7xl tabular-nums leading-none" aria-live="off">
             {clock}
           </p>
           <p className="mt-1 text-sm text-text-muted">
@@ -180,7 +180,7 @@ export default function FocusTimer() {
           <button
             type="button"
             onClick={handleStartPause}
-            className="min-w-28 rounded-control bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="min-w-28 rounded-control bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
           >
             {timer.status === "running" ? "Pause" : timer.status === "paused" ? "Resume" : themeExtras.startLabel}
           </button>

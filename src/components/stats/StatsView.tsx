@@ -68,22 +68,22 @@ export default function StatsView() {
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-control bg-surface-muted p-4">
+          <div key={tile.label} className="border-t-2 border-ink pt-2">
             <p className="text-sm text-text-muted">{tile.label}</p>
-            <p className="mt-1 text-2xl font-semibold">{tile.value}</p>
+            <p className="mt-1 font-display text-5xl leading-none">{tile.value}</p>
             <p className="mt-1 text-xs text-text-muted">{tile.detail}</p>
           </div>
         ))}
       </div>
 
       <section className={`${cardClasses} mb-4`}>
-        <h2 className="mb-2 text-sm font-medium">Focus per day</h2>
+        <h2 className="kicker mb-3 border-b border-ink pb-1">Focus per day</h2>
         <DayBars data={focusDays} today={today} unit="focused" format={formatMinutes} />
       </section>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <section className={cardClasses}>
-          <h2 className="mb-2 text-sm font-medium">Time by subject</h2>
+          <h2 className="kicker mb-3 border-b border-ink pb-1">Time by subject</h2>
           {bySubject.length === 0 ? (
             <p className="text-sm text-text-muted">No focus sessions in this period.</p>
           ) : (
@@ -104,7 +104,7 @@ export default function StatsView() {
         </section>
 
         <section className={cardClasses}>
-          <h2 className="mb-2 text-sm font-medium">Subjects</h2>
+          <h2 className="kicker mb-3 border-b border-ink pb-1">Subjects</h2>
           {subjects.length === 0 ? (
             <p className="text-sm text-text-muted">Add subjects to see attendance and syllabus progress.</p>
           ) : (

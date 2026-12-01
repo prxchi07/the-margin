@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist_Mono, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import Sidebar from "@/components/Sidebar";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import AuthGate from "@/components/auth/AuthGate";
@@ -9,10 +9,16 @@ import OnboardingGate from "@/components/onboarding/OnboardingGate";
 import ThemeApplier from "@/components/settings/ThemeApplier";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+/*
+  Three typefaces give The Margin its look (Next.js downloads them at build
+  time and serves them from our own site — no request to Google from users):
+    Instrument Serif — newspaper headlines and big numbers
+    Caveat           — handwriting: notes in the margin
+    Space Grotesk    — everyday body text
+*/
+const headline = Instrument_Serif({ variable: "--font-headline", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const handwriting = Caveat({ variable: "--font-handwriting", subsets: ["latin"], weight: ["500", "700"] });
+const body = Space_Grotesk({ variable: "--font-body", subsets: ["latin"] });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -20,8 +26,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "StudyHub",
-  description: "Your whole semester in one place: tasks, focus, flashcards and more.",
+  title: "The Margin",
+  description: "Your semester, printed fresh each day: tasks, attendance, syllabus, flashcards and focus.",
 };
 
 // The root layout wraps every page. The sidebar lives here, so it stays
@@ -30,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${headline.variable} ${handwriting.variable} ${body.variable} ${geistMono.variable} h-full antialiased`}
     >
       {/* suppressHydrationWarning: browser extensions (e.g. Grammarly) add their own
           attributes to <body> before React loads, which React would report as a mismatch.

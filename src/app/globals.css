@@ -1,106 +1,134 @@
 @import "tailwindcss";
 
 /*
-  DESIGN TOKENS
-  Every colour, radius and font in the app comes from these variables.
-  Components never use raw colours like #ffffff — they use names like
-  "surface" or "accent". A theme (Minimal, Forest, Rain, Game…) is just a
-  different set of values for the same names, so switching theme never
-  requires touching a component.
+  THE MARGIN — DESIGN TOKENS
+  The look: a newspaper front page printed on notebook paper.
+  Every colour, radius and font comes from these variables. Components never
+  use raw colours; they use names like "surface" or "accent". A theme is just
+  a different set of values for the same names.
+
+  Paper-specific tokens:
+    --rule       the faint blue lines of ruled paper
+    --margin     the red margin line
+    --ink        strong "newspaper" rules and headlines
+    --highlight  highlighter pen
+    --sticky     sticky-note yellow
+    --on-accent  text on accent-coloured buttons (readable in every theme)
 */
 
-/* Minimal theme, light mode (the default) */
+/* Paper (light) — the default */
 :root {
-  --bg: #f7f7f5;            /* page background */
-  --surface: #ffffff;       /* cards, sidebar, panels */
-  --surface-muted: #efefec; /* subtle fills: stat tiles, hover */
-  --border: #e3e3df;
-  --text: #1c1c1a;
-  --text-muted: #6b6b66;
-  --accent: #2f6fd6;        /* links, selected items, primary actions */
-  --accent-soft: #e6effb;
-  --danger: #c23b3b;
-  --danger-soft: #fbeaea;
-  --success: #2f8a4c;
-  --success-soft: #e7f4ea;
-  --warning: #a8670a;
-  --warning-soft: #fbf0dc;
+  --bg: #f4f0e6;            /* the desk / page background */
+  --surface: #fbf8f0;       /* paper sheets: cards, sidebar */
+  --surface-muted: #efe9da; /* slightly darker paper: tiles, hover */
+  --border: #ddd5c2;        /* hairlines */
+  --text: #2b2a27;          /* ink */
+  --text-muted: #6b665a;
+  --accent: #1f4a86;        /* blue fountain-pen ink: links, buttons, selection */
+  --accent-soft: #e3eaf4;
+  --on-accent: #ffffff;
+  --danger: #a32d2d;        /* red pen */
+  --danger-soft: #f6e2df;
+  --success: #2f6e3a;
+  --success-soft: #e2eedb;
+  --warning: #8a5600;
+  --warning-soft: #f7ead0;
+  --ink: #2b2a27;
+  --rule: #cddbee;
+  --margin: #e6a3a3;
+  --highlight: #f8d77c;
+  --sticky: #f7dc8e;
+  --sticky-text: #5a3f06;
 
-  --card-radius: 12px;
-  --control-radius: 8px;
+  --card-radius: 6px;
+  --control-radius: 6px;
 }
 
-/* Minimal theme, dark mode — used when the device is set to dark
-   and the user picked "Match my device" (ThemeApplier then sets no data-theme) */
+/* Night journal (dark): dark paper, chalky ink. Used for "Match my device" on a dark device */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark; /* dark scrollbars, date pickers and dropdowns */
-    --bg: #141414;
-    --surface: #1c1c1c;
-    --surface-muted: #262626;
-    --border: #2e2e2e;
-    --text: #ececea;
-    --text-muted: #9b9b96;
-    --accent: #6ea2f0;
-    --accent-soft: #1d2b42;
-    --danger: #f08080;
-    --danger-soft: #3a1f1f;
-    --success: #6cc788;
-    --success-soft: #1d3324;
-    --warning: #e6a948;
-    --warning-soft: #3a2c14;
+    --bg: #171613;
+    --surface: #211f1b;
+    --surface-muted: #2b2924;
+    --border: #3a372f;
+    --text: #ece6d6;
+    --text-muted: #a49d8b;
+    --accent: #93b6e6;
+    --accent-soft: #243246;
+    --on-accent: #14202f;
+    --danger: #f0958a;
+    --danger-soft: #3a211e;
+    --success: #93cf9b;
+    --success-soft: #1f3322;
+    --warning: #e7b860;
+    --warning-soft: #3a2d15;
+    --ink: #ece6d6;
+    --rule: #2d3543;
+    --margin: #7c3d3d;
+    --highlight: #7a5c17;
+    --sticky: #5e4d22;
+    --sticky-text: #f7e4b0;
   }
 }
 
-/* Same dark values, for when the user picks dark mode in Settings (later) */
+/* Same night values when chosen in Settings */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141414;
-  --surface: #1c1c1c;
-  --surface-muted: #262626;
-  --border: #2e2e2e;
-  --text: #ececea;
-  --text-muted: #9b9b96;
-  --accent: #6ea2f0;
-  --accent-soft: #1d2b42;
-  --danger: #f08080;
-  --danger-soft: #3a1f1f;
-  --success: #6cc788;
-  --success-soft: #1d3324;
-  --warning: #e6a948;
-  --warning-soft: #3a2c14;
+  --bg: #171613;
+  --surface: #211f1b;
+  --surface-muted: #2b2924;
+  --border: #3a372f;
+  --text: #ece6d6;
+  --text-muted: #a49d8b;
+  --accent: #93b6e6;
+  --accent-soft: #243246;
+  --on-accent: #14202f;
+  --danger: #f0958a;
+  --danger-soft: #3a211e;
+  --success: #93cf9b;
+  --success-soft: #1f3322;
+  --warning: #e7b860;
+  --warning-soft: #3a2d15;
+  --ink: #ece6d6;
+  --rule: #2d3543;
+  --margin: #7c3d3d;
+  --highlight: #7a5c17;
+  --sticky: #5e4d22;
+  --sticky-text: #f7e4b0;
 }
 
-/* ---------------------------------------------------------------
-   Immersive themes (Phase 7). Same token names, different values —
-   no component changes. Decorations are drawn with CSS only.
-   --------------------------------------------------------------- */
-
-/* Forest: soft greens, rounded shapes, "pill" buttons */
+/* Forest: green-tinted paper, green ink */
 :root[data-theme="forest"] {
-  --bg: #eef3ea;
-  --surface: #fbfdf8;
-  --surface-muted: #e3ebdc;
-  --border: #cfdcc4;
+  --bg: #ecf0e4;
+  --surface: #f8faf2;
+  --surface-muted: #e3eadb;
+  --border: #ccd8c0;
   --text: #1f2d1c;
   --text-muted: #56664f;
   --accent: #2f6b3a;
   --accent-soft: #dcebd8;
-  --danger: #b23a3a;
-  --danger-soft: #f6e3e1;
+  --on-accent: #ffffff;
+  --danger: #a33a2d;
+  --danger-soft: #f4e1dc;
   --success: #2f7d43;
-  --success-soft: #e0f0e3;
-  --warning: #8a5b00;
-  --warning-soft: #f6ecd2;
-  --card-radius: 18px;
-  --control-radius: 12px; /* text boxes and small panels: gently rounded */
+  --success-soft: #dff0e2;
+  --warning: #855800;
+  --warning-soft: #f4ead0;
+  --ink: #1f2d1c;
+  --rule: #cfe0c8;
+  --margin: #d9a28f;
+  --highlight: #d9e8a0;
+  --sticky: #e6eea8;
+  --sticky-text: #3d4a0e;
+  --card-radius: 14px;
+  --control-radius: 10px;
 }
-/* …but buttons become full "pills" in Forest */
 :root[data-theme="forest"] button.rounded-control {
-  border-radius: 999px;
+  border-radius: 999px; /* pill buttons in Forest */
 }
 
-/* Rain: deep blue, falling rain behind the page */
+/* Rain: blue-black paper, pale ink */
 :root[data-theme="rain"] {
   color-scheme: dark;
   --bg: #0e1726;
@@ -109,19 +137,26 @@
   --border: #2a3f60;
   --text: #e3ecf7;
   --text-muted: #9aaecb;
-  --accent: #3a82cc;
+  --accent: #8cc1f2;
   --accent-soft: #1b3354;
+  --on-accent: #0b1a2e;
   --danger: #ff8a8a;
   --danger-soft: #3a1f29;
   --success: #6fd39a;
   --success-soft: #17362a;
   --warning: #f2c26b;
   --warning-soft: #3a2f17;
-  --card-radius: 14px;
-  --control-radius: 10px;
+  --ink: #e3ecf7;
+  --rule: #1f3150;
+  --margin: #6a3a4f;
+  --highlight: #2f5f8f;
+  --sticky: #2a4a73;
+  --sticky-text: #dcebff;
+  --card-radius: 10px;
+  --control-radius: 8px;
 }
 
-/* Game: retro, square corners, chunky shadows, monospace text */
+/* Game: retro arcade — square corners, chunky shadows, monospace */
 :root[data-theme="game"] {
   color-scheme: dark;
   --bg: #1a1625;
@@ -130,14 +165,21 @@
   --border: #4a4166;
   --text: #f1ecff;
   --text-muted: #ada3cc;
-  --accent: #7c4dff;
+  --accent: #a98bff;
   --accent-soft: #352a55;
+  --on-accent: #1a1625;
   --danger: #ff6b81;
   --danger-soft: #3d1f2b;
   --success: #4ade80;
   --success-soft: #1c3527;
   --warning: #fbbf24;
   --warning-soft: #3b3018;
+  --ink: #f1ecff;
+  --rule: #2e2842;
+  --margin: #7c4dff;
+  --highlight: #5b3fa8;
+  --sticky: #4a3a7a;
+  --sticky-text: #f1ecff;
   --card-radius: 0px;
   --control-radius: 0px;
 }
@@ -148,8 +190,120 @@
   box-shadow: 4px 4px 0 var(--border); /* "pixel" drop shadow */
 }
 
-/* The rain: thin diagonal streaks that slide down. Fixed behind everything,
-   never catches clicks (pointer-events: none). */
+/*
+  Connect the tokens to Tailwind. "--color-surface" creates classes like
+  bg-surface, text-surface and border-surface. "inline" means Tailwind uses
+  var(--surface) directly, so classes follow theme changes automatically.
+*/
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ink: var(--ink);
+  --color-rule: var(--rule);
+  --color-margin: var(--margin);
+  --color-highlight: var(--highlight);
+  --color-sticky: var(--sticky);
+  --color-sticky-text: var(--sticky-text);
+
+  --radius-card: var(--card-radius);
+  --radius-control: var(--control-radius);
+
+  /* Three typefaces: newspaper headlines, handwriting, and body text */
+  --font-sans: var(--font-body);
+  --font-display: var(--font-headline);
+  --font-hand: var(--font-handwriting);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------------
+   Paper and newspaper details, used by the components.
+   --------------------------------------------------------------- */
+
+/* Small capitals line above a headline: "LEAD STORY", "TODAY'S LIST" */
+.kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Ruled notebook paper: a faint line every 2rem. Lists inside line up with it. */
+.ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--rule) calc(2rem - 1px) 2rem);
+}
+
+/* Highlighter pen: colours the lower part of the text, like a real marker stroke */
+.highlight {
+  background: linear-gradient(to bottom, transparent 45%, var(--highlight) 45%, var(--highlight) 92%, transparent 92%);
+  padding: 0 0.2em;
+  border-radius: 2px;
+}
+
+/* A rubber stamp: a rotated circle with a bold number */
+.stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  line-height: 1;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+/* A sticky note, slightly crooked */
+.sticky-note {
+  background: var(--sticky);
+  color: var(--sticky-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 6px 12px -8px rgb(0 0 0 / 0.25);
+}
+
+/* Flashcards: an index card with a red line at the top and ruled lines below */
+.index-card {
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to bottom, transparent 2.75rem, var(--margin) 2.75rem, var(--margin) calc(2.75rem + 2px), transparent calc(2.75rem + 2px)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), var(--rule) calc(1.75rem - 1px) 1.75rem);
+  background-position: 0 0, 0 2.9rem;
+}
+
+/* The card flip on the review screen (turns over to show the answer) */
+.flip {
+  transition: transform 0.45s;
+  transform-style: preserve-3d;
+}
+.flip.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* ---------------------------------------------------------------
+   Theme backgrounds (decoration only, drawn with CSS)
+   --------------------------------------------------------------- */
 .theme-rain-layer {
   position: fixed;
   inset: 0;
@@ -164,8 +318,6 @@
     background-position: -35px 200px;
   }
 }
-
-/* Forest: a soft light from the top of the page */
 .theme-forest-layer {
   position: fixed;
   inset: 0;
@@ -174,7 +326,7 @@
   background: radial-gradient(ellipse at top, rgb(120 170 100 / 0.18), transparent 60%);
 }
 
-/* Respect "reduce motion" in the device settings: no animation at all */
+/* Respect "reduce motion" in the device settings */
 @media (prefers-reduced-motion: reduce) {
   .theme-rain-layer {
     animation: none;
@@ -182,38 +334,4 @@
   * {
     transition-duration: 0s !important;
   }
-}
-
-/*
-  Connect the tokens to Tailwind. "--color-surface" here creates Tailwind
-  classes like bg-surface, text-surface and border-surface.
-  "inline" means Tailwind uses var(--surface) directly, so the classes
-  change automatically when a theme changes the variable.
-*/
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-border: var(--border);
-  --color-text: var(--text);
-  --color-text-muted: var(--text-muted);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
-  --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
-
-  --radius-card: var(--card-radius);
-  --radius-control: var(--control-radius);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
 }

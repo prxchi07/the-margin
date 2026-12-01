@@ -102,7 +102,7 @@ export default function AiCardGenerator({ onAdd }: AiCardGeneratorProps) {
   return (
     <div className={`${cardClasses} mb-6 border-accent`}>
       <div className="mb-3 flex items-baseline justify-between">
-        <p className="text-sm font-medium">Make cards with AI</p>
+        <p className="kicker">Make cards with AI</p>
         <button type="button" onClick={() => { setOpen(false); setDrafts(null); }} className="text-xs text-text-muted hover:text-text">
           Close
         </button>

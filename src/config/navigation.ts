@@ -1,3 +1,8 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  BookOpen, CalendarCheck, ChartColumn, ClipboardList, Dumbbell, Ellipsis, House, Layers,
+  Library, ListChecks, NotebookPen, Settings, Sparkles, SquareKanban, Timer,
+} from "lucide-react";
 import type { BlockId } from "@/config/fields";
 
 // The list of pages shown in the sidebar (and the bottom bar on phones).
@@ -9,30 +14,31 @@ export type NavItem = {
   label: string; // text shown in the sidebar
   shortLabel: string; // shorter text for the phone bottom bar, where space is tight
   onPhoneBar: boolean; // phones only have room for a few tabs; the rest live under "More"
+  icon: LucideIcon; // an icon component from lucide-react
 };
 
 // Always shown, in this order. The building blocks are inserted after Flashcards.
 const coreBefore: NavItem[] = [
-  { href: "/", label: "Dashboard", shortLabel: "Home", onPhoneBar: true },
-  { href: "/tasks", label: "Tasks", shortLabel: "Tasks", onPhoneBar: true },
-  { href: "/attendance", label: "Attendance", shortLabel: "Attend", onPhoneBar: true },
-  { href: "/subjects", label: "Subjects", shortLabel: "Subjects", onPhoneBar: false },
-  { href: "/focus", label: "Focus", shortLabel: "Focus", onPhoneBar: false },
-  { href: "/flashcards", label: "Flashcards", shortLabel: "Cards", onPhoneBar: true },
+  { href: "/", label: "Front page", shortLabel: "Today", onPhoneBar: true, icon: House },
+  { href: "/tasks", label: "Tasks", shortLabel: "Tasks", onPhoneBar: true, icon: ListChecks },
+  { href: "/attendance", label: "Attendance", shortLabel: "Attend", onPhoneBar: true, icon: CalendarCheck },
+  { href: "/subjects", label: "Subjects", shortLabel: "Subjects", onPhoneBar: false, icon: BookOpen },
+  { href: "/focus", label: "Focus", shortLabel: "Focus", onPhoneBar: false, icon: Timer },
+  { href: "/flashcards", label: "Flashcards", shortLabel: "Cards", onPhoneBar: true, icon: Layers },
 ];
 const coreAfter: NavItem[] = [
-  { href: "/assistant", label: "AI assistant", shortLabel: "AI", onPhoneBar: false },
-  { href: "/stats", label: "Stats", shortLabel: "Stats", onPhoneBar: false },
-  { href: "/settings", label: "Settings", shortLabel: "Settings", onPhoneBar: false },
+  { href: "/assistant", label: "AI assistant", shortLabel: "AI", onPhoneBar: false, icon: Sparkles },
+  { href: "/stats", label: "Stats", shortLabel: "Stats", onPhoneBar: false, icon: ChartColumn },
+  { href: "/settings", label: "Settings", shortLabel: "Settings", onPhoneBar: false, icon: Settings },
 ];
 
 // The 5 building blocks. The board's label is replaced by the field's name for it ("Projects", "Moots"…).
 export const blockNavItems: Record<BlockId, NavItem> = {
-  notes: { href: "/notes", label: "Notes", shortLabel: "Notes", onPhoneBar: false },
-  practice: { href: "/practice", label: "Practice", shortLabel: "Practice", onPhoneBar: false },
-  board: { href: "/board", label: "Board", shortLabel: "Board", onPhoneBar: false },
-  readings: { href: "/readings", label: "Reading list", shortLabel: "Reading", onPhoneBar: false },
-  logbook: { href: "/logbook", label: "Logbook", shortLabel: "Log", onPhoneBar: false },
+  notes: { href: "/notes", label: "Notes", shortLabel: "Notes", onPhoneBar: false, icon: NotebookPen },
+  practice: { href: "/practice", label: "Practice", shortLabel: "Practice", onPhoneBar: false, icon: Dumbbell },
+  board: { href: "/board", label: "Board", shortLabel: "Board", onPhoneBar: false, icon: SquareKanban },
+  readings: { href: "/readings", label: "Reading list", shortLabel: "Reading", onPhoneBar: false, icon: Library },
+  logbook: { href: "/logbook", label: "Logbook", shortLabel: "Log", onPhoneBar: false, icon: ClipboardList },
 };
 const allBlocks = Object.keys(blockNavItems) as BlockId[];
 
@@ -51,4 +57,4 @@ export function allNavItemsFor(blocks: BlockId[], boardLabel: string): NavItem[]
 }
 
 // The extra tab at the end of the phone bar, leading to a page that lists everything
-export const moreItem = { href: "/more", shortLabel: "More" };
+export const moreItem = { href: "/more", shortLabel: "More", icon: Ellipsis };

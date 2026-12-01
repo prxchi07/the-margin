@@ -83,15 +83,15 @@ export default function PracticeView() {
     <>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-control bg-surface-muted p-4">
+          <div key={tile.label} className="border-t-2 border-ink pt-2">
             <p className="text-sm text-text-muted">{tile.label}</p>
-            <p className="mt-1 text-2xl font-semibold">{tile.value}</p>
+            <p className="mt-1 font-display text-5xl leading-none">{tile.value}</p>
           </div>
         ))}
       </div>
 
       <form onSubmit={handleAdd} className={`${cardClasses} mb-4`}>
-        <p className="mb-2 text-sm font-medium">Log practice</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Log practice</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           {/* <datalist> = suggestions for a text box: pick one or type your own */}
           <input value={kind} onChange={(e) => setKind(e.target.value)} list="practice-kinds" placeholder={kinds[0]} aria-label="Kind" className={`${inputClasses} col-span-2`} />
@@ -115,12 +115,12 @@ export default function PracticeView() {
       </form>
 
       <section className={`${cardClasses} mb-4`}>
-        <p className="mb-2 text-sm font-medium">Last 14 days</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Last 14 days</p>
         <DayBars data={perDay} today={today} unit="done" />
       </section>
 
       <section className={cardClasses}>
-        <p className="mb-2 text-sm font-medium">Recent</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Recent</p>
         {recent.length === 0 ? (
           <p className="text-sm text-text-muted">Nothing logged yet.</p>
         ) : (

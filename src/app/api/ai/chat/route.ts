@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const sources: ChatSource[] = chunks.map((chunk, index) => ({ n: index + 1, title: chunk.title, docId: chunk.docId }));
   const sourceText = chunks.length === 0 ? "(no matching material found)" : chunks.map((chunk, index) => `[${index + 1}] ${chunk.title}\n${chunk.text}`).join("\n\n");
 
-  const system = `You are StudyHub's study assistant for a ${field.label.toLowerCase()} student. ${field.aiStyle}
+  const system = `You are the study assistant in The Margin, a study app, for a ${field.label.toLowerCase()} student. ${field.aiStyle}
 Use the SOURCES (the student's own syllabus and notes) when they are relevant and cite them like [1].
 If the sources don't cover the question, say so in one line, then answer from general knowledge.
 Write plain text: short paragraphs and "- " bullet points, no headings or tables. Keep it under about 250 words unless asked for more.

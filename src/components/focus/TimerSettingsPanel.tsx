@@ -74,7 +74,7 @@ export default function TimerSettingsPanel({ settings, onChange }: TimerSettings
 
   return (
     <div className="rounded-card border border-border bg-surface p-4">
-      <p className="mb-2 text-sm font-medium">Session length</p>
+      <p className="kicker mb-3 border-b border-ink pb-1">Session length</p>
       <div className="flex flex-wrap items-center gap-2">
         {presets.map((preset) => (
           <button
@@ -123,7 +123,7 @@ export default function TimerSettingsPanel({ settings, onChange }: TimerSettings
             Long break
             <input value={draft.longBreak} onChange={(e) => setDraft({ ...draft, longBreak: e.target.value })} inputMode="numeric" className={inputClasses} />
           </label>
-          <button type="submit" className="rounded-control bg-accent px-3 py-1.5 font-medium text-white hover:opacity-90">
+          <button type="submit" className="rounded-control bg-accent px-3 py-1.5 font-medium text-on-accent hover:opacity-90">
             Save
           </button>
           {error && <p className="w-full text-danger">{error}</p>}

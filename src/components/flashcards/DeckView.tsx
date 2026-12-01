@@ -81,15 +81,15 @@ export default function DeckView({ params }: DeckViewProps) {
       {/* Summary + review button */}
       <div className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-surface p-4 sm:flex-row sm:items-center">
         <div className="flex flex-1 gap-6 text-sm">
-          <p><span className="text-lg font-semibold">{deckCards.length}</span> <span className="text-text-muted">cards</span></p>
-          <p><span className="text-lg font-semibold">{due.length}</span> <span className="text-text-muted">due</span></p>
-          <p><span className="text-lg font-semibold">{deckCards.filter(isNew).length}</span> <span className="text-text-muted">new</span></p>
+          <p><span className="font-display text-3xl">{deckCards.length}</span> <span className="text-text-muted">cards</span></p>
+          <p><span className="font-display text-3xl">{due.length}</span> <span className="text-text-muted">due</span></p>
+          <p><span className="font-display text-3xl">{deckCards.filter(isNew).length}</span> <span className="text-text-muted">new</span></p>
         </div>
         {due.length > 0 ? (
           <button
             type="button"
             onClick={() => setReviewCards(due)}
-            className="rounded-control bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-control bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
           >
             Review {due.length} {due.length === 1 ? "card" : "cards"}
           </button>
@@ -99,7 +99,7 @@ export default function DeckView({ params }: DeckViewProps) {
       </div>
 
       <div className="mb-6 rounded-card border border-border bg-surface p-4">
-        <p className="mb-2 text-sm font-medium">Add a card</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Add a card</p>
         <CardForm submitLabel="Add card" onSubmit={(front, back) => addCard(createCard(deckId, front, back, today))} />
       </div>
 

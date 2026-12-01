@@ -7,6 +7,7 @@ import { createTask, matchesFilter, sortTasks } from "@/lib/tasks";
 import { useToday } from "@/hooks/useToday";
 import AddTaskForm from "./AddTaskForm";
 import TaskItem from "./TaskItem";
+import { chipClasses } from "@/components/ui/styles";
 
 const filters: { id: TaskFilter; label: string }[] = [
   { id: "today", label: "Today" },
@@ -48,7 +49,7 @@ export default function TaskList() {
       <AddTaskForm onAdd={addTask} today={today} subjectNames={subjects.map((s) => s.name).sort()} />
 
       {/* Filter chips, each with a live count */}
-      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Filter tasks">
+      <div className="mb-4 flex flex-wrap gap-3 border-b border-border" role="tablist" aria-label="Filter tasks">
         {filters.map(({ id, label }) => {
           const count = tasks.filter((task) => matchesFilter(task, id, today)).length;
           const isSelected = filter === id;
@@ -59,11 +60,7 @@ export default function TaskList() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => setFilter(id)}
-              className={`rounded-control border px-3 py-1 text-sm ${
-                isSelected
-                  ? "border-accent bg-accent-soft text-accent"
-                  : "border-border text-text-muted hover:text-text"
-              } ${id === "overdue" && count > 0 && !isSelected ? "text-danger" : ""}`}
+              className={`${chipClasses(isSelected)} ${id === "overdue" && count > 0 && !isSelected ? "text-danger" : ""}`}
             >
               {label} {count}
             </button>
@@ -71,9 +68,10 @@ export default function TaskList() {
         })}
       </div>
 
-      <div className="rounded-card border border-border bg-surface px-4">
+      {/* The list sits on notebook paper, with the red margin line on the left */}
+      <div className="rounded-card border border-border border-l-2 border-l-margin bg-surface pl-5 pr-4">
         {visibleTasks.length === 0 ? (
-          <p className="py-6 text-center text-sm text-text-muted">{emptyMessages[filter]}</p>
+          <p className="py-8 text-center font-hand text-2xl text-text-muted">{emptyMessages[filter]}</p>
         ) : (
           <ul>
             {visibleTasks.map((task) => (

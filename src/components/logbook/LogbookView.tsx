@@ -67,7 +67,7 @@ export default function LogbookView() {
   return (
     <>
       <form onSubmit={handleAdd} className={`${cardClasses} mb-4`}>
-        <p className="mb-2 text-sm font-medium">New entry</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">New entry</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           <input value={kind} onChange={(e) => setKind(e.target.value)} list="log-kinds" placeholder={kinds[0]} aria-label="Kind" className={`${inputClasses} col-span-2`} />
           <datalist id="log-kinds">
@@ -110,7 +110,7 @@ export default function LogbookView() {
               <div className="flex items-baseline gap-3">
                 <span className="w-20 shrink-0 text-xs text-text-muted">{formatDueLabel(entry.date, today)}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="font-medium">{entry.title}</span>
+                  <span className="font-display text-lg">{entry.title}</span>
                   <span className="text-text-muted">
                     {" · "}
                     {[entry.kind, entry.hours !== null ? `${entry.hours} h` : "", subjectName(subjects, entry.subjectId)].filter(Boolean).join(" · ")}

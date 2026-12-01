@@ -60,7 +60,7 @@ export default function CardForm({ initialFront = "", initialBack = "", submitLa
       />
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+        <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90">
           {submitLabel}
         </button>
         {onCancel && (

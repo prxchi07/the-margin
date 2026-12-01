@@ -63,7 +63,7 @@ export default function ReadingsView() {
   return (
     <>
       <form onSubmit={handleAdd} className={`${cardClasses} mb-4`}>
-        <p className="mb-2 text-sm font-medium">Add a reading</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Add a reading</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
           <input value={title} onChange={(e) => { setTitle(e.target.value); setError(""); }} placeholder="Title" aria-label="Title" className={`${inputClasses} sm:col-span-2`} />
           <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author / court" aria-label="Author" className={inputClasses} />

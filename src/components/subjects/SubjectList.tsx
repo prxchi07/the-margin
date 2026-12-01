@@ -62,7 +62,7 @@ export default function SubjectList() {
       {/* Two ways in: AI import (with review) or the manual form below */}
       <SyllabusImport subjects={subjects} addSubject={addSubject} updateSubject={updateSubject} />
       <form onSubmit={handleAdd} className="mb-6 rounded-card border border-border bg-surface p-4">
-        <p className="mb-2 text-sm font-medium">Add a subject</p>
+        <p className="kicker mb-3 border-b border-ink pb-1">Add a subject</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-6">
           <input value={name} onChange={(e) => { setName(e.target.value); setError(""); }} placeholder="Name, e.g. DBMS" aria-label="Subject name" className={`${inputClasses} sm:col-span-2`} />
           <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code, e.g. CSE204" aria-label="Subject code" className={inputClasses} />
@@ -71,7 +71,7 @@ export default function SubjectList() {
           <input value={rule} onChange={(e) => setRule(e.target.value)} placeholder={`Min % (${profile.attendanceRule})`} inputMode="decimal" aria-label="Minimum attendance for this subject" className={inputClasses} />
         </div>
         <div className="mt-2 flex items-center gap-3">
-          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+          <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90">
             Add subject
           </button>
           <p className="text-xs text-text-muted">Leave &quot;Min %&quot; empty to use your rule from Settings ({profile.attendanceRule}%).</p>
@@ -91,9 +91,9 @@ export default function SubjectList() {
             const exam = nextExam(subject, today);
             return (
               <li key={subject.id}>
-                <Link href={`/subjects/${subject.id}`} className="block rounded-card border border-border bg-surface p-4 hover:border-accent">
+                <Link href={`/subjects/${subject.id}`} className="block rounded-card border border-border border-t-4 border-t-margin bg-surface p-4 hover:border-accent">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-medium">{subject.name}</p>
+                    <p className="font-display text-2xl leading-tight">{subject.name}</p>
                     <p className="text-xs text-text-muted">{[subject.code, subject.credits !== null ? `${subject.credits} credits` : ""].filter(Boolean).join(" · ")}</p>
                   </div>
                   <div className="mt-3">

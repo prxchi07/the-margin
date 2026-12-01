@@ -1,4 +1,4 @@
-# StudyHub — Project Plan
+# The Margin (formerly StudyHub) — Project Plan
 
 > Working name. An all-in-one study app that **sets itself up for your field**, tracks your
 > semester (syllabus, attendance, tasks, focus, revision), and connects to AI — both inside
@@ -275,7 +275,7 @@ analytics; used by N students.
 ---
 
 ## 11. Open questions / next steps
-- [ ] Final app name.
+- [x] Final app name: **The Margin** (decided 2026-12-01). Design: newspaper front page on notebook paper.
 - [x] Mock up remaining screens (Tasks, Subjects, Trackers, Stats, Onboarding, Settings).
 - [ ] Set up Google Cloud budget alert.
 - [x] Create a Gemini API key (free tier) before Phase 5.

@@ -87,7 +87,7 @@ export default function TimetableEditor({ subjects, slots, onAdd, onDelete }: Ti
           Room
           <input value={room} onChange={(e) => setRoom(e.target.value)} placeholder="Optional" className={`${fieldClasses} w-24`} />
         </label>
-        <button type="submit" className="rounded-control bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90">
+        <button type="submit" className="rounded-control bg-accent px-4 py-1.5 text-sm font-medium text-on-accent hover:opacity-90">
           Add class
         </button>
       </form>
