@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/*
+  DESIGN TOKENS
+  Every colour, radius and font in the app comes from these variables.
+  Components never use raw colours like #ffffff — they use names like
+  "surface" or "accent". A theme (Minimal, Forest, Rain, Game…) is just a
+  different set of values for the same names, so switching theme never
+  requires touching a component.
+*/
+
+/* Minimal theme, light mode (the default) */
+:root {
+  --bg: #f7f7f5;            /* page background */
+  --surface: #ffffff;       /* cards, sidebar, panels */
+  --surface-muted: #efefec; /* subtle fills: stat tiles, hover */
+  --border: #e3e3df;
+  --text: #1c1c1a;
+  --text-muted: #6b6b66;
+  --accent: #2f6fd6;        /* links, selected items, primary actions */
+  --accent-soft: #e6effb;
+  --danger: #c23b3b;
+  --danger-soft: #fbeaea;
+  --success: #2f8a4c;
+  --success-soft: #e7f4ea;
+  --warning: #a8670a;
+  --warning-soft: #fbf0dc;
+
+  --card-radius: 12px;
+  --control-radius: 8px;
+}
+
+/* Minimal theme, dark mode — used when the device is set to dark
+   and the user hasn't forced light mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141414;
+    --surface: #1c1c1c;
+    --surface-muted: #262626;
+    --border: #2e2e2e;
+    --text: #ececea;
+    --text-muted: #9b9b96;
+    --accent: #6ea2f0;
+    --accent-soft: #1d2b42;
+    --danger: #f08080;
+    --danger-soft: #3a1f1f;
+    --success: #6cc788;
+    --success-soft: #1d3324;
+    --warning: #e6a948;
+    --warning-soft: #3a2c14;
+  }
+}
+
+/* Same dark values, for when the user picks dark mode in Settings (later) */
+:root[data-theme="dark"] {
+  --bg: #141414;
+  --surface: #1c1c1c;
+  --surface-muted: #262626;
+  --border: #2e2e2e;
+  --text: #ececea;
+  --text-muted: #9b9b96;
+  --accent: #6ea2f0;
+  --accent-soft: #1d2b42;
+  --danger: #f08080;
+  --danger-soft: #3a1f1f;
+  --success: #6cc788;
+  --success-soft: #1d3324;
+  --warning: #e6a948;
+  --warning-soft: #3a2c14;
+}
+
+/*
+  Connect the tokens to Tailwind. "--color-surface" here creates Tailwind
+  classes like bg-surface, text-surface and border-surface.
+  "inline" means Tailwind uses var(--surface) directly, so the classes
+  change automatically when a theme changes the variable.
+*/
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --radius-card: var(--card-radius);
+  --radius-control: var(--control-radius);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
