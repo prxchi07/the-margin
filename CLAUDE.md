@@ -16,15 +16,18 @@ student learning as we go, so code must stay readable and explainable line by li
 - Next.js 16 (App Router, `src/` dir, Cache Components + Partial Prefetching on in `next.config.ts`),
   React 19, TypeScript (strict), Tailwind CSS 4 (configured in CSS, no tailwind.config file).
 - This Next.js is newer than most training data: read `node_modules/next/dist/docs/` before using an API.
-- Firebase web SDK (Auth with Google sign-in, Firestore with offline cache). `firebase-tools` CLI is a dev
-  dependency. Storage and App Hosting come later. AI in Phase 5, MCP connector in Phase 6.
+- Firebase web SDK (Auth with Google sign-in, Firestore with offline cache). `firebase-tools` CLI and
+  `vitest` are dev dependencies. `firebase-admin` (server only) for connector tokens and the MCP tools.
+- All 7 phases are built (see PROGRESS.md "For you" for what only the user can do: real AI test,
+  Admin credentials, deploy).
 
 ## Commands
 - `npm run dev` — dev server on http://localhost:3000
 - `npm run lint` — ESLint
 - `npx tsc --noEmit` — type check
+- `npm test` — Vitest unit tests (`src/lib/__tests__/*.test.ts`, pure logic only)
 - `npm run build` — production build
-Verify with lint + type check + build, and check the page in the browser, before saying something works.
+Verify with lint + type check + tests + build, and check the page in the browser, before saying something works.
 
 ## Project structure
 - `src/app/` — routes. A folder with `page.tsx` is a URL (`src/app/tasks/page.tsx` → `/tasks`).
@@ -55,6 +58,19 @@ Verify with lint + type check + build, and check the page in the browser, before
   `AI_DAILY_LIMIT`, default 10 — resets on restart; move to Firestore `usage` + Admin SDK when deploying),
   `gemini.ts` (plain `fetch` to Gemini `generateContent`, JSON mode; `GEMINI_API_KEY`, `GEMINI_MODEL`
   default `gemini-3.8-flash`; in emulator mode without a key it returns a SAMPLE answer for testing).
+- `src/lib/server/ai/` — `providers.ts` (AIProvider interface: Gemini, OpenRouter, Sample for emulator tests;
+  `getProvider`, `parseJsonAnswer`, `AiError`), `guard.ts` (`authorizeAi`, `fail`, `readJsonBody`),
+  `syllabus.ts` (import prompt). Routes: `/api/ai/status|flashcards|chat`. Pure helpers: `src/lib/aiFlashcards.ts`,
+  `aiChat.ts`, `retrieval.ts` (BM25), `studyContext.ts` (subjects/notes/readings → searchable docs), `aiClient.ts`.
+- MCP: `src/app/api/mcp/route.ts` (JSON-RPC; spec 2026-07-28 + 2025 `initialize`), tools in
+  `src/lib/server/mcp/tools.ts` (read + create only, args validated), data in `src/lib/server/studyActions.ts`,
+  tokens in `src/lib/server/connectorTokens.ts` + `/api/connector/tokens`. Admin SDK in `src/lib/server/admin.ts`
+  bypasses rules: ALWAYS scope to the verified uid. Needs `gcloud auth application-default login` locally
+  against the real project; emulators need nothing.
+- Building blocks: types/logic `src/lib/blocks.ts`, hooks `useNotes/usePractice/useBoard/useReadings/useLogbook`,
+  pages `/notes /practice /board /readings /logbook`, `/stats`, `/assistant`. Field profile `blocks` decides the
+  sidebar (`navItemsFor`). Themes: tokens in globals.css, extras (words, timer visual, backdrop) in
+  `src/config/themes.ts`. Shared UI: `src/components/ui/styles.ts`, `SubjectSelect`.
 - `src/app/api/import-syllabus/route.ts` — POST route: auth → file checks → quota → Gemini → `cleanExtraction`.
   `src/lib/syllabusImport.ts` cleans/validates AI output (never trust AI JSON). UI: `SyllabusImport` on the
   Subjects page with a review step; nothing is saved without the user confirming.
@@ -107,3 +123,8 @@ Verify with lint + type check + build, and check the page in the browser, before
 - The Claude preview tool may look for `.claude/launch.json` in an old folder. If `preview_start` fails,
   run `npm run dev` in the background and open http://localhost:3000 by URL.
 - `next dev` re-adds its block to `AGENTS.md`; keep that file committed.
+- If a `globals.css` change doesn't appear after `npm run build` (dev server on 3000 shares `.next`), delete
+  `.next/cache` and build again. Don't rebuild `.next` under a running `next start` (mixed builds → React #418).
+- npm 10.9.3 crashes ("edgesOut") on Vitest's optional browser peers; installing Vitest needed
+  `--legacy-peer-deps`. Plain `npm install` works.
+- Emulator build: also pass `GEMINI_API_KEY=` (empty) so the AI routes use the sample answers, not real quota.

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { NewTaskInput, Priority, Repeat } from "@/lib/tasks";
+import { parseQuickAdd } from "@/lib/quickAdd";
+import { formatDueLabel } from "@/lib/dates";
 
 type AddTaskFormProps = {
   onAdd: (input: NewTaskInput) => void; // the parent decides what "adding" means
@@ -22,6 +24,9 @@ export default function AddTaskForm({ onAdd, today, subjectNames }: AddTaskFormP
   const [showMore, setShowMore] = useState(false);
   const [error, setError] = useState("");
 
+  // What quick add understood so far, shown under the box
+  const understood = title.trim() === "" ? null : parseQuickAdd(title, today);
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); // stop the browser from reloading the page (default form behaviour)
 
@@ -30,7 +35,15 @@ export default function AddTaskForm({ onAdd, today, subjectNames }: AddTaskFormP
       return;
     }
 
-    onAdd({ title, dueDate: dueDate === "" ? null : dueDate, priority, subject, repeat });
+    // Quick add: a date or priority typed at the end of the name wins over the boxes
+    const parsed = parseQuickAdd(title, today);
+    onAdd({
+      title: parsed.title,
+      dueDate: parsed.dueDate ?? (dueDate === "" ? null : dueDate),
+      priority: parsed.priority ?? priority,
+      subject,
+      repeat,
+    });
 
     // Clear the name for the next task, but keep date/priority/subject:
     // people often add several similar tasks in a row.
@@ -47,7 +60,7 @@ export default function AddTaskForm({ onAdd, today, subjectNames }: AddTaskFormP
             setTitle(event.target.value);
             setError("");
           }}
-          placeholder="Add a task, e.g. Revise DBMS unit 3"
+          placeholder="Add a task, e.g. DBMS quiz friday high"
           aria-label="Task name"
           className={`${inputClasses} flex-1`}
         />
@@ -76,6 +89,13 @@ export default function AddTaskForm({ onAdd, today, subjectNames }: AddTaskFormP
         </button>
       </div>
 
+      {understood && (understood.dueDate || understood.priority) && (
+        <p className="mt-2 text-xs text-text-muted">
+          Understood: &quot;{understood.title}&quot;
+          {understood.dueDate && ` · due ${formatDueLabel(understood.dueDate, today)} (${understood.dueDate})`}
+          {understood.priority && ` · ${understood.priority} priority`}
+        </p>
+      )}
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
       {showMore && (

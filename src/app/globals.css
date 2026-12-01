@@ -31,9 +31,10 @@
 }
 
 /* Minimal theme, dark mode — used when the device is set to dark
-   and the user hasn't forced light mode */
+   and the user picked "Match my device" (ThemeApplier then sets no data-theme) */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme]) {
+    color-scheme: dark; /* dark scrollbars, date pickers and dropdowns */
     --bg: #141414;
     --surface: #1c1c1c;
     --surface-muted: #262626;
@@ -53,6 +54,7 @@
 
 /* Same dark values, for when the user picks dark mode in Settings (later) */
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #141414;
   --surface: #1c1c1c;
   --surface-muted: #262626;
@@ -67,6 +69,119 @@
   --success-soft: #1d3324;
   --warning: #e6a948;
   --warning-soft: #3a2c14;
+}
+
+/* ---------------------------------------------------------------
+   Immersive themes (Phase 7). Same token names, different values —
+   no component changes. Decorations are drawn with CSS only.
+   --------------------------------------------------------------- */
+
+/* Forest: soft greens, rounded shapes, "pill" buttons */
+:root[data-theme="forest"] {
+  --bg: #eef3ea;
+  --surface: #fbfdf8;
+  --surface-muted: #e3ebdc;
+  --border: #cfdcc4;
+  --text: #1f2d1c;
+  --text-muted: #56664f;
+  --accent: #2f6b3a;
+  --accent-soft: #dcebd8;
+  --danger: #b23a3a;
+  --danger-soft: #f6e3e1;
+  --success: #2f7d43;
+  --success-soft: #e0f0e3;
+  --warning: #8a5b00;
+  --warning-soft: #f6ecd2;
+  --card-radius: 18px;
+  --control-radius: 12px; /* text boxes and small panels: gently rounded */
+}
+/* …but buttons become full "pills" in Forest */
+:root[data-theme="forest"] button.rounded-control {
+  border-radius: 999px;
+}
+
+/* Rain: deep blue, falling rain behind the page */
+:root[data-theme="rain"] {
+  color-scheme: dark;
+  --bg: #0e1726;
+  --surface: #15233a;
+  --surface-muted: #1c2d48;
+  --border: #2a3f60;
+  --text: #e3ecf7;
+  --text-muted: #9aaecb;
+  --accent: #3a82cc;
+  --accent-soft: #1b3354;
+  --danger: #ff8a8a;
+  --danger-soft: #3a1f29;
+  --success: #6fd39a;
+  --success-soft: #17362a;
+  --warning: #f2c26b;
+  --warning-soft: #3a2f17;
+  --card-radius: 14px;
+  --control-radius: 10px;
+}
+
+/* Game: retro, square corners, chunky shadows, monospace text */
+:root[data-theme="game"] {
+  color-scheme: dark;
+  --bg: #1a1625;
+  --surface: #241f33;
+  --surface-muted: #2e2842;
+  --border: #4a4166;
+  --text: #f1ecff;
+  --text-muted: #ada3cc;
+  --accent: #7c4dff;
+  --accent-soft: #352a55;
+  --danger: #ff6b81;
+  --danger-soft: #3d1f2b;
+  --success: #4ade80;
+  --success-soft: #1c3527;
+  --warning: #fbbf24;
+  --warning-soft: #3b3018;
+  --card-radius: 0px;
+  --control-radius: 0px;
+}
+:root[data-theme="game"] body {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+:root[data-theme="game"] .rounded-card {
+  box-shadow: 4px 4px 0 var(--border); /* "pixel" drop shadow */
+}
+
+/* The rain: thin diagonal streaks that slide down. Fixed behind everything,
+   never catches clicks (pointer-events: none). */
+.theme-rain-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(100deg, transparent 0 22px, rgb(160 200 255 / 0.07) 22px 23px);
+  background-size: 200px 200px;
+  animation: rain-fall 0.7s linear infinite;
+}
+@keyframes rain-fall {
+  to {
+    background-position: -35px 200px;
+  }
+}
+
+/* Forest: a soft light from the top of the page */
+.theme-forest-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at top, rgb(120 170 100 / 0.18), transparent 60%);
+}
+
+/* Respect "reduce motion" in the device settings: no animation at all */
+@media (prefers-reduced-motion: reduce) {
+  .theme-rain-layer {
+    animation: none;
+  }
+  * {
+    transition-duration: 0s !important;
+  }
 }
 
 /*

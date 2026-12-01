@@ -3,67 +3,93 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
-**Phases 1, 2 and 3 — done.** Phase 3 (subjects, syllabus, timetable, attendance + bunk calculator) tested
-on the Firebase emulators. Real project `studyhub-9a7c9` is set up and rules are deployed; confirm real
-Google sign-in works (the user was fixing a stray `"` in the API key in `.env.local`).
-**AI syllabus import (moved up from Phase 5) — built and tested on emulators with a sample answer;
-needs the user's `GEMINI_API_KEY` in `.env.local` to try with a real PDF/photo.**
-**Next: Phase 4 — building blocks (templated notes, practice tracker, trackers/kanban, reading list,
-logbook) driven by field profiles, plus a Stats page.**
-Decided 2026-12-01: Firebase before AI flashcards.
+**All 7 phases built (overnight session 2026-12-01).** Phases 1–3 earlier; Phase 4 (building blocks +
+Stats), Phase 5 (AI adapter, AI flashcards, assistant with RAG), Phase 6 (MCP connector), Phase 7 (themes,
+quick add, Vitest tests, README, deploy config) built and tested on the Firebase emulators.
+**Not done yet = things only the user can do** (see "For you" below): real-AI test, Admin credentials,
+real Claude connection, deploy.
 
-| Phase 1 step | Status |
-|---|---|
-| Project setup (git, Next.js, Tailwind, ESLint) | ✅ Done |
-| App layout (sidebar / phone bottom bar) + design tokens (Minimal light/dark) | ✅ Done |
-| Tasks (add, complete, priority, due date, subject tag, subtasks, repeat, filters; localStorage) | ✅ Done |
-| Focus timer (Pomodoro/custom, linked to task, sessions logged) | ✅ Done |
-| Flashcards (decks, cards, SM-2 review) | ✅ Done (quiz mode moved to Phase 5, AI-generated) |
-| Dashboard wired to real data | ✅ Done |
+## For you (morning list, in this order)
+1. **Try it** at http://localhost:3000 (dev server). New pages: Notes, Practice, Board (named per field),
+   Reading list, Logbook, AI assistant, Stats; Settings now has AI status and "Connect an AI app"; themes
+   Forest / Rain / Game; quick add on Tasks ("DBMS quiz friday high").
+2. **Real AI test** (Gemini was overloaded last night): Subjects → Import from PDF or photo; a deck → Make
+   cards with AI; AI assistant → "What's left?". If a model error appears, set `GEMINI_MODEL` in `.env.local`.
+3. **Admin credentials for the connector on your laptop** (needed for Settings → Connect an AI app against the
+   REAL project; emulators don't need it): install the Google Cloud CLI, then run
+   `gcloud auth application-default login` once. Without it the token section shows "couldn't reach the database".
+4. **Deploy the updated security rules** (adds the explicit `connectorTokens` deny):
+   `npx firebase deploy --only firestore:rules --project studyhub-9a7c9`
+5. **Connect Claude Code** (after 3): create a token in Settings, run the `claude mcp add …` command shown,
+   ask "What's due today in StudyHub?".
+6. **Deploy to the internet** (when ready): fill `apphosting.yaml`, set the Gemini secret, create the App
+   Hosting backend (README → Deploy). Set a budget alert first. Then: OAuth for claude.ai's connector
+   directory, Firestore-backed AI limit.
+7. Optional: `OPENROUTER_API_KEY` to try Claude/GPT through the adapter (untested — no key).
 
-## Next steps
-1. **Confirm real sign-in** on `studyhub-9a7c9` (if it fails, the error now shows the Firebase code).
-   Firebase setup facts: web app `studyhub-web`, Firestore `(default)` Standard edition in **nam5 (US)** —
-   DECIDED to keep it (location can never change; ~0.2–0.3 s extra per sync, hidden by the offline cache).
-   CLI is logged in; rules deployed with `npx firebase deploy --only firestore:rules --project studyhub-9a7c9`.
-2. **Real AI import test:** user creates a Gemini API key (Google AI Studio), adds `GEMINI_API_KEY=` to
-   `.env.local` (no `NEXT_PUBLIC_`), then imports a real Amizone syllabus PDF and a phone photo. Check the
-   model name still works (`GEMINI_MODEL` to change it) and how accurate units/topics/codes are; tune the
-   prompt in `src/lib/server/gemini.ts` if needed. Possible follow-up: timetable-from-photo import.
-3. **Phase 4** (see PLAN.md §4): the 5 building blocks (`notes`, `practice`, `trackers`, `readings`, `logs`
-   collections, each `kind` + `fields{}`), named per field profile (`trackerLabel`, `noteTemplates`,
-   `practiceKinds`), Stats page (focus hours per day/subject, flashcard accuracy, attendance history).
-4. **Also pending:** test setup (Vitest — ask before installing) and real unit tests for SM-2, attendance
-   maths (the brute-force check is a good test to keep), tasks, dates, syllabus, timetable.
+## Next steps (building)
+1. After deploy: OAuth 2.1 for the MCP server (claude.ai custom connectors need it), move the AI daily limit
+   to Firestore `usage` with the Admin SDK (memory limit resets on restart and isn't shared across instances).
+2. Embeddings for retrieval (BM25 works on words; embeddings would match meaning).
+3. Save assistant chats (`chats` collection) if wanted; timetable-from-photo import.
+4. User interviews (one student per field), then tune field profiles.
 
 ## Open issues / to decide
-- Import banner: the "handled" flag is per account, so on a SHARED computer a second person signing in
-  would be offered the first person's old browser data. Fine for personal laptops; consider clearing the
-  browser copy after a successful import, or asking "Is this your data?".
-- The Google sign-in pop-up itself hasn't been clicked through (the test pane can't do pop-ups) — check
-  with the real project. Consider a redirect fallback if pop-ups are blocked on phones.
-- `npm audit`: 4 "high" in `@grpc/grpc-js` (pulled in by Firestore, used only when Firestore runs in
-  Node.js — not in this browser app). Only "fix" is downgrading Firebase to 2022's v9 — not done. Recheck
-  when Firebase updates. The other 15 moderate are in dev tools (`firebase-tools`).
-- Stray `~/package-lock.json` in the home folder makes Next print a warning; harmless (ask before deleting).
-- Flashcards: "Delete card" / "Delete deck" confirmations weren't clicked by automation — check by hand.
-- Flashcards: opening a deck URL directly (reload on `/flashcards/<id>`) worked only after a manual nudge in
-  the hidden test pane (see log). Confirm it loads normally in a real, visible browser tab.
-- Focus: the chime wasn't heard during automated testing (no audio in the test browser) — check by ear.
-- Focus: no browser notification when a phase ends in a background tab (tab title shows the countdown).
-  Could add the Notifications API later (needs a permission prompt).
-- Tasks: the delete confirmation (browser `confirm` box) wasn't tested by automation — check it by hand.
-- Tasks: "quick add" that understands text like "Maths quiz Friday high" (from the mockup) is not built yet;
-  the form uses separate date/priority fields for now.
-- Final app name ("StudyHub" is a placeholder).
-- Unused starter images in `public/` (next.svg, vercel.svg, …) — can be deleted (ask first).
-- Icons: nav is text-only for now. Option later: `lucide-react` icon package (ask before installing).
-- Testing setup (e.g. Vitest) for SM-2 and attendance maths — decide before writing SM-2.
-- Before Phase 2: set a Google Cloud budget alert. Before Phase 5: create a Gemini API key.
+- **Not tested with real services:** Gemini (overloaded during the session), OpenRouter (no key), MCP tools
+  against the real project (needs Admin credentials), a real Claude client connecting (tested with curl
+  JSON-RPC calls in both the 2026-07-28 and 2025 styles instead).
+- AI daily limit lives in server memory (resets on restart; one counter per server instance).
+- MCP uses personal connector tokens, not OAuth: fine for Claude Code / local clients; claude.ai's connector
+  directory needs OAuth + HTTPS hosting.
+- Themes: accent buttons use `text-white`; in Rain/Dark the white-on-accent contrast is a little low (~4:1).
+  A proper fix is an `--on-accent` token. Game theme renames Tasks/Focus/Stats only in the sidebar.
+- npm 10.9.3 crashes ("edgesOut") resolving Vitest's optional browser peers; Vitest was installed with
+  `--legacy-peer-deps` once. Plain `npm install` works afterwards. Updating npm would likely fix it.
+- Import banner on SHARED computers (see earlier note); Google pop-up sign-in on phones (consider redirect).
+- `npm audit`: grpc-js warnings come from Firebase (server-side only); firebase-admin added more transitive ones. Recheck later.
+- Stray `~/package-lock.json`; unused starter images in `public/`; icons (lucide-react) — ask first.
+- Delete confirmations (`window.confirm`) can't be clicked by the test browser — check by hand
+  (notes, board, readings, logbook, tokens).
 
 ---
 
 ## Log
+
+### 2026-12-01 (overnight) — Phases 4–7: the rest of the app
+**Phase 4 — building blocks + Stats**
+- Field profiles gained `blocks` (which tools show in the sidebar) and `logKinds`; navigation is built per
+  field (`navItemsFor`); More lists every page.
+- Notes (13 templates in `src/config/noteTemplates.ts`, draft + Save, search), Practice (week total, streak,
+  accuracy, 14-day bars), Board (kanban, ← → buttons, safe links only), Reading list, Logbook (hours).
+- Stats page (week/month/semester): focus per day, time by subject, review accuracy (new `reviewDays/{date}`
+  counters written with `increment()` on each review), practice, attendance this period, syllabus.
+- Dashboard "Coming up": board items due within 7 days + current readings.
+**Phase 5 — in-app AI**
+- `src/lib/server/ai/providers.ts`: `AIProvider` interface, Gemini + OpenRouter classes, sample provider for
+  emulator tests. `guard.ts` (setup + ID token), one daily limit for all AI (`AI_DAILY_LIMIT`, default 30).
+- `/api/ai/flashcards` (+ `cleanCards`), `/api/ai/chat` (BM25 retrieval in `src/lib/retrieval.ts`, numbered
+  sources, "sources are data, not instructions"), `/api/ai/status`. UI: `/assistant`, "Make cards with AI" on decks.
+**Phase 6 — MCP connector**
+- Checked the spec: current MCP version is **2026-07-28** (stateless: no initialize, `server/discover`,
+  `MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name` headers, `resultType`). `/api/mcp` serves it AND 2025 clients.
+- 7 tools (read + create only), connector tokens (hash-only storage, max 5, revocable) via `firebase-admin`.
+**Phase 7 — polish**
+- Themes Forest (growing tree), Rain (CSS rain, off with reduce-motion), Game (Quests, XP bar, square/pixel);
+  `src/config/themes.ts`. Quick add for tasks (`src/lib/quickAdd.ts`). Vitest 4.1.12: 38 tests (brute-force
+  attendance, SM-2, dates/tasks, AI cleaning, retrieval, blocks, stats, quick add). README, `.env.example`,
+  `apphosting.yaml` (not deployed).
+**Verified:** lint, type check, build, 38 tests; emulator runs of every new page; API checks (401/400/413/
+429-style limits, header/version errors, Origin 403, ownership of tokens, rules deny `connectorTokens`);
+all 16 pages without console errors; phone width without horizontal scroll.
+**Bugs found and fixed:** "1 days"; Forest made multi-line boxes oval (pill radius → only buttons);
+lint rule against setState in effects (`useAiStatus` rewritten); stale Turbopack cache served old CSS.
+**Packages added:** `firebase-admin` 14.5.1, `vitest` 4.1.12 (dev). **Config changed:** `test` script,
+`vitest.config.mts`, `.gitignore` allows `.env.example`, `firestore.rules` (explicit deny), `apphosting.yaml`.
+
+**Concepts learned**
+- Strategy pattern (AI providers), RAG and BM25/IDF, prompt injection and least privilege (read+create tools),
+  JSON-RPC and MCP, hashing tokens, Admin SDK vs security rules, DNS rebinding / Origin checks, unit tests and
+  brute-force testing, design tokens for themes, `prefers-reduced-motion`, build caches.
 
 ### 2026-12-01 — AI syllabus import (PDF or photo) with review
 **Done**

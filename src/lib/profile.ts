@@ -6,7 +6,7 @@ import type { FieldId } from "@/config/fields";
 */
 
 export type Goal = "semester" | "placements" | "competitive" | "learning";
-export type ThemeChoice = "system" | "light" | "dark";
+export type ThemeChoice = "system" | "light" | "dark" | "forest" | "rain" | "game";
 
 export type Profile = {
   name: string;
@@ -49,6 +49,9 @@ export const themeLabels: Record<ThemeChoice, string> = {
   system: "Match my device",
   light: "Light",
   dark: "Dark",
+  forest: "Forest",
+  rain: "Rain",
+  game: "Game",
 };
 
 /** "75", "80.5" → a valid percentage, or null if it isn't one. */

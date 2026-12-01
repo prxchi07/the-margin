@@ -4,7 +4,7 @@
 > semester (syllabus, attendance, tasks, focus, revision), and connects to AI — both inside
 > the app and from Claude/ChatGPT via an MCP connector.
 
-_Last updated: 2026-12-01 · Status: planning complete for v1, no code written yet._
+_Last updated: 2026-12-01 · Status: all 7 phases built; deploy, OAuth and real-AI testing pending._
 
 ---
 
@@ -140,6 +140,18 @@ tab is hidden; sound off by default.
 - **RAG:** syllabus/notes are split into chunks with embeddings; answers cite their source topic.
 - Note: ChatGPT Plus / Claude Pro subscriptions do **not** include API access; API accounts are separate.
 
+### Decisions made while building (2026-12-01)
+- Retrieval uses **BM25** keyword ranking (no extra AI calls, explainable); embeddings are a later upgrade.
+  The browser sends the user's syllabus/notes with each question; the server picks the best chunks.
+- One daily AI limit shared by import, flashcards and assistant (default 30), in server memory for now.
+- Chats are not saved (privacy + simplicity); `chats` collection stays in the model for later.
+- MCP: hand-written JSON-RPC endpoint `/api/mcp` serving spec **2026-07-28** (stateless, `server/discover`)
+  and 2025 clients (`initialize`). Auth with personal **connector tokens** (SHA-256 hashed, top-level
+  `connectorTokens`, server-only via Admin SDK) until the app is hosted and OAuth is added.
+- Building blocks are separate collections (`notes`, `practice`, `board`, `readings`, `logbook`) with typed
+  fields instead of the generic `kind + fields{}` idea: simpler types, same reuse via field profiles.
+- Review history: one counter doc per day (`reviewDays/{date}`: reviews, remembered).
+
 ### MCP connector (Phase 6)
 - StudyHub exposes an MCP server so Claude / ChatGPT (paid plans, connector support permitting) can read
   the user's syllabus, attendance and tasks, and create flashcards/tasks — on the user's own subscription.
@@ -172,17 +184,19 @@ users/{userId}
   ├─ decks/{deckId}                 name, subjectId?, cardCount
   ├─ cards/{cardId}                 deckId, type (text | formula | diagram), front, back, imageUrl?,
   │                                 ease, intervalDays, reps, dueAt (SM-2)
-  ├─ notes/{noteId}                 kind (free | caseBrief | essay | labRecord), subjectId?, fields{}
-  ├─ practice/{logId}               kind (coding | mcq | numerical | problemSet), count, correct, date
-  ├─ trackers/{itemId}              kind (project | presentation | moot | internship),
-  │                                 status (todo | doing | done), dueDate, fields{}
-  ├─ readings/{itemId}              kind (book | article | case), title, status
-  ├─ logs/{entryId}                 kind (clinical | lab), date, fields{}
+  ├─ notes/{noteId}                 template, title, subjectId, sections{key: text}, createdAt, updatedAt
+  ├─ practice/{logId}               kind, date, count, correct|null, subjectId, note
+  ├─ board/{itemId}                 title, status (todo | doing | done), dueDate, subjectId, link, notes, order
+  ├─ readings/{itemId}              title, author, kind (book | article | case | paper | video | other),
+  │                                 status (toRead | reading | done), subjectId, link, notes
+  ├─ logbook/{entryId}              kind, date, title, hours|null, subjectId, notes
+  ├─ reviewDays/{date}              reviews, remembered (counters, for Stats)
   ├─ files/{fileId}                 name, storagePath, subjectId, purpose (syllabus | notes)
   │    └─ chunks/{chunkId}          text, embedding (RAG)
   ├─ chats/{chatId}                 title, provider
   │    └─ messages/{msgId}          role, content, sources[]
-  └─ usage/{date}                   aiRequests (server-written only)
+  └─ usage/{date}                   aiRequests (server-written only; not used yet — limit is in memory)
+connectorTokens/{sha256}            uid, label, createdAt, lastUsedAt (server-only; rules deny browsers)
 ```
 
 ### Key decisions
@@ -237,10 +251,10 @@ Each phase ends with something working. A "session" ≈ 1–2 hours.
 | 1 | Setup, layout, design-token system, tasks, focus timer, flashcards + SM-2 (browser storage) | Usable offline study tools | ✅ Done |
 | 2 | Firebase Auth + Firestore + security rules; onboarding; field-profile system | Synced, personalised accounts | ✅ Done |
 | 3 | Subjects, syllabus checklist, timetable, attendance + bunk calculator | Amity-specific core | ✅ Done 2026-12-01 |
-| 4 | Building blocks (notes, practice, trackers, readings, logs), dashboard, stats | Everything in one view | 3 sessions |
-| 5 | In-app AI: Gemini → AI adapter + OpenRouter; syllabus PDF → topics; RAG | AI inside StudyHub | 3–4 sessions |
-| 6 | MCP connector: read tools, safe create tools, OAuth | StudyHub inside Claude / ChatGPT | 3 sessions |
-| 7 | Themes (Forest, Rain, Game), other field profiles, tests, deploy, README, invite classmates | Live with real users | 3–4 sessions |
+| 4 | Building blocks (notes, practice, trackers, readings, logs), dashboard, stats | Everything in one view | ✅ Done 2026-12-01 |
+| 5 | In-app AI: Gemini → AI adapter + OpenRouter; syllabus PDF → topics; RAG | AI inside StudyHub | ✅ Built (real-AI test pending) |
+| 6 | MCP connector: read tools, safe create tools, OAuth | StudyHub inside Claude / ChatGPT | ✅ Built with connector tokens; OAuth after deploy |
+| 7 | Themes (Forest, Rain, Game), other field profiles, tests, deploy, README, invite classmates | Live with real users | ✅ Built; deploy + classmates pending |
 
 ---
 
@@ -264,7 +278,8 @@ analytics; used by N students.
 - [ ] Final app name.
 - [x] Mock up remaining screens (Tasks, Subjects, Trackers, Stats, Onboarding, Settings).
 - [ ] Set up Google Cloud budget alert.
-- [ ] Create a Gemini API key (free tier) before Phase 5.
-- [ ] Check current Claude / ChatGPT custom-connector rules before Phase 6.
+- [x] Create a Gemini API key (free tier) before Phase 5.
+- [x] Check current MCP spec before Phase 6 (2026-07-28). Claude.ai connector directory needs OAuth + HTTPS.
 - [ ] Line up one student per field for user interviews.
-- [ ] Start Phase 1 (confirm install commands first).
+- [x] Build phases 1–7.
+- [ ] Deploy to App Hosting; OAuth for MCP; Firestore-backed AI limit.

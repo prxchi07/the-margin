@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
-import { useFocusSessions, useTasks, useTimerSettings } from "@/hooks/useStudyData";
+import { useFocusSessions, useProfile, useTasks, useTimerSettings } from "@/hooks/useStudyData";
 import type { FocusSession, Phase, TimerSettings, TimerState } from "@/lib/timer";
 import {
   DEFAULT_TIMER_SETTINGS,
@@ -18,7 +18,8 @@ import {
   switchPhase,
 } from "@/lib/timer";
 import { playChime } from "@/lib/sound";
-import TimerRing from "./TimerRing";
+import TimerVisual from "./TimerVisual";
+import { extrasFor } from "@/config/themes";
 import TimerSettingsPanel from "./TimerSettingsPanel";
 import TodaySessions from "./TodaySessions";
 
@@ -35,6 +36,8 @@ export default function FocusTimer() {
   const { sessions, addSession } = useFocusSessions();
   const { tasks } = useTasks();
   const today = useToday();
+  const { profile } = useProfile();
+  const themeExtras = extrasFor(profile.theme); // the timer picture and Start label depend on the theme
 
   // "now" only exists to make the clock re-render while running. It's null
   // until the first tick, because reading the time during render isn't allowed.
@@ -164,14 +167,14 @@ export default function FocusTimer() {
           ))}
         </div>
 
-        <TimerRing progress={progress} isBreak={isBreak}>
+        <TimerVisual visual={themeExtras.timer} progress={progress} isBreak={isBreak} level={sessionNumber}>
           <p className="font-mono text-5xl font-semibold tabular-nums" aria-live="off">
             {clock}
           </p>
           <p className="mt-1 text-sm text-text-muted">
             {isBreak ? "Time to rest" : `Session ${sessionNumber} of ${settings.sessionsBeforeLongBreak}`}
           </p>
-        </TimerRing>
+        </TimerVisual>
 
         <div className="mt-6 flex justify-center gap-2">
           <button
@@ -179,7 +182,7 @@ export default function FocusTimer() {
             onClick={handleStartPause}
             className="min-w-28 rounded-control bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90"
           >
-            {timer.status === "running" ? "Pause" : timer.status === "paused" ? "Resume" : "Start"}
+            {timer.status === "running" ? "Pause" : timer.status === "paused" ? "Resume" : themeExtras.startLabel}
           </button>
           <button type="button" onClick={handleSkip} className="rounded-control border border-border px-4 py-2 text-sm hover:bg-surface-muted">
             {isBreak ? "Skip break" : "Finish early"}

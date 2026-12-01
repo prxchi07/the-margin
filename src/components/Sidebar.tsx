@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { moreItem, navItemsFor } from "@/config/navigation";
 import { fieldProfiles } from "@/config/fields";
+import { extrasFor } from "@/config/themes";
 import { useProfile } from "@/hooks/useStudyData";
 import AccountMenu from "@/components/auth/AccountMenu";
 
@@ -11,7 +12,11 @@ export default function Sidebar() {
   const pathname = usePathname(); // e.g. "/tasks"
   const { profile } = useProfile();
   const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
-  const navItems = navItemsFor(field.blocks, field.trackerLabel); // your field decides which tools appear
+  const themeNames = extrasFor(profile.theme).navLabels; // e.g. the Game theme calls Tasks "Quests"
+  // Your field decides which tools appear; your theme may rename some of them
+  const navItems = navItemsFor(field.blocks, field.trackerLabel).map((item) =>
+    themeNames[item.href] ? { ...item, label: themeNames[item.href], shortLabel: themeNames[item.href] } : item,
+  );
 
   // "/" must match exactly, otherwise Dashboard would look active on every page
   function isActive(href: string) {
