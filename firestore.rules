@@ -23,5 +23,13 @@ service cloud.firestore {
       // so nobody can raise their own AI limit from the browser.
       allow write: if isOwner(userId) && collectionName != 'usage';
     }
+
+    // Connector tokens (Phase 6) live in connectorTokens/{hash}. No rule above
+    // matches that path, so browsers can't read or write it at all; only the
+    // server (Admin SDK, which skips rules) uses it. Spelled out here so
+    // nobody "fixes" it later by adding access.
+    match /connectorTokens/{tokenHash} {
+      allow read, write: if false;
+    }
   }
 }
