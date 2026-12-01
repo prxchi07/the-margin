@@ -10,6 +10,9 @@ import { completeTask, isOverdue, matchesFilter, sortTasks } from "@/lib/tasks";
 import { isDue } from "@/lib/flashcards";
 import { focusMinutesOn, focusStreak, formatLongDate } from "@/lib/stats";
 import { formatDueLabel } from "@/lib/dates";
+import { useProfile } from "@/hooks/useStudyData";
+import { firstName } from "@/lib/profile";
+import { fieldProfiles } from "@/config/fields";
 
 const MAX_TASKS_SHOWN = 5;
 
@@ -19,6 +22,8 @@ export default function Dashboard() {
   const { tasks, loading: tasksLoading, saveTask } = useTasks();
   const { sessions, loading: sessionsLoading } = useFocusSessions();
   const { decks, cards, loading: cardsLoading } = useFlashcards();
+  const { profile } = useProfile();
+  const field = fieldProfiles[profile.field] ?? fieldProfiles.other; // ?? guards against an unknown saved value
   const today = useToday();
 
   if (today === null || tasksLoading || sessionsLoading || cardsLoading) {
@@ -74,7 +79,11 @@ export default function Dashboard() {
 
   return (
     <>
-      <p className="-mt-4 mb-6 text-sm text-text-muted">{formatLongDate(today)}</p>
+      <p className="-mt-4 mb-6 text-sm text-text-muted">
+        {profile.name ? `Hi ${firstName(profile.name)} · ` : ""}
+        {formatLongDate(today)}
+        {profile.course ? ` · ${profile.course}` : ""}
+      </p>
 
       {/* Stat tiles: each one links to its page */}
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -153,6 +162,11 @@ export default function Dashboard() {
           )}
         </section>
       </div>
+
+      {/* A tip from your field profile (src/config/fields.ts) */}
+      <p className="mt-6 rounded-control border border-border px-4 py-3 text-sm text-text-muted">
+        <span className="font-medium text-text">Tip for {field.label.toLowerCase()}:</span> {field.studyTip}
+      </p>
     </>
   );
 }

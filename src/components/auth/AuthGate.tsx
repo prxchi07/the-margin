@@ -30,7 +30,12 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     } catch (err) {
       // Closing the pop-up isn't really an error, so stay quiet about it
       const closedByUser = err instanceof FirebaseError && err.code === "auth/popup-closed-by-user";
-      if (!closedByUser) setError("Couldn't sign in. Check your connection and try again.");
+      if (!closedByUser) {
+        // The real reason (e.g. "auth/invalid-api-key") goes to the browser console for debugging
+        console.error("Sign-in failed:", err);
+        const code = err instanceof FirebaseError ? ` (${err.code})` : "";
+        setError(`Couldn't sign in${code}. Try again, or check the browser console for details.`);
+      }
     } finally {
       setSigningIn(false); // "finally" runs whether it worked or failed, like in Java
     }

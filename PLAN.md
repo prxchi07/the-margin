@@ -155,9 +155,11 @@ tab is hidden; sound off by default.
 Everything a user owns lives under `users/{userId}`. Field profiles and theme packs live in code, not the DB.
 
 ```
-users/{userId}                      name, university, attendanceRule (number, user-editable),
-                                    field, course, year, goal, aiProvider, theme, soundOn,
-                                    reduceMotion, onboardingDone, createdAt
+users/{userId}
+  ├─ settings/profile               name, university, attendanceRule (percent, user-editable, e.g. 75),
+  │                                 field, course, year, goal, theme (system|light|dark), onboardingDone
+  │                                 (built 2026-12-01; later: aiProvider, soundOn, reduceMotion)
+  ├─ settings/timer                 focus/break lengths, chime
   ├─ subjects/{subjectId}           name, code, credits, faculty, color, examDates[],
   │                                 minAttendance? (overrides attendanceRule),
   │                                 attended, totalClasses (counters),

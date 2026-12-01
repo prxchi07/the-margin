@@ -40,5 +40,22 @@ export function useUserDoc<T>(name: string, fallback: T) {
     [uid, name],
   );
 
-  return { value, loading, save };
+  /*
+    Change only some fields, leaving the rest of the document as it is.
+    { merge: true } tells Firestore "update these fields" instead of
+    "replace the whole document". Use this for small, separate changes
+    (like the theme) so they can't overwrite other edits with an
+    out-of-date copy — the classic "lost update" bug.
+  */
+  const update = useCallback(
+    (changes: Partial<T>) => {
+      if (uid === null) return;
+      setDoc(doc(getDb(), "users", uid, "settings", name), changes as object, { merge: true }).catch((error) =>
+        console.error(`Could not update settings/${name}:`, error),
+      );
+    },
+    [uid, name],
+  );
+
+  return { value, loading, save, update };
 }

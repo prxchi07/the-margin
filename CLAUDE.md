@@ -30,7 +30,11 @@ Verify with lint + type check + build, and check the page in the browser, before
 - `src/app/` — routes. A folder with `page.tsx` is a URL (`src/app/tasks/page.tsx` → `/tasks`).
   `layout.tsx` wraps every page (sidebar lives there).
 - `src/components/` — reusable UI pieces (Sidebar, PageHeader, …).
-- `src/config/` — data that drives the UI (e.g. `navigation.ts`); later field profiles and themes.
+- `src/config/` — data that drives the UI: `navigation.ts` (label + shortLabel for the phone bar),
+  `fields.ts` (field profiles — read `fieldProfiles[profile.field]` instead of hard-coding per-field text).
+- Profile: `useProfile()` → `profile` (`users/{uid}/settings/profile`), `saveProfile` (whole doc) and
+  `updateProfile(changes)` (merge). Use `updateProfile` for small independent changes to avoid lost updates.
+  `profile.attendanceRule` is a percent (75), not a fraction.
 - `src/hooks/` — React hooks. User data lives in **Firestore** under `users/{uid}/…`:
   `useUserCollection<T>(name)` (live list, `save`/`remove`), `useUserDoc<T>(name, fallback)` (settings doc),
   named wrappers in `useStudyData.ts` (`useTasks`, `useFocusSessions`, `useTimerSettings`) and

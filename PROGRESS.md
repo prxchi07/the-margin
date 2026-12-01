@@ -3,8 +3,10 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
-**Phase 1 — done. Phase 2 chunk A (accounts + cloud data) — built and tested on the Firebase emulators;
-waiting on the user's real Firebase project for a final real-Google sign-in check.**
+**Phase 1 — done. Phase 2 — done** (chunk A: accounts + Firestore; chunk B: onboarding, field profiles,
+Settings). Both tested on the Firebase emulators. Real project `studyhub-9a7c9` is set up and rules are
+deployed; the user was finishing `.env.local` (a stray `"` in the API key) — confirm real Google sign-in works.
+**Next: Phase 3 — subjects, syllabus checklist, timetable, attendance + bunk calculator.**
 Decided 2026-12-01: Firebase before AI flashcards.
 
 | Phase 1 step | Status |
@@ -17,16 +19,16 @@ Decided 2026-12-01: Firebase before AI flashcards.
 | Dashboard wired to real data | ✅ Done |
 
 ## Next steps
-**Phase 2, chunk A — remaining (user steps first):**
-1. User: Firebase console — project `studyhub`, Web app, Google sign-in enabled, Firestore in
-   asia-south1 (production mode), budget alert; create `.env.local` with the 6 `NEXT_PUBLIC_FIREBASE_*` values.
-2. User: `npx firebase login`, then deploy rules:
-   `npx firebase deploy --only firestore:rules --project <project-id>`.
-3. Then check with the real project: Google sign-in pop-up (only thing not testable in the emulator run),
-   import, and that the Firestore console shows `users/{uid}/…`.
-4. Mobile: no sign-out on phones yet (account menu is desktop sidebar only) — add with the Settings page.
-**Chunk B:** onboarding flow + field-profile system. **Also pending:** test setup (Vitest) and turning the
-SM-2 throwaway checks into real unit tests.
+1. **Confirm real sign-in** on `studyhub-9a7c9` (if it fails, the error now shows the Firebase code).
+   Firebase setup facts: web app `studyhub-web`, Firestore `(default)` Standard edition in **nam5 (US)** —
+   DECIDED to keep it (location can never change; ~0.2–0.3 s extra per sync, hidden by the offline cache).
+   CLI is logged in; rules deployed with `npx firebase deploy --only firestore:rules --project studyhub-9a7c9`.
+2. **Phase 3:** subjects (`users/{uid}/subjects`), syllabus checklist (manual first; PDF→AI in Phase 5),
+   weekly timetable, attendance records + counters, bunk calculator using
+   `subject.minAttendance ?? profile.attendanceRule` (percent → divide by 100), attendance warnings on the
+   dashboard, subject tag on tasks linked to real subjects. Onboarding step 3 then links to Subjects.
+3. **Also pending:** test setup (Vitest — ask before installing) and real unit tests for SM-2, attendance
+   maths, tasks, dates.
 
 ## Open issues / to decide
 - Import banner: the "handled" flag is per account, so on a SHARED computer a second person signing in
@@ -56,6 +58,34 @@ SM-2 throwaway checks into real unit tests.
 ---
 
 ## Log
+
+### 2026-12-01 — Phase 2B: onboarding, field profiles, Settings
+**Done**
+- `src/config/fields.ts` — 7 field profiles + "Something else": label, "you'll get", tracker name, note
+  templates, practice kinds, AI style, study tip. Most of it is used by Phase 3–5 modules; the dashboard tip
+  already uses it.
+- `src/lib/profile.ts` — Profile type/defaults (stored at `users/{uid}/settings/profile`), known universities
+  (Amity → 75%), goal/theme labels, `parseAttendanceRule`, `firstName`. `useProfile()` in `useStudyData.ts`.
+- Onboarding (`src/components/onboarding/`): 5 steps (about you + university + attendance %, field, course &
+  year, goal, theme), skippable, validation, name pre-filled from Google, Amity pre-selected. `OnboardingGate`
+  shows it until `onboardingDone`.
+- Settings page `/settings`: profile form (field-only update), theme buttons (apply instantly), sign out
+  (also fixes "no sign-out on phones"), "Run setup again". `ThemeApplier` sets `data-theme` on `<html>`.
+- Dashboard: "Hi {name} · date · course" and the field's study tip.
+- Phone bottom bar uses short labels (Home, Cards) so 5 tabs fit at 375px.
+- `useUserDoc` gained `update(changes)` = `setDoc(..., { merge: true })`.
+- Also: `<body suppressHydrationWarning>` (Grammarly attributes), sign-in errors show the Firebase code.
+- Verified on emulators: full onboarding incl. invalid attendance, saved profile doc correct, Settings
+  validation + save, theme switch + reload, Run setup again (pre-filled) + skip all, field change changes the
+  dashboard tip, phone nav fits, no console errors. Lint, type check, build pass.
+
+**Bug found and fixed:** the theme button saved a whole (out-of-date) copy of the profile, undoing a change
+saved just before it — a "lost update". Small changes now use merge updates of only their own fields.
+
+**Concepts learned**
+- Config-driven design / Open-Closed principle, `Partial<T>`, multi-step forms with a draft, Firestore
+  merge updates and the lost-update problem, `data-theme` + CSS variables for theming, hydration warnings
+  caused by browser extensions.
 
 ### 2026-12-01 — Phase 2A tested on Firebase emulators
 **Done**
