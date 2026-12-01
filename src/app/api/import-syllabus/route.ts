@@ -1,27 +1,21 @@
-import { verifyUser } from "@/lib/server/verifyUser";
 import { takeDailyQuota } from "@/lib/server/rateLimit";
-import { AiError, extractSyllabus, isAiConfigured } from "@/lib/server/gemini";
+import { authorizeAi, fail } from "@/lib/server/ai/guard";
+import { AiError } from "@/lib/server/ai/providers";
+import { extractSyllabus } from "@/lib/server/ai/syllabus";
 import { IMPORT_FILE_TYPES, IMPORT_MAX_BYTES, cleanExtraction } from "@/lib/syllabusImport";
 
 /*
   POST /api/import-syllabus — our own small API ("Route Handler").
-  Runs ONLY on the server, which is why the Gemini key is safe here.
+  Runs ONLY on the server, which is why the AI keys are safe here.
 
   Order of checks (cheapest first, so bad requests never reach the paid AI):
-    1. Is AI set up?  2. Who is calling?  3. Under today's limit?
-    4. Is the file OK?  5. Ask Gemini  6. Clean the answer
+    1. Is AI set up?  2. Who is calling?  3. Is the file OK?
+    4. Under today's limit?  5. Ask the AI  6. Clean the answer
 */
 
-// Small helper: a JSON error response with an HTTP status code
-function fail(status: number, message: string) {
-  return Response.json({ error: message }, { status });
-}
-
 export async function POST(request: Request) {
-  if (!isAiConfigured()) return fail(503, "AI import isn't set up yet.");
-
-  const uid = await verifyUser(request);
-  if (uid === null) return fail(401, "Please sign in again."); // 401 = not authenticated
+  const uid = await authorizeAi(request);
+  if (uid instanceof Response) return uid;
 
   let formData: FormData;
   try {
@@ -37,12 +31,12 @@ export async function POST(request: Request) {
 
   // Only count requests that would actually reach the AI
   const quota = takeDailyQuota(uid);
-  if (!quota.allowed) return fail(429, "You've reached today's AI import limit. Try again tomorrow."); // 429 = too many requests
+  if (!quota.allowed) return fail(429, "You've reached today's AI limit. Try again tomorrow."); // 429 = too many requests
 
   try {
     // The AI needs the file as base64 text (binary bytes written with letters and digits)
     const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
-    const raw = await extractSyllabus({ base64, mimeType: file.type });
+    const raw = await extractSyllabus({ base64, mimeType: file.type }, formData.get("provider"));
     const subjects = cleanExtraction(raw);
     return Response.json({ subjects, remaining: quota.remaining });
   } catch (error) {

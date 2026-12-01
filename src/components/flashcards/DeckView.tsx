@@ -11,6 +11,7 @@ import PageHeader from "@/components/PageHeader";
 import CardForm from "./CardForm";
 import CardRow from "./CardRow";
 import ReviewSession from "./ReviewSession";
+import AiCardGenerator from "./AiCardGenerator";
 
 type DeckViewProps = {
   // The deck id from the URL. Next.js hands it over as a Promise
@@ -101,6 +102,9 @@ export default function DeckView({ params }: DeckViewProps) {
         <p className="mb-2 text-sm font-medium">Add a card</p>
         <CardForm submitLabel="Add card" onSubmit={(front, back) => addCard(createCard(deckId, front, back, today))} />
       </div>
+
+      {/* AI drafts cards; only the ones you keep are added (same createCard as the manual form) */}
+      <AiCardGenerator onAdd={(drafts) => drafts.forEach((draft) => addCard(createCard(deckId, draft.front, draft.back, today)))} />
 
       {deckCards.length > 0 && (
         <div className="rounded-card border border-border bg-surface px-4">
