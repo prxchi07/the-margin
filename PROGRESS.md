@@ -3,7 +3,7 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
-**Phase 1 — in progress.** Layout, design tokens, Tasks, Focus timer and Flashcards done. Next: wire up the Dashboard.
+**Phase 1 — done.** Next: Phase 2 (Firebase). Decided 2026-12-01: Firebase before AI flashcards.
 
 | Phase 1 step | Status |
 |---|---|
@@ -12,14 +12,21 @@ Read this with `PLAN.md` at the start of each session. Newest entries at the top
 | Tasks (add, complete, priority, due date, subject tag, subtasks, repeat, filters; localStorage) | ✅ Done |
 | Focus timer (Pomodoro/custom, linked to task, sessions logged) | ✅ Done |
 | Flashcards (decks, cards, SM-2 review) | ✅ Done (quiz mode moved to Phase 5, AI-generated) |
-| Dashboard wired to real data | ⏳ Next |
+| Dashboard wired to real data | ✅ Done |
 
 ## Next steps
-1. Fill the dashboard stat tiles with real data (tasks due today incl. overdue, focus minutes today from
-   `studyhub.focusSessions`, cards due from `studyhub.cards`), plus a short "today" task list.
-2. Decide on a test setup (e.g. Vitest — ask before installing) and move the SM-2 checks
-   (currently a throwaway script, see log) into real unit tests, plus tests for tasks/timer/dates.
-3. Then Phase 1 is done → Phase 2 (Firebase).
+**Phase 2, chunk A — accounts and cloud data** (waiting on the user's Firebase console steps + install OK):
+1. User: Firebase project, Web app, Google sign-in, Firestore (region asia-south1), budget alert,
+   config values into `.env.local` (never committed).
+2. Install `firebase` (web SDK) and `firebase-tools` (CLI, dev dependency) — needs OK.
+3. `src/lib/firebase.ts` (init from `NEXT_PUBLIC_FIREBASE_*` env vars), auth context + `useAuth`,
+   sign-in screen, account menu in the sidebar.
+4. Firestore data hooks replacing localStorage for tasks, focus sessions, timer settings, decks, cards
+   (`users/{uid}/…` as in PLAN.md §7). Keep the *running* timer state on the device.
+5. One-time "import from this browser" for existing localStorage data.
+6. `firestore.rules` (only your own `users/{uid}/**`; `usage` read-only), deployed with the CLI.
+**Chunk B:** onboarding flow + field-profile system. **Also pending:** test setup (Vitest) and turning the
+SM-2 throwaway checks into real unit tests.
 
 ## Open issues / to decide
 - Flashcards: "Delete card" / "Delete deck" confirmations weren't clicked by automation — check by hand.
@@ -40,6 +47,17 @@ Read this with `PLAN.md` at the start of each session. Newest entries at the top
 ---
 
 ## Log
+
+### 2026-12-01 — Dashboard (Phase 1 complete)
+**Done**
+- `src/lib/stats.ts` — focus minutes on a day, study streak (consecutive days with a focus session,
+  ending today or yesterday), long date label.
+- `src/components/dashboard/Dashboard.tsx` — four stat tiles linking to their pages (tasks for today +
+  overdue, focus today, cards due, streak), today's tasks (tick off from the dashboard), decks with due cards.
+- Verified with seeded data: all numbers correct, ticking a task updates counts, phone layout, no console errors.
+- Lesson: TypeScript keeps a null check's narrowing inside an arrow function created after the check,
+  but not inside a hoisted `function` declaration.
+- Workflow: user asked to work in bigger chunks (see CLAUDE.md "Pace").
 
 ### 2026-12-01 — Flashcards with SM-2
 **Done**

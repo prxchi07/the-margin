@@ -39,6 +39,11 @@ Verify with lint + type check + build, and check the page in the browser, before
   read the time inside event handlers.
 - Imports use `@/` for `src/` (e.g. `@/components/Sidebar`).
 
+## Pace
+- Work in bigger chunks: build a whole phase step or several related features per turn, verify everything
+  (lint, type check, build, browser), then report once with a single summary and one commit question.
+  Still ask before installs, config changes, commits and anything that costs money.
+
 ## Conventions
 - **Design tokens only.** Colours/radii come from CSS variables in `src/app/globals.css`, used through
   Tailwind classes like `bg-surface`, `text-text-muted`, `border-border`, `bg-accent-soft`, `rounded-card`,
