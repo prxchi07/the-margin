@@ -1,0 +1,117 @@
+"use client";
+
+import { use, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useFlashcards } from "@/hooks/useFlashcards";
+import { useToday } from "@/hooks/useToday";
+import type { Card } from "@/lib/flashcards";
+import { createCard, dueCards, isNew } from "@/lib/flashcards";
+import PageHeader from "@/components/PageHeader";
+import CardForm from "./CardForm";
+import CardRow from "./CardRow";
+import ReviewSession from "./ReviewSession";
+
+type DeckViewProps = {
+  // The deck id from the URL. Next.js hands it over as a Promise
+  // (a value that arrives later); use() waits for it.
+  params: Promise<{ deckId: string }>;
+};
+
+export default function DeckView({ params }: DeckViewProps) {
+  const { deckId } = use(params);
+  const router = useRouter();
+  const { decks, cards, addCard, updateCard, deleteCard, deleteDeck } = useFlashcards();
+  const today = useToday();
+  // When a review starts we freeze the list of due cards for that session
+  const [reviewCards, setReviewCards] = useState<Card[] | null>(null);
+
+  if (today === null) {
+    return <p className="text-sm text-text-muted">Loading deck…</p>;
+  }
+
+  const deck = decks.find((d) => d.id === deckId);
+  if (!deck) {
+    return (
+      <div className="rounded-card border border-border bg-surface p-6 text-sm">
+        <p>This deck doesn&apos;t exist (it may have been deleted).</p>
+        <Link href="/flashcards" className="mt-2 inline-block text-accent">
+          Back to all decks
+        </Link>
+      </div>
+    );
+  }
+
+  const deckCards = cards.filter((card) => card.deckId === deckId);
+  const due = dueCards(deckCards, today);
+
+  if (reviewCards !== null) {
+    return (
+      <>
+        <PageHeader title={deck.name} subtitle="Review" />
+        <ReviewSession
+          startingCards={reviewCards}
+          allCards={cards}
+          today={today}
+          onUpdateCard={updateCard}
+          onExit={() => setReviewCards(null)}
+        />
+      </>
+    );
+  }
+
+  function handleDeleteDeck() {
+    if (deck && window.confirm(`Delete "${deck.name}" and all ${deckCards.length} of its cards?`)) {
+      deleteDeck(deckId);
+      router.push("/flashcards"); // go back to the list after deleting
+    }
+  }
+
+  return (
+    <>
+      <Link href="/flashcards" className="mb-2 inline-block text-sm text-text-muted hover:text-text">
+        ← All decks
+      </Link>
+      <PageHeader title={deck.name} subtitle={deck.subject || undefined} />
+
+      {/* Summary + review button */}
+      <div className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-surface p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-1 gap-6 text-sm">
+          <p><span className="text-lg font-semibold">{deckCards.length}</span> <span className="text-text-muted">cards</span></p>
+          <p><span className="text-lg font-semibold">{due.length}</span> <span className="text-text-muted">due</span></p>
+          <p><span className="text-lg font-semibold">{deckCards.filter(isNew).length}</span> <span className="text-text-muted">new</span></p>
+        </div>
+        {due.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setReviewCards(due)}
+            className="rounded-control bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+          >
+            Review {due.length} {due.length === 1 ? "card" : "cards"}
+          </button>
+        ) : (
+          <p className="text-sm text-text-muted">{deckCards.length === 0 ? "Add cards below to start." : "All caught up for today."}</p>
+        )}
+      </div>
+
+      <div className="mb-6 rounded-card border border-border bg-surface p-4">
+        <p className="mb-2 text-sm font-medium">Add a card</p>
+        <CardForm submitLabel="Add card" onSubmit={(front, back) => addCard(createCard(deckId, front, back, today))} />
+      </div>
+
+      {deckCards.length > 0 && (
+        <div className="rounded-card border border-border bg-surface px-4">
+          <ul>
+            {deckCards.map((card) => (
+              <CardRow key={card.id} card={card} today={today} onUpdate={updateCard} onDelete={deleteCard} />
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <button type="button" onClick={handleDeleteDeck} className="mt-6 text-sm text-text-muted hover:text-danger">
+        Delete deck
+      </button>
+    </>
+  );
+}

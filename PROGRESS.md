@@ -3,25 +3,31 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
-**Phase 1 — in progress.** Layout, design tokens and Tasks done. Next: Focus timer.
+**Phase 1 — in progress.** Layout, design tokens, Tasks, Focus timer and Flashcards done. Next: wire up the Dashboard.
 
 | Phase 1 step | Status |
 |---|---|
 | Project setup (git, Next.js, Tailwind, ESLint) | ✅ Done |
 | App layout (sidebar / phone bottom bar) + design tokens (Minimal light/dark) | ✅ Done |
 | Tasks (add, complete, priority, due date, subject tag, subtasks, repeat, filters; localStorage) | ✅ Done |
-| Focus timer (Pomodoro/custom, linked to task, sessions logged) | ⏳ Next |
-| Flashcards (decks, cards, SM-2 review, quiz mode) | Pending |
-| Dashboard wired to real data | Pending |
+| Focus timer (Pomodoro/custom, linked to task, sessions logged) | ✅ Done |
+| Flashcards (decks, cards, SM-2 review) | ✅ Done (quiz mode moved to Phase 5, AI-generated) |
+| Dashboard wired to real data | ⏳ Next |
 
 ## Next steps
-1. Focus timer: Pomodoro (25/5) + custom lengths, pick a task to focus on, log sessions with
-   `useLocalStorage("studyhub.focusSessions", …)`. Timer must use timestamps (not counting ticks) so it
-   stays accurate when the tab is in the background.
-2. Flashcards + SM-2 (SM-2 logic in `src/lib/`, unit-testable).
-3. Fill the dashboard stat tiles with real data (use `useToday` + `useLocalStorage`).
+1. Fill the dashboard stat tiles with real data (tasks due today incl. overdue, focus minutes today from
+   `studyhub.focusSessions`, cards due from `studyhub.cards`), plus a short "today" task list.
+2. Decide on a test setup (e.g. Vitest — ask before installing) and move the SM-2 checks
+   (currently a throwaway script, see log) into real unit tests, plus tests for tasks/timer/dates.
+3. Then Phase 1 is done → Phase 2 (Firebase).
 
 ## Open issues / to decide
+- Flashcards: "Delete card" / "Delete deck" confirmations weren't clicked by automation — check by hand.
+- Flashcards: opening a deck URL directly (reload on `/flashcards/<id>`) worked only after a manual nudge in
+  the hidden test pane (see log). Confirm it loads normally in a real, visible browser tab.
+- Focus: the chime wasn't heard during automated testing (no audio in the test browser) — check by ear.
+- Focus: no browser notification when a phase ends in a background tab (tab title shows the countdown).
+  Could add the Notifications API later (needs a permission prompt).
 - Tasks: the delete confirmation (browser `confirm` box) wasn't tested by automation — check it by hand.
 - Tasks: "quick add" that understands text like "Maths quiz Friday high" (from the mockup) is not built yet;
   the form uses separate date/priority fields for now.
@@ -34,6 +40,61 @@ Read this with `PLAN.md` at the start of each session. Newest entries at the top
 ---
 
 ## Log
+
+### 2026-12-01 — Flashcards with SM-2
+**Done**
+- `src/lib/sm2.ts` — SM-2 with Anki-style buttons: Good = 1 day → 6 days → interval × ease; Hard = ×1.2
+  (never above Good); Easy ≥ Good + 1 (×1.3); ease from SM-2's formula (Hard −0.14, Good 0, Easy +0.10),
+  Again −0.20 and back into today's queue; ease floor 1.3. `nextIntervals` powers the button labels.
+- `src/lib/flashcards.ts` — Deck/Card types (Card = own fields & ReviewState), create, isDue, isNew, dueCards.
+- `src/hooks/useFlashcards.ts` — all deck/card reads and writes in one place (keys `studyhub.decks`,
+  `studyhub.cards`); deleting a deck also deletes its cards. Phase 2 swaps this file to Firestore.
+- Pages: `/flashcards` (`DeckList`: create deck, due/new counts) and `/flashcards/[deckId]` (`DeckView`:
+  stats, add/edit/delete cards via `CardForm`/`CardRow`, `ReviewSession` with Space + 1–4 shortcuts,
+  "Again" re-queues the card, end-of-session summary).
+- Tested SM-2 with a throwaway Node script (`node --experimental-strip-types`, no install): 1→6→15 days,
+  ease changes, Again reset, ease floor, button order, year rollover, interval labels. All passed.
+- Verified: lint, type check, build; in the browser: create deck, validation, add cards, review with keyboard,
+  Again re-queue, stored ease/interval/due values match SM-2, edit keeps review history, unknown deck message.
+
+**Decisions / lessons**
+- Dynamic route `[deckId]` + Cache Components: the id is only known at request time, so the page wraps
+  `DeckView` in `<Suspense>` and `DeckView` reads the id with `use(params)`.
+- `npx tsc --noEmit` can fail on `PageProps<"/new/route">` until `npm run build` (or `next dev`) has
+  generated route types. Build first, then type check.
+- The Claude browser pane, when hidden, didn't reveal streamed Suspense content (React waits for an
+  animation frame). Not an app bug; check in a visible tab.
+- Quiz mode moved to Phase 5 (AI-generated questions).
+
+**Concepts learned**
+- SM-2 spaced repetition; intersection types (`A & B`); dynamic routes and `use(promise)`; Suspense
+  boundaries; destructuring (`const [, ...rest] = queue`); lazy `useState(() => …)`; keyboard shortcuts with
+  `useEffectEvent`; keeping data access in one hook so the storage can change later.
+
+### 2026-12-01 — Focus timer
+**Done**
+- `src/lib/timer.ts` — phases (focus / short break / long break every 4th session), start, pause,
+  switch phase, next phase, minutes focused, clock formatting. Timer stores `endsAt` (a timestamp) and
+  computes time left, so it never drifts in background tabs and survives reloads.
+- `src/lib/sound.ts` — two-note chime made with the Web Audio API (no sound files).
+- `src/components/focus/` — `FocusTimer` (state, ticking, buttons, task picker, tab-title countdown),
+  `TimerRing` (SVG progress ring), `TimerSettingsPanel` (25/5, 50/10, custom with validation, chime toggle),
+  `TodaySessions` (today's log and total).
+- Storage keys: `studyhub.timer`, `studyhub.timerSettings`, `studyhub.focusSessions`.
+- Behaviour: focus ends → session logged + break starts by itself; break ends → focus waits for Start;
+  "Finish early" logs the minutes done; Reset restarts the phase.
+- Verified: lint, type check, build; in the browser: start/pause/resume, tab title, timer keeps running
+  while on another page, phase end logs session and auto-starts break, skip break, presets, custom-length
+  validation, long break after the 4th session, no console errors.
+
+**Decisions / lessons**
+- `useEffectEvent` (React 19.2+) lets the interval read the latest state without restarting every tick.
+- The React lint rule `react-hooks/purity` blocks impure calls like `Date.now()` where it thinks render
+  happens; `switchPhase` takes `startAt: number | null` so idle switches don't need the time at all.
+
+**Concepts learned**
+- Timestamps vs counters for timers; `setInterval` + cleanup; `useEffectEvent`; SVG stroke-dash trick
+  for progress rings; Web Audio basics; `reduce()` for totals.
 
 ### 2026-12-01 — Tasks module
 **Done**

@@ -1,12 +1,11 @@
 import PageHeader from "@/components/PageHeader";
+import DeckList from "@/components/flashcards/DeckList";
 
 export default function FlashcardsPage() {
   return (
     <>
-      <PageHeader title="Flashcards" subtitle="Review with spaced repetition." />
-      <div className="rounded-card border border-border bg-surface p-6 text-sm text-text-muted">
-        Coming next in Phase 1.
-      </div>
+      <PageHeader title="Flashcards" subtitle="Review with spaced repetition: cards come back just before you'd forget them." />
+      <DeckList />
     </>
   );
 }
