@@ -3,6 +3,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getToken, initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from "firebase/app-check";
 import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
+import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
 import {
   connectFirestoreEmulator,
   initializeFirestore,
@@ -33,7 +34,8 @@ const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  // The emulators need some bucket name; the real one comes from .env.local
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || `${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.appspot.com`,
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
@@ -51,6 +53,7 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 let appCheck: AppCheck | null = null;
+let storage: FirebaseStorage | null = null;
 
 /*
   App Check (optional, off until NEXT_PUBLIC_RECAPTCHA_SITE_KEY is set):
@@ -71,6 +74,15 @@ function getFirebaseApp(): FirebaseApp {
     }
   }
   return app;
+}
+
+/** Firebase Storage: where note attachments (PDFs, Word files, photos) are kept. */
+export function getFileStorage(): FirebaseStorage {
+  if (storage === null) {
+    storage = getStorage(getFirebaseApp());
+    if (usingEmulators) connectStorageEmulator(storage, "127.0.0.1", 9199);
+  }
+  return storage;
 }
 
 /** Headers for calls to our own API routes: who you are (ID token) + App Check token if enabled. */

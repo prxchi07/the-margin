@@ -2,6 +2,7 @@ import "server-only";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
 
 /*
   Firebase Admin SDK — the server's own access to Firestore.
@@ -25,6 +26,7 @@ function adminApp() {
     // The Admin SDK reads these to talk to the local emulators instead of Google
     process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:8080";
     process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:9099";
+    process.env.FIREBASE_STORAGE_EMULATOR_HOST ??= "127.0.0.1:9199";
   }
   // initializeApp may only run once per server process; reuse the existing app after that
   return getApps()[0] ?? initializeApp({ projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID });
@@ -32,6 +34,12 @@ function adminApp() {
 
 export function adminDb() {
   return getFirestore(adminApp());
+}
+
+/** The Storage bucket with users' uploaded files (note attachments). */
+export function adminBucket() {
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  return getStorage(adminApp()).bucket(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || `${projectId}.appspot.com`);
 }
 
 /** Admin access to Firebase Auth (used only to delete an account the user asked to delete). */

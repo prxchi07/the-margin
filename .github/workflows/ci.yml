@@ -38,6 +38,7 @@ jobs:
       NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-studyhub.firebaseapp.com
       NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-studyhub
       NEXT_PUBLIC_FIREBASE_APP_ID: demo-app
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-studyhub.appspot.com
       NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "true"
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       # Start the emulators, run the browser tests inside, then shut them down
-      - run: npx firebase emulators:exec --only auth,firestore --project demo-studyhub "npx playwright test"
+      - run: npx firebase emulators:exec --only auth,firestore,storage --project demo-studyhub "npx playwright test"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

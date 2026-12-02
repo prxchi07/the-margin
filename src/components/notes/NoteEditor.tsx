@@ -5,6 +5,7 @@ import { getTemplate } from "@/config/noteTemplates";
 import type { Note } from "@/lib/blocks";
 import type { Subject } from "@/lib/subjects";
 import SubjectSelect from "@/components/ui/SubjectSelect";
+import NoteAttachments from "./NoteAttachments";
 import { cardClasses, inputClasses, primaryButton, secondaryButton } from "@/components/ui/styles";
 
 type NoteEditorProps = {
@@ -88,6 +89,16 @@ export default function NoteEditor({ note, subjects, onSave, onDelete, onClose }
           </label>
         ))}
       </div>
+
+      {/* Attachments save on their own (they don't wait for the Save button) */}
+      <NoteAttachments
+        note={note}
+        onUseText={(text) => {
+          // Add the file's text to the end of the first box, then the user saves as usual
+          const firstKey = template.sections[0].key;
+          changeSection(firstKey, [sections[firstKey] ?? "", text].filter(Boolean).join("\n\n"));
+        }}
+      />
 
       <div className="mt-4 flex items-center gap-2">
         <button type="button" onClick={save} disabled={saved} className={primaryButton}>

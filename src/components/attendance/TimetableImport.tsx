@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { apiHeaders } from "@/lib/firebase";
+import { clearImportJob, startImport, useImportJob } from "@/lib/importJobs";
+import ImportProgress from "@/components/imports/ImportProgress";
 import type { Subject } from "@/lib/subjects";
 import { createSubject, sortSubjects } from "@/lib/subjects";
 import type { TimetableSlot } from "@/lib/timetable";
@@ -40,34 +41,36 @@ function matchSubject(subjects: Subject[], slot: ExtractedSlot): string {
 export default function TimetableImport({ subjects, addSubject, addSlot }: TimetableImportProps) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [edited, setEdited] = useState<Row[] | null>(null); // your edits to the AI's rows
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  // The upload lives in an app-wide store, so it survives switching pages
+  const job = useImportJob("timetable");
+  const jobSlots = job?.status === "done" ? ((job.result as { slots?: ExtractedSlot[] }).slots ?? []) : null;
+  const rows: Row[] | null =
+    edited ?? (jobSlots && jobSlots.length > 0 ? jobSlots.map((slot) => ({ ...slot, target: matchSubject(subjects, slot) })) : null);
+  const busy = job?.status === "running";
+  const jobError =
+    job?.status === "error" ? job.error : jobSlots && jobSlots.length === 0 ? "No classes found. Try a clearer photo of the timetable." : "";
 
-  async function upload(file: File | undefined) {
+  function upload(file: File | undefined) {
     if (!file || !user) return;
     if (!looksImportable(file)) return setError(`Upload ${IMPORT_TYPES_TEXT}.`);
     if (file.size > IMPORT_MAX_BYTES) return setError("That file is too big (10 MB max).");
-    setBusy(true);
     setError("");
-    try {
-      const body = new FormData();
-      body.append("file", file);
-      const response = await fetch("/api/import-timetable", { method: "POST", headers: await apiHeaders(user, false), body });
-      const data = (await response.json()) as { slots?: ExtractedSlot[]; error?: string };
-      if (!response.ok || !data.slots) throw new Error(data.error ?? "Import failed. Try again.");
-      if (data.slots.length === 0) throw new Error("No classes found. Try a clearer photo of the timetable.");
-      setRows(data.slots.map((slot) => ({ ...slot, target: matchSubject(subjects, slot) })));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Import failed. Try again.");
-    } finally {
-      setBusy(false);
-    }
+    setMessage("");
+    clearImportJob("timetable");
+    void startImport("timetable", file, user); // keeps going even if you leave this page
   }
 
   function change(index: number, changes: Partial<Row>) {
-    setRows((current) => current?.map((row, i) => (i === index ? { ...row, ...changes } : row)) ?? null);
+    if (!rows) return;
+    setEdited(rows.map((row, i) => (i === index ? { ...row, ...changes } : row)));
+  }
+
+  function startOver() {
+    setEdited(null);
+    clearImportJob("timetable");
   }
 
   function save() {
@@ -89,10 +92,11 @@ export default function TimetableImport({ subjects, addSubject, addSlot }: Timet
       addSlot(createSlot({ subjectId, day: row.day, start: row.start, end: row.end, type: row.type, room: row.room }));
     }
     setMessage(`Added ${chosen.length} ${chosen.length === 1 ? "class" : "classes"}${created.size > 0 ? ` and ${created.size} new ${created.size === 1 ? "subject" : "subjects"}` : ""}.`);
-    setRows(null);
+    startOver();
   }
 
-  if (!open) {
+  // A running or finished import keeps the panel open, even after switching pages
+  if (!open && !job) {
     return (
       <button type="button" onClick={() => setOpen(true)} className={`${secondaryButton} mb-3 w-full border-dashed`}>
         Import timetable from a photo, PDF or Word file
@@ -104,15 +108,17 @@ export default function TimetableImport({ subjects, addSubject, addSlot }: Timet
     <div className={`${cardClasses} mb-4 border-accent`}>
       <div className="mb-2 flex items-baseline justify-between">
         <p className="kicker">Import timetable with AI</p>
-        <button type="button" onClick={() => { setOpen(false); setRows(null); }} className="text-xs text-text-muted hover:text-text">
+        <button type="button" onClick={() => { setOpen(false); startOver(); }} className="text-xs text-text-muted hover:text-text">
           Close
         </button>
       </div>
 
-      {rows === null ? (
+      {busy && job ? (
+        <ImportProgress job={job} what="timetable" />
+      ) : rows === null ? (
         <>
           <label className="flex cursor-pointer flex-col items-center gap-1 rounded-control border border-dashed border-border px-4 py-6 text-center text-sm hover:bg-surface-muted">
-            <span className="font-medium">{busy ? "Reading your timetable…" : "Choose a photo, PDF or Word file of your timetable"}</span>
+            <span className="font-medium">Choose a photo, PDF or Word file of your timetable</span>
             <span className="text-xs text-text-muted">You&apos;ll check every class before anything is saved</span>
             <input type="file" accept={IMPORT_ACCEPT} disabled={busy} onChange={(e) => upload(e.target.files?.[0])} className="sr-only" />
           </label>
@@ -171,13 +177,13 @@ export default function TimetableImport({ subjects, addSubject, addSlot }: Timet
             <button type="button" onClick={save} className={primaryButton}>
               Add {rows.filter((row) => row.target !== SKIP).length} classes
             </button>
-            <button type="button" onClick={() => setRows(null)} className={secondaryButton}>
+            <button type="button" onClick={startOver} className={secondaryButton}>
               Start over
             </button>
           </div>
         </>
       )}
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {(error || jobError) && <p className="mt-2 text-sm text-danger">{error || jobError}</p>}
     </div>
   );
 }

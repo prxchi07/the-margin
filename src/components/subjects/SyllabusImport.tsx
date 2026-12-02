@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { apiHeaders } from "@/lib/firebase";
+import { clearImportJob, startImport, useImportJob } from "@/lib/importJobs";
+import ImportProgress from "@/components/imports/ImportProgress";
 import type { Subject } from "@/lib/subjects";
 import { createSubject } from "@/lib/subjects";
 import type { ExtractedSubject } from "@/lib/syllabusImport";
@@ -49,14 +50,36 @@ function findMatch(subjects: Subject[], extracted: ExtractedSubject): Subject | 
 export default function SyllabusImport({ subjects, addSubject, updateSubject }: SyllabusImportProps) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
-  const [stage, setStage] = useState<Stage>("idle");
-  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [edited, setEdited] = useState<Draft[] | null>(null); // your edits to the AI's draft
   const [error, setError] = useState("");
-  const [savedCount, setSavedCount] = useState(0);
+  const [savedCount, setSavedCount] = useState<number | null>(null);
+  // The upload itself lives in an app-wide store, so it survives switching pages
+  const job = useImportJob("syllabus");
+  const jobSubjects = job?.status === "done" ? ((job.result as { subjects?: ExtractedSubject[] }).subjects ?? []) : null;
 
-  async function handleFile(file: File | undefined) {
+  // The drafts: your edits if you've made any, otherwise built from the finished job
+  const drafts: Draft[] | null =
+    edited ??
+    (jobSubjects && jobSubjects.length > 0
+      ? jobSubjects.map((extracted) => ({
+          include: true,
+          mergeIntoId: findMatch(subjects, extracted)?.id ?? null,
+          name: extracted.name,
+          code: extracted.code,
+          credits: extracted.credits === null ? "" : String(extracted.credits),
+          units: extracted.units.map((unit) => ({ title: unit.title, topicsText: unit.topics.join("\n") })),
+        }))
+      : null);
+
+  // Which screen to show, worked out from the job and your edits
+  const stage: Stage = savedCount !== null ? "saved" : drafts ? "review" : job?.status === "running" ? "reading" : "idle";
+  const jobError =
+    job?.status === "error" ? job.error : jobSubjects && jobSubjects.length === 0 ? "No subjects found in that file. Try a clearer PDF, Word file or photo." : "";
+
+  function handleFile(file: File | undefined) {
     if (!file || !user) return;
     setError("");
+    setSavedCount(null);
     // Check here too, so the user gets an instant answer (the server checks again)
     if (!looksImportable(file)) {
       setError(`Upload ${IMPORT_TYPES_TEXT}.`);
@@ -66,50 +89,24 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
       setError("That file is too big (10 MB max).");
       return;
     }
-
-    setStage("reading");
-    try {
-      const body = new FormData();
-      body.append("file", file);
-      // The ID token proves to our server who you are (it checks it with Google).
-      // json=false: the browser sets the right Content-Type for a file upload itself.
-      const response = await fetch("/api/import-syllabus", {
-        method: "POST",
-        headers: await apiHeaders(user, false),
-        body,
-      });
-      const data = (await response.json()) as { subjects?: ExtractedSubject[]; error?: string };
-      if (!response.ok || !data.subjects) throw new Error(data.error ?? "Import failed. Try again.");
-      if (data.subjects.length === 0) throw new Error("No subjects found in that file. Try a clearer PDF, Word file or photo.");
-
-      setDrafts(
-        data.subjects.map((extracted) => ({
-          include: true,
-          mergeIntoId: findMatch(subjects, extracted)?.id ?? null,
-          name: extracted.name,
-          code: extracted.code,
-          credits: extracted.credits === null ? "" : String(extracted.credits),
-          units: extracted.units.map((unit) => ({ title: unit.title, topicsText: unit.topics.join("\n") })),
-        })),
-      );
-      setStage("review");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Import failed. Try again.");
-      setStage("idle");
-    }
+    clearImportJob("syllabus");
+    void startImport("syllabus", file, user); // keeps going even if you leave this page
   }
 
   // Change one draft (by position) without touching the others
   function updateDraft(index: number, changes: Partial<Draft>) {
-    setDrafts(drafts.map((draft, i) => (i === index ? { ...draft, ...changes } : draft)));
+    if (!drafts) return;
+    setEdited(drafts.map((draft, i) => (i === index ? { ...draft, ...changes } : draft)));
   }
 
   function updateUnit(draftIndex: number, unitIndex: number, changes: Partial<Draft["units"][number]>) {
+    if (!drafts) return;
     const draft = drafts[draftIndex];
     updateDraft(draftIndex, { units: draft.units.map((unit, i) => (i === unitIndex ? { ...unit, ...changes } : unit)) });
   }
 
   function handleSave() {
+    if (!drafts) return;
     const chosen = drafts.filter((draft) => draft.include);
     // Check everything first, so we never save half of the list
     for (const draft of chosen) {
@@ -143,17 +140,20 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
       }
     }
     setSavedCount(chosen.length);
-    setStage("saved");
+    setEdited(null);
+    clearImportJob("syllabus");
     setError("");
   }
 
   function reset() {
-    setStage("idle");
-    setDrafts([]);
+    setEdited(null);
+    setSavedCount(null);
+    clearImportJob("syllabus");
     setError("");
   }
 
-  if (!open) {
+  // A running or finished import keeps the panel open, even after switching pages
+  if (!open && !job) {
     return (
       <div className="mb-3 flex flex-wrap items-center gap-3 rounded-card border border-dashed border-border p-4 text-sm">
         <span className="flex-1 text-text-muted">Have the syllabus as a PDF, Word file or photo? Let AI fill in subjects and units, then check them.</span>
@@ -191,9 +191,9 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
         </>
       )}
 
-      {stage === "reading" && <p className="py-6 text-center text-sm text-text-muted">Reading your syllabus… this can take up to a minute.</p>}
+      {stage === "reading" && job && <ImportProgress job={job} what="syllabus" />}
 
-      {stage === "review" && (
+      {stage === "review" && drafts && (
         <>
           <p className="mb-3 text-sm text-text-muted">
             Found {drafts.length} {drafts.length === 1 ? "subject" : "subjects"}. AI can misread codes and credits — check them, edit anything, untick what you don&apos;t want.
@@ -283,7 +283,7 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
         </div>
       )}
 
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      {(error || jobError) && <p className="mt-2 text-sm text-danger">{error || jobError}</p>}
     </div>
   );
 }

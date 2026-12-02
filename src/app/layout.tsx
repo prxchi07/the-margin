@@ -10,6 +10,7 @@ import ThemeApplier from "@/components/settings/ThemeApplier";
 import ClassReminders from "@/components/reminders/ClassReminders";
 import DemoBanner from "@/components/demo/DemoBanner";
 import CommandPalette from "@/components/command/CommandPalette";
+import ImportStatus from "@/components/imports/ImportStatus";
 import "./globals.css";
 
 /*
@@ -66,6 +67,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <ImportLocalData />
                   <ClassReminders />
                   <CommandPalette />
+                  {/* Reads the current URL, so (like the sidebar) it needs a Suspense boundary */}
+                  <Suspense fallback={null}>
+                    <ImportStatus />
+                  </Suspense>
                   {children}
                 </OnboardingGate>
               </AuthGate>

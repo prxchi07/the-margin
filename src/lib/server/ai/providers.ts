@@ -73,15 +73,32 @@ async function failFromResponse(service: string, response: Response): Promise<ne
   if (response.status === 429) throw new AiError("The AI is busy or out of quota. Try again in a minute.");
   if (response.status >= 500) throw new AiError("The AI service is overloaded right now. Try again in a minute.");
   if (response.status === 401 || response.status === 403) throw new AiError("The AI key was rejected. Check the server settings.");
+  if (response.status === 404) throw new AiError("The AI model isn't available right now. Try again later (or set GEMINI_MODEL).");
   throw new AiError("The AI couldn't handle this request. Try rephrasing or a clearer file.");
 }
 
 // ---------------------------------------------------------------- Gemini
+/*
+  Gemini models are sometimes overloaded (503), out of free quota (429) or
+  renamed (404). Instead of failing, we try the next model in a short list:
+    GEMINI_MODEL (default gemini-3.8-flash), then GEMINI_FALLBACK_MODELS
+    (default "gemini-3.5-flash,gemini-2.5-flash", comma-separated).
+  Each attempt also has a time limit, so a stuck request never hangs the app.
+*/
+const RETRY_STATUSES = [404, 429, 500, 502, 503, 504];
+const ATTEMPT_TIMEOUT_MS = 75_000;
+
+function geminiModels(): string[] {
+  const primary = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+  const fallbacks = (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.5-flash,gemini-2.5-flash").split(",").map((m) => m.trim());
+  return [...new Set([primary, ...fallbacks].filter(Boolean))]; // a Set drops duplicates
+}
+
 class GeminiProvider implements AIProvider {
   id = "gemini" as const;
   label = "Gemini";
   private key = process.env.GEMINI_API_KEY ?? "";
-  private model = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+  private models = geminiModels();
 
   isConfigured() {
     return this.key !== "";
@@ -101,13 +118,32 @@ class GeminiProvider implements AIProvider {
     });
   }
 
-  private call(action: string, request: AiRequest) {
-    return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:${action}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": this.key },
-      body: this.body(request),
-      cache: "no-store",
-    });
+  /** Try each model in turn until one answers (or the error isn't worth retrying). */
+  private async call(action: string, request: AiRequest): Promise<Response> {
+    const body = this.body(request);
+    let last: Response | null = null;
+    for (const model of this.models) {
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${action}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": this.key },
+          body,
+          cache: "no-store",
+          signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS), // give up on this model after the time limit
+        });
+        if (response.ok || !RETRY_STATUSES.includes(response.status)) return response;
+        console.warn(`Gemini ${model} answered ${response.status}; trying the next model.`);
+        last = response;
+      } catch (error) {
+        if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+          console.warn(`Gemini ${model} took too long; trying the next model.`);
+          continue;
+        }
+        throw error;
+      }
+    }
+    if (last) return last; // every model failed: report the last error
+    throw new AiError("The AI took too long to answer. Try again in a minute, or with a smaller file.");
   }
 
   async *generateStream(request: AiRequest): AsyncGenerator<string> {

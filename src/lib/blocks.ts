@@ -8,19 +8,41 @@ import { addDays } from "@/lib/dates";
 */
 
 // ---------- Notes ----------
+/** A file attached to a note: the file is in Firebase Storage, its text is kept here for search and the AI. */
+export type NoteAttachment = {
+  id: string;
+  name: string;
+  path: string; // where it is in Storage: users/{uid}/notes/{noteId}/{id}-{name}
+  contentType: string;
+  size: number; // bytes
+  uploadedAt: string;
+  text: string; // extracted text ("" if none could be read)
+};
+
+export const MAX_ATTACHMENTS = 8;
+
 export type Note = {
   id: string;
   template: string; // id from src/config/noteTemplates.ts
   title: string;
   subjectId: string | null;
   sections: Record<string, string>; // section key → text, e.g. { facts: "...", issue: "..." }
+  attachments?: NoteAttachment[]; // missing on older notes = none
   createdAt: string;
   updatedAt: string;
 };
 
 /** All the note's text in one string — used for search and for the AI assistant. */
 export function noteText(note: Note): string {
-  return [note.title, ...Object.values(note.sections)].join("\n").trim();
+  const attachmentText = (note.attachments ?? []).map((file) => `[${file.name}]\n${file.text}`);
+  return [note.title, ...Object.values(note.sections), ...attachmentText].join("\n").trim();
+}
+
+/** 1234567 → "1.2 MB" */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 // ---------- Practice ----------

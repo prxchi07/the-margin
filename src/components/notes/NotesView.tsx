@@ -9,6 +9,8 @@ import { noteText } from "@/lib/blocks";
 import SubjectSelect, { subjectName } from "@/components/ui/SubjectSelect";
 import { cardClasses, inputClasses, primaryButton } from "@/components/ui/styles";
 import NoteEditor from "./NoteEditor";
+import { deleteAllAttachments } from "@/lib/noteAttachments";
+import { Paperclip } from "lucide-react";
 
 /*
   Notes: a list on one side, the open note on the other (stacked on phones).
@@ -90,7 +92,10 @@ export default function NotesView() {
                   onClick={() => setOpenId(note.id)}
                   className={`w-full px-4 py-3 text-left text-sm hover:bg-surface-muted ${note.id === openId ? "bg-accent-soft" : ""}`}
                 >
-                  <span className="block truncate font-medium">{note.title || "Untitled"}</span>
+                  <span className="block truncate font-medium">
+                    {note.title || "Untitled"}
+                    {(note.attachments?.length ?? 0) > 0 && <Paperclip size={13} aria-label="has attached files" className="ml-1 inline text-text-muted" />}
+                  </span>
                   <span className="block truncate text-xs text-text-muted">
                     {[note.template, subjectName(subjects, note.subjectId), note.updatedAt.slice(0, 10)].filter(Boolean).join(" · ")}
                   </span>
@@ -110,7 +115,8 @@ export default function NotesView() {
             subjects={subjects}
             onSave={(changes) => updateNote(openNote.id, { ...changes, updatedAt: new Date().toISOString() })}
             onDelete={() => {
-              deleteNote(openNote.id);
+              // Delete the attached files from Storage first, then the note
+              void deleteAllAttachments(openNote.attachments ?? []).then(() => deleteNote(openNote.id));
               setOpenId(null);
             }}
             onClose={() => setOpenId(null)}

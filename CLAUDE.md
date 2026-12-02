@@ -100,6 +100,11 @@ Verify with lint + type check + tests + build, and check the page in the browser
   saved chats `chats`; timetable import `/api/import-timetable`; shared upload checks `ai/upload.ts`.
 - Deploy safety: `rateLimit.ts` (Firestore `usage`), `appCheck.ts` + `apiHeaders()` in firebase.ts (use it
   for EVERY call to our API routes), PWA `manifest.ts`, `icon.tsx`, `public/sw.js`.
+- Uploads: `src/lib/fileSignature.ts` (magic bytes), `ai/upload.ts` (Word text via mammoth), photos shrunk in
+  the browser (`shrinkImage.ts`). Imports run in an app-wide store (`src/lib/importJobs.ts`) + `ImportStatus`
+  note, so they survive page changes. Gemini falls back across models (`GEMINI_FALLBACK_MODELS`) with a time limit.
+- Note attachments: Firebase Storage `users/{uid}/notes/{noteId}/…` (`storage.rules`, `noteAttachments.ts`,
+  `NoteAttachments.tsx`, `/api/extract-text`); attachment text is part of `noteText()` (search + assistant).
 - Weekly `src/lib/weekly.ts` + /weekly; quick bar `CommandPalette` (Ctrl+K); error pages + `/api/client-error`.
 
 ## Design system ("The Margin": newspaper on notebook paper)
@@ -125,12 +130,15 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - Never commit secrets; `.env*` is gitignored.
 
 ## Testing against Firebase emulators (no real project needed)
-1. `npx firebase emulators:start --only auth,firestore --project demo-studyhub` (background; Auth 9099,
-   Firestore 8080; data is in memory and disappears when stopped).
+1. `npx firebase emulators:start --only auth,firestore,storage --project demo-studyhub` (background; Auth 9099,
+   Firestore 8080, Storage 9199; data is in memory and disappears when stopped).
 2. Build + serve on another port so the normal dev server on 3000 keeps running:
    `NEXT_PUBLIC_FIREBASE_API_KEY=fake-api-key NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=demo-studyhub.firebaseapp.com
    NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-studyhub NEXT_PUBLIC_FIREBASE_APP_ID=demo-app
-   NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true npm run build && npx next start -p 3001`
+   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=demo-studyhub.appspot.com NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true GEMINI_API_KEY=
+   npm run build && npx next start -p 3001`
+   (Any NEXT_PUBLIC_ value NOT given here is read from .env.local — e.g. the REAL bucket name — so always pass
+   all of them; a bucket mismatch made the emulator tests look at the wrong bucket once.)
 3. In the app, use "Emulator: sign in as test user" (the Claude browser pane can't do sign-in pop-ups).
    Guest accounts are auto-filled with the DEMO semester (`src/lib/demoData.ts`, dates relative to today).
    Close old browser tabs from a previous emulator run first (they share the offline cache and break access).

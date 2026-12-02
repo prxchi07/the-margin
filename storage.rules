@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Firebase Storage security rules — who can read and write uploaded FILES.
+// (firestore.rules protects the database; this protects the files.)
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Files attached to notes: users/{you}/notes/{noteId}/{fileName}
+    match /users/{userId}/notes/{noteId}/{fileName} {
+      // Only the owner can open or delete their files
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      // New uploads: only the owner, under 10 MB, and only PDF / Word / photos
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && resource == null // only brand-new files: never replace an existing one
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|application/vnd[.]openxmlformats-officedocument[.]wordprocessingml[.]document|image/(jpeg|png|webp|heic|heif)');
+      // Nobody replaces an existing file (upload a new one instead)
+      allow update: if false;
+    }
+  }
+}

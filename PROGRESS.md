@@ -16,8 +16,9 @@ real Claude connection, deploy.
 2. **Real AI test** (Gemini was overloaded earlier): syllabus import, timetable photo import, AI cards, assistant.
 3. **Firebase console** (project studyhub-9a7c9): Authentication → Sign-in method → enable **Anonymous** (for
    "Try the demo"); consider auto-deleting old anonymous accounts.
-4. **Deploy the new security rules** (`shares`, `connectorTokens`):
-   `npx firebase deploy --only firestore:rules --project studyhub-9a7c9`
+4. **Turn on Firebase Storage** (Firebase console → Build → Storage → Get started; pick the same region as
+   Firestore if offered), then **deploy both rule files**:
+   `npx firebase deploy --only firestore:rules,storage --project studyhub-9a7c9`
 5. **Admin credentials on your laptop** (Firestore AI limit, connector tokens, account delete against the real
    project): `gcloud auth application-default login`. Without it: AI limit falls back to memory; tokens and
    account delete show an error.
@@ -59,6 +60,25 @@ real Claude connection, deploy.
 ---
 
 ## Log
+
+### 2026-12-02 — Note attachments, imports that survive page changes, AI fallback
+**Why:** user wanted to upload documents to notes; a syllabus import stopped when switching pages; it felt slow.
+- **Imports keep running**: the upload now lives in an app-wide store (`importJobs.ts`); a sticky note in the
+  corner shows "reading your syllabus… 23s" / "ready — review it →" on other pages; the review waits on return.
+  Warns before closing the tab during an upload. Elapsed-seconds progress instead of a frozen message.
+- **Speed/reliability**: Gemini was returning 503 (overloaded) and then empty 404s from Google during testing,
+  so speed couldn't be measured. Added automatic model fallback (GEMINI_MODEL → GEMINI_FALLBACK_MODELS,
+  default gemini-3.5-flash, gemini-2.5-flash) with a 75 s limit per model; big photos are shrunk in the browser
+  to ≤2000 px JPEG before upload.
+- **Note attachments** (PDF, Word, photos, max 8 per note, 10 MB): original in Firebase Storage
+  (`storage.rules`: owner-only, type + size checked, no overwrites), text extracted (`/api/extract-text`:
+  Word = instant, no AI; PDF/photo = AI, counts towards the limit) and stored on the note for search and the
+  assistant. Open, "Put text in note", Remove; deleting a note or the account deletes its files.
+- **Verified on emulators (auth, firestore, storage):** 10 Storage rule checks (owner OK; other user, signed-out,
+  HTML, 11 MB and overwriting refused); extract-text for Word / PDF / fake; account delete removes files;
+  browser: attached a PDF → paperclip, text searchable ("CPU scheduling" found via the attachment), stored file
+  downloads for its owner; started an import and left the page → "ready" note → review waiting; Playwright
+  11/11; lint, types, 67 unit tests, build. Bug found: the Storage rule allowed overwrites → added `resource == null`.
 
 ### 2026-12-02 — Upload hardening: real file types + Word (.docx) import
 - The server no longer trusts the browser's file type: `src/lib/fileSignature.ts` reads the magic bytes
