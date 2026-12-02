@@ -152,7 +152,7 @@ export default function AssistantView() {
   const recentChats = [...chats].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)).slice(0, 8);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" data-no-reload={thinking ? "" : undefined}>
       <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
         {status && status.providers.length > 1 && (
           <select value={provider} onChange={(e) => setProvider(e.target.value)} aria-label="AI provider" className="rounded-control border border-border bg-surface px-2 py-1">

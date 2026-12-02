@@ -63,6 +63,18 @@ real Claude connection, deploy.
 
 ## Log
 
+### 2026-12-02 — Demo accounts clean themselves up
+- Sign-out or "Start my own": deleted at once. Window closed: after 10 min. No signal: after 2 silent hours; demos that never
+  reported: after a day. Runs when anyone has the app open. Real accounts (email, phone or linked sign-in) are never touched.
+- Tested on emulators with 7 kinds of account. Not yet run on the real project.
+
+
+### 2026-12-02 — Automatic updates after a deploy
+- Idle tabs (2 min, or 30 s in the background) reload once by themselves; otherwise the next menu click brings the new
+  version, or a note offers Refresh. Never over typing, uploads, imports, dictation, reviews, a running timer or open panels.
+- Tested with two real builds. Pages opened BEFORE this version went live need one last manual refresh.
+
+
 ### 2026-12-02 — LIVE
 - App: https://the-margin--studyhub-9a7c9.us-central1.hosted.app (App Hosting, backend `the-margin`, us-central1, Node 22,
   deployed from this laptop). 

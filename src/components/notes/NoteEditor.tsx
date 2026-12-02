@@ -42,7 +42,7 @@ export default function NoteEditor({ note, subjects, onSave, onDelete, onClose }
   }
 
   return (
-    <div className={cardClasses}>
+    <div className={cardClasses} data-no-reload={saved ? undefined : ""}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-xs text-text-muted">{template.id}</p>
         <button type="button" onClick={onClose} className="text-xs text-text-muted hover:text-text">

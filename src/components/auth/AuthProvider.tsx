@@ -12,7 +12,7 @@ import {
   type User,
 } from "firebase/auth";
 import { useHydrated } from "@/hooks/useHydrated";
-import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { apiHeaders, getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 
 /*
   Who is signed in, available to every component.
@@ -68,6 +68,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function signOutUser() {
+    // A demo can't be signed back into, so delete it (and its sample data) on the way out
+    const current = getFirebaseAuth().currentUser;
+    if (current?.isAnonymous) {
+      try {
+        await fetch("/api/account", { method: "DELETE", headers: await apiHeaders(current, false), signal: AbortSignal.timeout(8_000) });
+      } catch {
+        // offline or slow: the server's own clean-up will get it later
+      }
+    }
     await signOut(getFirebaseAuth());
   }
 

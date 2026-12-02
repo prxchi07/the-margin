@@ -78,7 +78,7 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
   }
 
   return (
-    <div className="mx-auto mt-10 max-w-lg">
+    <div data-no-reload className="mx-auto mt-10 max-w-lg">
       {/* Progress bar: one segment per step */}
       <div className="mb-4 flex gap-1.5" aria-hidden="true">
         {STEP_TITLES.map((title, index) => (

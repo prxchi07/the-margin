@@ -149,7 +149,7 @@ export default function FocusTimer() {
   const progress = timer.durationMs === 0 ? 0 : 1 - remainingMs / timer.durationMs;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-no-reload={timer.status === "running" ? "" : undefined}>
       <div className="rounded-card border border-border bg-surface p-6 text-center">
         {/* Phase tabs */}
         <div className="mb-6 flex justify-center gap-2" role="tablist" aria-label="Timer phase">

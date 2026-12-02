@@ -8,6 +8,7 @@ import ImportLocalData from "@/components/auth/ImportLocalData";
 import OnboardingGate from "@/components/onboarding/OnboardingGate";
 import ThemeApplier from "@/components/settings/ThemeApplier";
 import ClassReminders from "@/components/reminders/ClassReminders";
+import DemoPresence from "@/components/demo/DemoPresence";
 import DemoBanner from "@/components/demo/DemoBanner";
 import CommandPalette from "@/components/command/CommandPalette";
 import ImportStatus from "@/components/imports/ImportStatus";
@@ -15,6 +16,7 @@ import CelebrationLayer from "@/components/motion/CelebrationLayer";
 import SectionTabs from "@/components/SectionTabs";
 import SideTools from "@/components/side/SideTools";
 import Tour from "@/components/tour/Tour";
+import UpdateWatcher from "@/components/update/UpdateWatcher";
 import CornerPet from "@/components/pet/CornerPet";
 import TiltLayer from "@/components/motion/TiltLayer";
 import "./globals.css";
@@ -58,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeApplier />
           <TiltLayer />
           <CelebrationLayer />
+          <Suspense fallback={null}>
+            <UpdateWatcher />
+          </Suspense>
           {/* The sidebar reads the current URL. Next.js asks for a Suspense
               boundary around such components so the rest of the page can
               still be prerendered if a future route's URL isn't known at build time. */}
@@ -72,6 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 {/* New users go through setup first */}
                 <OnboardingGate>
                   <DemoBanner />
+                  <DemoPresence />
                   <ImportLocalData />
                   <ClassReminders />
                   <CommandPalette />

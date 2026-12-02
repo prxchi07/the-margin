@@ -54,6 +54,11 @@ export function useImportJobs(): Partial<Record<ImportKind, ImportJob>> {
   return useSyncExternalStore(subscribe, () => jobs, () => jobs);
 }
 
+/** Is anything being read, or waiting to be reviewed? (A reload would lose it.) */
+export function anyImportJob(): boolean {
+  return Object.values(jobs).some((job) => job !== undefined && job.status !== "error");
+}
+
 export function clearImportJob(kind: ImportKind) {
   setJob(kind, undefined);
 }

@@ -39,6 +39,11 @@ export function useUploadProgress(noteId: string): UploadProgress | undefined {
   );
 }
 
+/** Is a file being uploaded right now? */
+export function anyUpload(): boolean {
+  return Object.values(progress).some((upload) => upload !== undefined && upload.stage !== "error");
+}
+
 export function clearUploadProgress(noteId: string) {
   setProgress(noteId, undefined);
 }

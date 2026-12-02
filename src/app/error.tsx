@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { isOldVersionError, reloadOnceFor } from "@/lib/appUpdate";
 import { reportError } from "@/lib/reportError";
 
 /*
@@ -10,6 +11,7 @@ import { reportError } from "@/lib/reportError";
 */
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
+    if (isOldVersionError(error) && reloadOnceFor("missing-file")) return; // the app was updated: just load the new version
     console.error(error);
     reportError(error);
   }, [error]);

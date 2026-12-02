@@ -52,6 +52,10 @@ export function useSpeech(): State {
   );
 }
 
+export function isListening(): boolean {
+  return state.owner !== null;
+}
+
 export function speechSupported(): boolean {
   const w = window as unknown as SpeechWindow;
   return Boolean(w.SpeechRecognition ?? w.webkitSpeechRecognition);

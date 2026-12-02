@@ -87,7 +87,7 @@ export default function ReviewSession({ startingCards, allCards, today, onUpdate
   const intervals = nextIntervals(currentCard);
 
   return (
-    <div>
+    <div data-no-reload>
       <div className="mb-3 flex items-center justify-between text-sm text-text-muted">
         <span>{queue.length} left</span>
         <button type="button" onClick={onExit} className="hover:text-text">

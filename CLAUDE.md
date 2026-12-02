@@ -121,6 +121,16 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - `SyllabusImport` is used on /subjects (works out the subject) and inside a subject (`into`); the running job carries
   `targetId` so it shows and is reviewed in the right place.
 
+## Demo clean-up (deletes accounts: be careful)
+- Rules in `src/lib/demoCleanup.ts` (tested; doubtful = keep). `demoSweep.ts` runs from `/api/version`, at most every 10 min,
+  and re-checks the account right before deleting. `DemoPresence` reports "seen"/"end" to `/api/demo` (`demoVisits/{uid}`).
+- Signing out of a demo deletes it at once (`AuthProvider.signOutUser`).
+
+## Automatic updates
+- `next.config.ts` bakes one `NEXT_PUBLIC_BUILD_ID` per build; `/api/version` reports the server's; `UpdateWatcher` +
+  `src/lib/appUpdate.ts` (rules, tested) reload idle tabs, update on the next link click, or show a note.
+- Anything a reload would lose must carry `data-no-reload` (or be an import/upload/dialog/open panel). Add it to new features.
+
 ## Pages and dictation
 - Pages: `users/{uid}/pages` (`src/lib/pages.ts` pure + tested, `components/pages/`, starters `config/pageStarters.ts`).
   Files reuse `attachFile(…, { collection: "pages", id })` in the existing `notes/{id}` Storage folder (no rules change).

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { apiHeaders } from "@/lib/firebase";
 
 /*
   Shown at the top while using a demo (guest) account. "Start my own"
@@ -16,13 +15,7 @@ export default function DemoBanner() {
   async function startOwn() {
     if (!user) return;
     setBusy(true);
-    try {
-      // Clean up the throwaway demo account (if the server can; otherwise just leave it)
-      await fetch("/api/account", { method: "DELETE", headers: await apiHeaders(user, false) });
-    } catch {
-      // ignore: signing out below is enough for the user
-    }
-    await signOutUser();
+    await signOutUser(); // also deletes the demo account
     setBusy(false);
     await signInWithGoogle().catch(() => {}); // the sign-in screen shows any error
   }
@@ -30,7 +23,7 @@ export default function DemoBanner() {
   return (
     <div className="sticky-note mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm">
       <p>
-        <span className="font-hand text-xl">Demo edition</span> — sample data, dated from today. Nothing here is kept.
+        <span className="font-hand text-xl">Demo edition</span> — sample data, dated from today. It&apos;s deleted after you leave.
       </p>
       <button type="button" onClick={startOwn} disabled={busy} className="rounded-control border border-sticky-text px-3 py-1 font-medium">
         {busy ? "Setting up…" : "Start my own with Google"}
