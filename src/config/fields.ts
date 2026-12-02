@@ -7,14 +7,14 @@
   principle: open to extension, closed to modification).
 
   Used by: the sidebar (which building blocks to show), the board, notes,
-  practice and logbook pages (names and templates), the dashboard tip and
+  practice and page starters (names and templates), the dashboard tip and
   the AI assistant (aiStyle).
 */
 
 export type FieldId = "engineering" | "medical" | "commerce" | "management" | "law" | "sciences" | "arts" | "other";
 
-// The 5 "building blocks" (Phase 4). Each field switches on the ones it needs.
-export type BlockId = "notes" | "practice" | "board" | "readings" | "logbook";
+// The 4 optional "building blocks" (Phase 4). Each field switches on the ones it needs.
+export type BlockId = "notes" | "practice" | "board" | "readings";
 
 export type FieldProfile = {
   id: FieldId;
@@ -24,7 +24,7 @@ export type FieldProfile = {
   trackerLabel: string; // name of the kanban board
   noteTemplates: string[]; // ids of templates in src/config/noteTemplates.ts (first one is the default)
   practiceKinds: string[]; // practice tracker types
-  logKinds: string[]; // logbook entry types
+  logKinds: string[]; // what this field logs with hours (names the "log" page starter)
   aiStyle: string; // how the AI should explain things (Phase 5)
   studyTip: string; // a short tip shown on the dashboard
 };
@@ -46,7 +46,7 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "medical",
     label: "Medical and health",
     youGet: "Large flashcard decks, diagram cards, MCQ practice and a clinical postings log.",
-    blocks: ["notes", "practice", "logbook"],
+    blocks: ["notes", "practice"],
     trackerLabel: "Postings",
     noteTemplates: ["Case history", "Drug card"],
     practiceKinds: ["MCQs"],
@@ -94,7 +94,7 @@ export const fieldProfiles: Record<FieldId, FieldProfile> = {
     id: "sciences",
     label: "Pure sciences",
     youGet: "Formula and derivation cards, lab records and problem sets.",
-    blocks: ["notes", "practice", "logbook"],
+    blocks: ["notes", "practice"],
     trackerLabel: "Lab work",
     noteTemplates: ["Lab record", "Derivation"],
     practiceKinds: ["Problem sets"],

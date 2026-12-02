@@ -122,7 +122,6 @@ export default function SyllabusEditor({ syllabus, onChange }: SyllabusEditorPro
           Add unit
         </button>
       </form>
-      <p className="mt-2 text-xs text-text-muted">Coming in Phase 5: upload the syllabus PDF and the AI fills this in.</p>
     </div>
   );
 }

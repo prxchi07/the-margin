@@ -6,6 +6,7 @@ import { fieldOrder, fieldProfiles, type FieldId } from "@/config/fields";
 import type { Goal, Profile, ThemeChoice } from "@/lib/profile";
 import { goalLabels, parseAttendanceRule } from "@/lib/profile";
 import BranchPicker from "./BranchPicker";
+import { startTour } from "@/lib/tourStart";
 import ThemePicker from "./ThemePicker";
 
 type SettingsFormProps = {
@@ -141,6 +142,9 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
             className="rounded-control px-3 py-1.5 text-text-muted hover:text-text"
           >
             Run setup again
+          </button>
+          <button type="button" onClick={startTour} className="rounded-control px-3 py-1.5 text-text-muted hover:text-text">
+            Take the tour
           </button>
         </div>
       </section>

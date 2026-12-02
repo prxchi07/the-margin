@@ -15,7 +15,7 @@ const general: PageStarter[] = [
 ];
 
 /** Starters for a field: its own templates first, then the general ones. */
-export function startersFor(fieldTemplates: string[]): PageStarter[] {
+export function startersFor(fieldTemplates: string[], logKinds: string[] = []): PageStarter[] {
   const fromTemplates = fieldTemplates
     .filter((id) => id !== "Notes" && noteTemplates.some((template) => template.id === id))
     .map((id) => ({
@@ -24,5 +24,11 @@ export function startersFor(fieldTemplates: string[]): PageStarter[] {
       // Each section of the template becomes a heading with an empty line under it
       blocks: () => getTemplate(id).sections.flatMap((section) => [newBlock("heading", { text: section.label }), newBlock("text")]),
     }));
-  return [...fromTemplates, ...general];
+  // A log that adds up its own hours, named after what the field logs ("Clinical posting log")
+  const log: PageStarter = {
+    id: `${logKinds[0] ?? "Session"} log`,
+    title: `${logKinds[0] ?? "Session"} log`,
+    blocks: () => [newBlock("table", { total: true, rows: [{ cells: ["Date", "What", "Hours", "Notes"] }, { cells: ["", "", "", ""] }, { cells: ["", "", "", ""] }] }), newBlock("text")],
+  };
+  return [...fromTemplates, log, ...general];
 }

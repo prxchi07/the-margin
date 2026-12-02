@@ -18,6 +18,7 @@ export type ImportKind = "syllabus" | "timetable" | "note";
 export type ImportJob = {
   kind: ImportKind;
   fileName: string;
+  targetId?: string; // syllabus only: the subject it was started from (none = the app works it out)
   startedAt: number;
   status: "running" | "done" | "error";
   result?: unknown; // the route's JSON answer when done
@@ -57,10 +58,16 @@ export function clearImportJob(kind: ImportKind) {
   setJob(kind, undefined);
 }
 
+/** Let the app work out the subject after all (the file turned out to be about another one). */
+export function dropImportTarget(kind: ImportKind) {
+  const job = jobs[kind];
+  if (job) setJob(kind, { ...job, targetId: undefined });
+}
+
 /** Start an upload; it carries on even if the page that started it goes away. */
-export async function startImport(kind: ImportKind, file: File, user: User): Promise<void> {
+export async function startImport(kind: ImportKind, file: File, user: User, targetId?: string): Promise<void> {
   if (jobs[kind]?.status === "running") return; // one at a time per kind
-  setJob(kind, { kind, fileName: file.name, startedAt: Date.now(), status: "running" });
+  setJob(kind, { kind, fileName: file.name, targetId, startedAt: Date.now(), status: "running" });
   try {
     const upload = await shrinkImage(file);
     const body = new FormData();
@@ -68,11 +75,12 @@ export async function startImport(kind: ImportKind, file: File, user: User): Pro
     const response = await fetch(routes[kind], { method: "POST", headers: await apiHeaders(user, false), body });
     const data = (await response.json().catch(() => ({}))) as { error?: string };
     if (!response.ok) throw new Error(data.error ?? "Import failed. Try again.");
-    setJob(kind, { kind, fileName: file.name, startedAt: jobs[kind]?.startedAt ?? Date.now(), status: "done", result: data });
+    setJob(kind, { kind, fileName: file.name, targetId, startedAt: jobs[kind]?.startedAt ?? Date.now(), status: "done", result: data });
   } catch (error) {
     setJob(kind, {
       kind,
       fileName: file.name,
+      targetId,
       startedAt: jobs[kind]?.startedAt ?? Date.now(),
       status: "error",
       error: error instanceof Error ? error.message : "Import failed. Try again.",

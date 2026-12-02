@@ -232,7 +232,7 @@ export default function AssistantView() {
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
-      <form onSubmit={handleSubmit} className="sticky bottom-20 flex gap-2 md:bottom-4">
+      <form onSubmit={handleSubmit} className="stick-tools sticky bottom-20 flex gap-2 md:bottom-4">
         <VoiceTextarea
           micOpens="up"
           value={input}

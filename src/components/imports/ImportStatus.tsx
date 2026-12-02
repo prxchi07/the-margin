@@ -32,7 +32,8 @@ export default function ImportStatus() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [running]);
 
-  const visible = (Object.values(jobs).filter(Boolean) as ImportJob[]).filter((job) => !pathname.startsWith(reviewPage[job.kind].href));
+  // Hidden on the page that shows the import in full
+  const visible = (Object.values(jobs).filter(Boolean) as ImportJob[]).filter((job) => pathname !== reviewHref(job));
   if (visible.length === 0) return null;
   return (
     <div className="fixed bottom-20 right-4 z-20 flex flex-col gap-2 md:bottom-4">
@@ -43,6 +44,11 @@ export default function ImportStatus() {
   );
 }
 
+/** A syllabus started inside a subject is reviewed on that subject's page. */
+function reviewHref(job: ImportJob): string {
+  return job.targetId ? `/subjects/${job.targetId}` : reviewPage[job.kind].href;
+}
+
 function JobNote({ job }: { job: ImportJob }) {
   const seconds = useElapsedSeconds(job.startedAt);
   const page = reviewPage[job.kind];
@@ -50,12 +56,12 @@ function JobNote({ job }: { job: ImportJob }) {
     <div className="sticky-note max-w-64 -rotate-1 px-4 py-2 text-sm" role="status">
       {job.status === "running" && <p className="font-hand text-xl leading-tight">reading your {page.label}… {seconds}s</p>}
       {job.status === "done" && (
-        <Link href={page.href} className="font-hand text-xl leading-tight underline">
+        <Link href={reviewHref(job)} className="font-hand text-xl leading-tight underline">
           {page.label} ready — review it →
         </Link>
       )}
       {job.status === "error" && (
-        <Link href={page.href} className="font-hand text-xl leading-tight underline">
+        <Link href={reviewHref(job)} className="font-hand text-xl leading-tight underline">
           {page.label} import failed — see why →
         </Link>
       )}

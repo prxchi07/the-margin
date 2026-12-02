@@ -12,6 +12,10 @@ import DemoBanner from "@/components/demo/DemoBanner";
 import CommandPalette from "@/components/command/CommandPalette";
 import ImportStatus from "@/components/imports/ImportStatus";
 import CelebrationLayer from "@/components/motion/CelebrationLayer";
+import SectionTabs from "@/components/SectionTabs";
+import SideTools from "@/components/side/SideTools";
+import Tour from "@/components/tour/Tour";
+import CornerPet from "@/components/pet/CornerPet";
 import TiltLayer from "@/components/motion/TiltLayer";
 import "./globals.css";
 
@@ -61,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Sidebar />
           </Suspense>
           {/* pb-20 leaves room for the phone bottom bar so it never covers content */}
-          <main className="min-w-0 flex-1 p-6 pb-20 md:p-8">
+          <main className="min-w-0 flex-1 p-6 pb-20 md:p-8 md:pr-16">
             <div className="mx-auto max-w-5xl">
               {/* Pages only show once you're signed in */}
               <AuthGate>
@@ -74,6 +78,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   {/* Reads the current URL, so (like the sidebar) it needs a Suspense boundary */}
                   <Suspense fallback={null}>
                     <ImportStatus />
+                    <CornerPet />
+                  </Suspense>
+                  <Suspense fallback={null}>
+                    <SectionTabs />
+                    <SideTools />
+                    <Tour />
                   </Suspense>
                   {children}
                 </OnboardingGate>

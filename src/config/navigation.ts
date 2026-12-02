@@ -1,69 +1,90 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen, CalendarCheck, CalendarDays, GraduationCap, Newspaper, QrCode, ChartColumn, ClipboardList, Dumbbell, Ellipsis, FileText, House, Layers,
-  Library, ListChecks, NotebookPen, Settings, Sparkles, SquareKanban, Timer,
+  BookOpen, CalendarCheck, CalendarDays, ChartColumn, Dumbbell, FileText, GraduationCap, House, Layers, Library, ListChecks, Newspaper,
+  NotebookPen, PawPrint, QrCode, Settings, Smile, Sparkles, SquareKanban, Timer,
 } from "lucide-react";
 import type { BlockId } from "@/config/fields";
 
-// The list of pages shown in the sidebar (and the bottom bar on phones).
-// Keeping it as data, not hard-coded links, means a field profile can switch
-// building blocks on/off (e.g. Engineering sees "Practice", Law sees "Readings").
+/*
+  The menu: a few SECTIONS, each with tabs inside, so it stays short however
+  many features there are. A field decides which optional tabs (blocks) it gets.
+  Small tools (notepad, AI, mood, pet) are icons on the right: components/side/.
+*/
 
 export type NavItem = {
   href: string; // URL of the page
-  label: string; // text shown in the sidebar
-  shortLabel: string; // shorter text for the phone bottom bar, where space is tight
-  onPhoneBar: boolean; // phones only have room for a few tabs; the rest live under "More"
-  icon: LucideIcon; // an icon component from lucide-react
+  label: string;
+  icon: LucideIcon;
 };
 
-// Always shown, in this order. The building blocks are inserted after Flashcards.
-const coreBefore: NavItem[] = [
-  { href: "/", label: "Front page", shortLabel: "Today", onPhoneBar: true, icon: House },
-  { href: "/tasks", label: "Tasks", shortLabel: "Tasks", onPhoneBar: true, icon: ListChecks },
-  { href: "/attendance", label: "Attendance", shortLabel: "Attend", onPhoneBar: true, icon: CalendarCheck },
-  { href: "/subjects", label: "Subjects", shortLabel: "Subjects", onPhoneBar: false, icon: BookOpen },
-  { href: "/pages", label: "Pages", shortLabel: "Pages", onPhoneBar: false, icon: FileText },
-  { href: "/grades", label: "Grades", shortLabel: "Grades", onPhoneBar: false, icon: GraduationCap },
-  { href: "/calendar", label: "Calendar", shortLabel: "Calendar", onPhoneBar: false, icon: CalendarDays },
-  { href: "/focus", label: "Focus", shortLabel: "Focus", onPhoneBar: false, icon: Timer },
-  { href: "/flashcards", label: "Flashcards", shortLabel: "Cards", onPhoneBar: true, icon: Layers },
-];
-const coreAfter: NavItem[] = [
-  { href: "/assistant", label: "AI assistant", shortLabel: "AI", onPhoneBar: false, icon: Sparkles },
-  { href: "/stats", label: "Stats", shortLabel: "Stats", onPhoneBar: false, icon: ChartColumn },
-  { href: "/settings", label: "Settings", shortLabel: "Settings", onPhoneBar: false, icon: Settings },
-];
-
-// The 5 building blocks. The board's label is replaced by the field's name for it ("Projects", "Moots"…).
-export const blockNavItems: Record<BlockId, NavItem> = {
-  notes: { href: "/notes", label: "Notes", shortLabel: "Notes", onPhoneBar: false, icon: NotebookPen },
-  practice: { href: "/practice", label: "Practice", shortLabel: "Practice", onPhoneBar: false, icon: Dumbbell },
-  board: { href: "/board", label: "Board", shortLabel: "Board", onPhoneBar: false, icon: SquareKanban },
-  readings: { href: "/readings", label: "Reading list", shortLabel: "Reading", onPhoneBar: false, icon: Library },
-  logbook: { href: "/logbook", label: "Logbook", shortLabel: "Log", onPhoneBar: false, icon: ClipboardList },
+export type Section = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  tabs: NavItem[]; // the first one is where the section opens
+  inMenu: boolean; // false = reached from the menu under your name
 };
-const allBlocks = Object.keys(blockNavItems) as BlockId[];
 
-/** Sidebar items for a field: core pages + that field's building blocks. */
-export function navItemsFor(blocks: BlockId[], boardLabel: string): NavItem[] {
-  const blockItems = blocks.map((block) =>
-    block === "board" ? { ...blockNavItems.board, label: boardLabel, shortLabel: boardLabel } : blockNavItems[block],
-  );
-  return [...coreBefore, ...blockItems, ...coreAfter];
+type SectionPlan = Omit<Section, "tabs"> & { tabs: NavItem[]; blocks: BlockId[] }; // blocks = optional tabs, if the field uses them
+
+const blockTabs: Record<BlockId, NavItem> = {
+  notes: { href: "/notes", label: "Notes", icon: NotebookPen },
+  practice: { href: "/practice", label: "Practice", icon: Dumbbell },
+  board: { href: "/board", label: "Board", icon: SquareKanban }, // renamed to the field's word ("Projects", "Moots"…)
+  readings: { href: "/readings", label: "Reading list", icon: Library },
+};
+
+const plan: SectionPlan[] = [
+  { id: "today", label: "Today", icon: House, inMenu: true, tabs: [{ href: "/", label: "Front page", icon: House }], blocks: [] },
+  {
+    id: "plan", label: "Plan", icon: ListChecks, inMenu: true, blocks: ["board"],
+    tabs: [{ href: "/tasks", label: "Tasks", icon: ListChecks }, { href: "/calendar", label: "Calendar", icon: CalendarDays }],
+  },
+  {
+    id: "subjects", label: "Subjects", icon: BookOpen, inMenu: true, blocks: [],
+    tabs: [{ href: "/subjects", label: "Subjects", icon: BookOpen }, { href: "/attendance", label: "Attendance", icon: CalendarCheck }, { href: "/grades", label: "Grades", icon: GraduationCap }],
+  },
+  {
+    id: "study", label: "Study", icon: Timer, inMenu: true, blocks: ["practice"],
+    tabs: [{ href: "/focus", label: "Focus", icon: Timer }, { href: "/flashcards", label: "Flashcards", icon: Layers }],
+  },
+  { id: "pages", label: "Pages", icon: FileText, inMenu: true, blocks: ["notes", "readings"], tabs: [{ href: "/pages", label: "Pages", icon: FileText }] },
+  {
+    id: "progress", label: "Progress", icon: ChartColumn, inMenu: false, blocks: [],
+    tabs: [{ href: "/stats", label: "Stats", icon: ChartColumn }, { href: "/weekly", label: "Weekend edition", icon: Newspaper }],
+  },
+];
+
+// Pages that aren't in a section
+const others: NavItem[] = [
+  { href: "/assistant", label: "AI assistant", icon: Sparkles },
+  { href: "/mood", label: "Mood", icon: Smile },
+  { href: "/pet", label: "Pet", icon: PawPrint },
+  { href: "/share", label: "Import with a code", icon: QrCode },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+const tabFor = (block: BlockId, boardLabel: string): NavItem => (block === "board" ? { ...blockTabs.board, label: boardLabel } : blockTabs[block]);
+
+/** The sections for a field. `rename` = page names changed by the theme (Game calls Tasks "Quests"). */
+export function sectionsFor(blocks: BlockId[], boardLabel: string, rename: Record<string, string> = {}): Section[] {
+  return plan.map((section) => ({
+    id: section.id,
+    label: section.label,
+    icon: section.icon,
+    inMenu: section.inMenu,
+    tabs: [...section.tabs, ...section.blocks.filter((block) => blocks.includes(block)).map((block) => tabFor(block, boardLabel))]
+      .map((tab) => ({ ...tab, label: rename[tab.href] ?? tab.label })),
+  }));
 }
 
-// Pages that only appear on the More page (kept out of the sidebar to keep it short)
-const moreOnly: NavItem[] = [
-  { href: "/weekly", label: "Weekend edition", shortLabel: "Weekly", onPhoneBar: false, icon: Newspaper },
-  { href: "/share", label: "Import with a code", shortLabel: "Import", onPhoneBar: false, icon: QrCode },
-];
+/** Is this address the tab itself or a page under it? (/subjects and /subjects/abc, but not /subjects-old) */
+export function isUnder(pathname: string, href: string): boolean {
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+}
 
-/** Every page (for the More page): your field's blocks first, then the rest. */
+/** Every page, for the quick bar and the "All pages" list. Blocks the field doesn't use come last, so nothing is unreachable. */
 export function allNavItemsFor(blocks: BlockId[], boardLabel: string): NavItem[] {
-  const others = allBlocks.filter((block) => !blocks.includes(block));
-  return [...navItemsFor([...blocks, ...others], boardLabel), ...moreOnly];
+  const unused = (Object.keys(blockTabs) as BlockId[]).filter((block) => !blocks.includes(block)).map((block) => tabFor(block, boardLabel));
+  return [...sectionsFor(blocks, boardLabel).flatMap((section) => section.tabs), ...others, ...unused];
 }
-
-// The extra tab at the end of the phone bar, leading to a page that lists everything
-export const moreItem = { href: "/more", shortLabel: "More", icon: Ellipsis };

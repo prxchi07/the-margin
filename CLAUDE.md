@@ -107,6 +107,20 @@ Verify with lint + type check + tests + build, and check the page in the browser
   `NoteAttachments.tsx`, `/api/extract-text`); attachment text is part of `noteText()` (search + assistant).
 - Weekly `src/lib/weekly.ts` + /weekly; quick bar `CommandPalette` (Ctrl+K); error pages + `/api/client-error`.
 
+## Menu and side tools (keep them small)
+- Menu = 5 SECTIONS with tabs (`config/navigation.ts`: `sectionsFor`, `SectionTabs`, `useSections` remembers the last
+  tab per device). A new page becomes a TAB of a section, never a new menu line (a test checks for 5).
+- Right side = notepad tab + 3 icons (`components/side/SideTools.tsx`, in the layout so panels survive page changes).
+  The owner wants it to stay this small. Settings, Progress, Import, All pages = the menu under the user's name.
+- Notepad is a window onto ordinary pages (`Editor` with `compact`). Logbook is retired: `/logbook` only for old entries;
+  the "… log" page starter (table with `total`) replaces it.
+
+## Syllabus import
+- `src/lib/syllabusMatch.ts` (pure, tested): `matchSubject` (code → name → abbreviation → ask), `mergeSyllabus` (adds only
+  what's missing, keeps ids and ticks), `importChanges` (fills blank code/credits only). Never merges without review.
+- `SyllabusImport` is used on /subjects (works out the subject) and inside a subject (`into`); the running job carries
+  `targetId` so it shows and is reviewed in the right place.
+
 ## Pages and dictation
 - Pages: `users/{uid}/pages` (`src/lib/pages.ts` pure + tested, `components/pages/`, starters `config/pageStarters.ts`).
   Files reuse `attachFile(…, { collection: "pages", id })` in the existing `notes/{id}` Storage folder (no rules change).
@@ -115,6 +129,13 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - Subject page tab "Pages & files" (`SubjectPages`, `?tab=pages`); `/notes?open=<id>`; pages reach search, AI and MCP.
 - Dictation: `VoiceTextarea` for any long text box, or `MicButton` (`src/lib/speech.ts`, browser Web Speech API).
 - `useAuth()` answers "still checking" until the component has hydrated (`useHydrated`): keeps React #418 away.
+
+## Mood and pet
+- Mood: `users/{uid}/moods/{date}`, `src/lib/mood.ts`, options `config/moods.ts`. PRIVATE: never add it to
+  studyContext, MCP or any AI prompt (a test checks this). Patterns need 5+ days per side; never claim causes.
+- Pet: `settings/pet`, rules + poses `src/lib/pet.ts` (pure, tested), animals described in `config/pets.ts`, model
+  `components/pet/PetModel.tsx` (joints found by name). It only gains: no hunger, guilt or loss, ever.
+  `celebrate()` earns treats (daily limits). Corner pet = lite detail + 6–24 fps; re-measure under load if changed.
 
 ## Field skins, themes and motion
 - `useLook()` (`src/lib/look.ts`) is the ONLY way components read field names and visuals. It layers field
@@ -192,3 +213,6 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - npm 10.9.3 crashes ("edgesOut") on Vitest's optional browser peers; installing Vitest needed
   `--legacy-peer-deps`. Plain `npm install` works.
 - Emulator build: also pass `GEMINI_API_KEY=` (empty) so the AI routes use the sample answers, not real quota.
+- A long-running `next dev` can keep an old compiled copy of a file after big edits ("Element type is invalid … undefined"
+  for something that IS exported): stop it, delete `.next/dev`, start again. After large changes, also open the new UI in
+  dev mode; production checks can't see this.

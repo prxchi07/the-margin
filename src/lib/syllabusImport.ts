@@ -73,8 +73,6 @@ export function cleanExtraction(raw: unknown): ExtractedSubject[] {
     if (item === null || typeof item !== "object") continue;
     const record = item as Record<string, unknown>;
     const name = cleanText(record.name);
-    if (name === "") continue; // a subject without a name is useless
-
     const rawUnits = Array.isArray(record.units) ? record.units : [];
     const units: ExtractedUnit[] = [];
     for (const rawUnit of rawUnits.slice(0, LIMITS.units)) {
@@ -88,6 +86,7 @@ export function cleanExtraction(raw: unknown): ExtractedSubject[] {
       units.push({ title, topics });
     }
 
+    if (name === "" && units.length === 0) continue; // nothing to import. (With units but no name, the person names it in the review.)
     subjects.push({ name, code: cleanText(record.code), credits: cleanCredits(record.credits), units });
   }
   return subjects;

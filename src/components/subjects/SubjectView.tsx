@@ -11,6 +11,7 @@ import { allTopics, progress } from "@/lib/syllabus";
 import { formatDaysLeft, nextExam } from "@/lib/subjects";
 import PageHeader from "@/components/PageHeader";
 import SubjectPages from "./SubjectPages";
+import SyllabusImport from "./SyllabusImport";
 import SyllabusEditor from "./SyllabusEditor";
 import SubjectAttendance from "./SubjectAttendance";
 import SubjectDetails from "./SubjectDetails";
@@ -26,7 +27,7 @@ const tabs: { id: Tab; label: string }[] = [
 export default function SubjectView({ params }: { params: Promise<{ subjectId: string }> }) {
   const { subjectId } = use(params); // the id from the URL (see the flashcards deck page)
   const router = useRouter();
-  const { subjects, loading, updateSubject } = useSubjects();
+  const { subjects, loading, addSubject, updateSubject } = useSubjects();
   const { records, loading: recordsLoading } = useAttendanceRecords();
   const { slots } = useTimetable();
   const { profile, loading: profileLoading } = useProfile();
@@ -98,7 +99,10 @@ export default function SubjectView({ params }: { params: Promise<{ subjectId: s
       </div>
 
       {tab === "syllabus" && (
-        <SyllabusEditor syllabus={subject.syllabus} onChange={(syllabus) => updateSubject(subject.id, { syllabus })} />
+        <>
+          <SyllabusImport key={subject.id} subjects={subjects} addSubject={addSubject} updateSubject={updateSubject} into={subject} />
+          <SyllabusEditor syllabus={subject.syllabus} onChange={(syllabus) => updateSubject(subject.id, { syllabus })} />
+        </>
       )}
       {tab === "pages" && <SubjectPages subjectId={subject.id} />}
       {tab === "attendance" && (

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import type { FieldSkin } from "@/config/fieldSkins";
+import { hasWebGL, useReducedMotion } from "@/hooks/useMotion";
 import type { SceneData } from "@/lib/sceneData";
 
 /*
@@ -23,26 +24,6 @@ const FieldScene = dynamic(loadScene, { ssr: false, loading: () => null });
 if (typeof window !== "undefined") loadScene().catch(() => {});
 
 const noop = () => () => {};
-function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-      media.addEventListener("change", onChange);
-      return () => media.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => true,
-  );
-}
-function hasWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 export default function FieldHero({ skin, data }: { skin: FieldSkin; data: SceneData }) {
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);

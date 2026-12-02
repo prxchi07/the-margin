@@ -27,6 +27,7 @@ Return ONLY JSON with exactly this shape:
 
 Rules:
 - One entry per subject/course in the document. A document may contain one or many.
+- "name": the course or subject title as printed, not the university, degree or department. Use "" if no title is printed; never guess one.
 - "code": the course code exactly as printed, or "" if there is none.
 - "credits": a number, or null if not printed. Never guess.
 - "units": the modules/units/chapters in order. Use the heading as "title" (e.g. "Module II: Normalization").

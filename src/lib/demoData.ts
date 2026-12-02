@@ -22,6 +22,7 @@ export function demoProfile(): Profile & { demo: boolean } {
     course: "B.Tech CSE (AIML)",
     year: "2nd year",
     onboardingDone: true,
+    tourDone: false,
     demo: true,
   };
 }

@@ -63,6 +63,40 @@ real Claude connection, deploy.
 
 ## Log
 
+### 2026-12-02 — Syllabus import works out the subject, safe re-import
+- Labels in the review: New subject / Matches your X (same code, name or initials) / Not sure, pick one (must choose).
+- Import button inside a subject's Syllabus tab; warns if the file looks like another subject.
+- Importing again adds only missing units and topics and keeps ticks; blanks filled, nothing typed is overwritten.
+- Tests: 163 unit, E2E 25 passed / 1 intentional skip, import opened in dev mode (0 errors). Sample AI answers only:
+  real Amizone files still untested. A topic already in a DIFFERENT unit is added again (units are compared, not the whole subject).
+
+
+### 2026-12-02 — First-login tour, adopt-a-pet on the checklist
+- Tour (`config/tour.ts`, `components/tour/`): once for new accounts and the demo (`profile.tourDone === false`), skippable,
+  Esc/arrow keys, 9 steps (8 on phones); replay from the name menu or Settings. New UI worth showing = `data-tour` + a step.
+- Dev server: stale module crash in the pet panel (see CLAUDE.md quirk).
+- **Next: go live** (GitHub, budget alert, App Hosting).
+
+
+### 2026-12-02 — Calmer layout: 5 sections, little side icons
+- Menu from 16 lines to 5 (Today, Plan, Subjects, Study, Pages) with tabs; account menu under the name; all URLs unchanged.
+- Right edge: notepad tab + Ask AI, Mood, Pet icons opening one panel that stays open across pages. Phones: one round button.
+- Pet on every page (also while writing, and on phones). Logbook page retired: "log" page starter with a totals row.
+- E2E caught: fast typing in an empty notepad made a page per letter (fixed).
+- Tests: 147 unit, E2E 19 passed / 1 intentional skip. Not measured: pet on a real phone (battery, smoothness).
+
+
+### 2026-12-02 — Mood tracker and 3D pet
+- **Mood**: one tap (front page or /mood), optional sleep, tags, note with mic; month view; careful patterns; a kind note
+  with Tele-MANAS (14416) after several rough days. Not readable by any AI (test-guarded). In data export.
+- **Pet**: 6 animals / 18 coats built from code, adopt + name, touch zones, treats, ball, nap, 4 tricks by bond, 5 things to
+  wear, room with day/night window; cheers when you finish things, studies beside the focus timer, sleeps at night; corner
+  companion on computers (drag, hide). Speaks only true, kind lines.
+- Performance: the first corner pet made clicks under load spike to 7.5 s; lite version's worst was 1.0 s (no pet: 0.3 s).
+- E2E caught: a treat was lost if you finished something before the pet had loaded (now queued).
+- Tests: 142 unit, E2E 17 passed / 1 intentional skip.
+
+
 ### 2026-12-02 — Pages inside subjects, dictation, React #418 fixed
 - **Pages**: 8 block types, one toolbar, autosave (also on leaving), Enter/Backspace behave like a text editor, optional
   "- ", "# ", "[] ", "> " shortcuts, undo delete, pages inside pages, starters from the field's note templates.
@@ -71,7 +105,6 @@ real Claude connection, deploy.
 - **Mic** on pages, notes, assistant, board, logbook, flashcards: en-IN / en-US / hi-IN, privacy note first time.
 - **#418**: the sidebar hydrated after sign-in was restored. Fixed in `useAuth`: 0 of 120 loads (was about half).
 - Tests: 129 unit, E2E 13 passed / 1 intentional skip.
-- **Next (agreed plan):** mood tracker, then the 3D pet.
 
 
 ### 2026-12-02 — Branches, own look, living 3D, field look everywhere

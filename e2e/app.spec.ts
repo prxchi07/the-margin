@@ -8,6 +8,9 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Emulator: sign in as test user|Try the demo/ }).click();
+  // New accounts see the tour first
+  await page.getByRole("button", { name: "Skip tour" }).click({ timeout: 20_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0); // closed = saved
   // The demo front page: masthead + a lead story about the DBMS exam in six days
   await expect(page.getByRole("heading", { name: /Database Management Systems end-term in six days/ })).toBeVisible({ timeout: 20_000 });
 });
@@ -34,7 +37,7 @@ test("quick bar adds a task with a date and priority", async ({ page, isMobile }
   await expect(page.getByText('Added "E2E viva prep"')).toBeVisible();
   await page.keyboard.press("Escape");
   // Move inside the app like a user (a full reload right after a write isn't a real-world step)
-  await page.getByRole("link", { name: "Tasks" }).first().click();
+  await page.getByRole("link", { name: "Plan" }).first().click(); // opens on Tasks
   await page.getByRole("tab", { name: /All/ }).click();
   await expect(page.getByText("E2E viva prep")).toBeVisible();
 });
@@ -84,4 +87,94 @@ test("pages: write in a subject, it saves by itself, and survives a reload", asy
   await expect(page.getByRole("textbox", { name: "Block 1: Heading" })).toHaveValue("ACID");
   await expect(page.getByRole("textbox", { name: "Block 2: List item" })).toHaveValue("atomic");
   await expect(page.getByRole("textbox", { name: "Block 3: To do" })).toHaveValue("consistent");
+});
+
+test("mood: one tap saves, and it stays after a reload", async ({ page }) => {
+  await page.goto("/mood");
+  await page.getByRole("group", { name: "Mood" }).getByRole("button", { name: "Good" }).click();
+  await page.getByRole("button", { name: "proud" }).click();
+  await expect(page.getByRole("button", { name: "proud" })).toHaveAttribute("aria-pressed", "true"); // the app has reacted
+  await page.reload();
+  await expect(page.getByRole("group", { name: "Mood" }).getByRole("button", { name: "Good" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "proud" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("pet: adopt one, feed it a treat, and earn one back by finishing a task", async ({ page }) => {
+  await page.goto("/pet");
+  await page.getByRole("textbox", { name: "Pet's name" }).fill("Mochi");
+  await page.getByRole("button", { name: "Adopt Mochi" }).click();
+  await page.getByRole("button", { name: "Treat (3)" }).click();
+  await expect(page.getByRole("button", { name: "Treat (2)" })).toBeVisible();
+  await page.goto("/tasks");
+  const open = page.getByRole("checkbox", { checked: false });
+  await expect(open.first()).toBeVisible(); // the list has loaded
+  const before = await open.count();
+  await open.first().click();
+  await expect(open).toHaveCount(before - 1); // it's been ticked off
+  await page.goto("/pet");
+  await expect(page.getByRole("button", { name: "Treat (3)" })).toBeVisible();
+});
+
+test("notepad: stays open across pages and becomes a normal page", async ({ page, isMobile }) => {
+  await page.goto("/tasks");
+  if (isMobile) await page.getByRole("button", { name: "Notepad and tools" }).click();
+  await page.getByRole("button", { name: "Notepad", exact: true }).click();
+  await page.getByRole("textbox", { name: "New note" }).click();
+  await page.keyboard.type("Ask about 2PL");
+  await expect(page.getByRole("textbox", { name: "Block 1: Type here…" })).toHaveValue("Ask about 2PL");
+  await expect(page.getByText("saved ✓")).toBeVisible();
+  if (!isMobile) {
+    await page.getByRole("link", { name: "Study" }).first().click();
+    await expect(page.getByRole("heading", { name: "Focus" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Block 1: Type here…" })).toHaveValue("Ask about 2PL");
+  }
+  await page.getByRole("link", { name: "Open larger" }).click();
+  await expect(page.getByRole("heading", { name: "Pages inside this one" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Block 1: Type here…" })).toHaveValue("Ask about 2PL");
+});
+
+test("tour: shown once, walks through every step, and can be replayed", async ({ page, isMobile }) => {
+  // beforeEach skipped it, so it must not come back
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /Database Management Systems end-term/ })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Take the tour" }).first().click();
+  await page.getByRole("button", { name: "Show me" }).click();
+  for (let i = 0; i < 20 && (await page.getByRole("button", { name: "Next" }).count()) > 0; i++) await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "Make it yours" })).toBeVisible();
+  if (!isMobile) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+// Any small PDF: in test mode the AI's answer is a fixed sample (DBMS CSE204 and Operating Systems CSE206, both in the demo)
+const samplePdf = { name: "syllabus.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF") };
+
+test("syllabus import works out the subjects and never duplicates", async ({ page }) => {
+  await page.goto("/subjects");
+  const before = await page.getByRole("link", { name: /Syllabus:/ }).count();
+  for (let round = 0; round < 2; round++) {
+    await page.getByRole("button", { name: round === 0 ? "Import from a file" : "Import another file" }).click();
+    await page.locator('input[type="file"]').first().setInputFiles(samplePdf);
+    await expect(page.getByText("Matches your Database Management Systems (same code)")).toBeVisible({ timeout: 20_000 });
+    if (round === 1) await expect(page.getByText(/nothing new to add/).first()).toBeVisible(); // same file again
+    await page.getByRole("button", { name: /^Save 2 subjects/ }).click();
+    await expect(page.getByText("2 subjects updated.")).toBeVisible();
+  }
+  if (before > 0) await expect(page.getByRole("link", { name: /Syllabus:/ })).toHaveCount(before);
+});
+
+test("syllabus import inside a subject: picks the right one, warns about another", async ({ page }) => {
+  await page.goto("/subjects/demo-dbms");
+  await page.getByRole("button", { name: "Import syllabus" }).click();
+  await page.locator('input[type="file"]').first().setInputFiles(samplePdf);
+  await expect(page.getByRole("radio", { name: "Database Management Systems" })).toBeChecked({ timeout: 20_000 });
+  await page.getByRole("radio", { name: "Operating Systems" }).check();
+  await expect(page.getByText(/This looks like Operating Systems/)).toBeVisible();
+  await page.getByRole("radio", { name: "Database Management Systems" }).check();
+  await page.getByRole("button", { name: "Add to Database Management Systems" }).click();
+  await expect(page.getByText("Syllabus added to this subject.")).toBeVisible();
+  // A topic that was already ticked stays ticked
+  await expect(page.getByRole("checkbox", { name: /ER diagrams/ }).first()).toBeChecked();
 });

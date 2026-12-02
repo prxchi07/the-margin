@@ -11,7 +11,7 @@ export default function ShortcutHint() {
   const apple = useSyncExternalStore(noop, isApple, () => false);
   const key = "rounded border border-border px-1";
   return (
-    <p className="px-5 pb-2 text-[11px] text-text-muted">
+    <p data-tour="quickbar" className="px-5 pb-2 text-[11px] text-text-muted">
       <kbd className={key}>{apple ? "⌘" : "Ctrl"}</kbd> <kbd className={key}>K</kbd> quick bar
     </p>
   );

@@ -24,6 +24,7 @@ export type Profile = {
   goal: Goal;
   theme: ThemeChoice;
   onboardingDone: boolean;
+  tourDone?: boolean; // false = show the tour; missing (older accounts) or true = don't
   demo?: boolean; // true for "Try the demo" accounts (sample data)
 };
 

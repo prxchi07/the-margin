@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import type { SceneId } from "@/config/fieldSkins";
 import type { SceneData } from "@/lib/sceneData";
 import { Celebration, type SceneColors } from "./kit";
+import { Ticker, useSceneColors } from "./canvas";
 import Datacenter from "./scenes/datacenter";
 import Clinic from "./scenes/clinic";
 import Courtroom from "./scenes/courtroom";
@@ -43,36 +44,6 @@ const scenes: Record<SceneId, (props: { c: SceneColors; data: SceneData }) => Re
   garden: Garden,
 };
 
-const TOKENS = ["--field-1", "--field-2", "--field-3", "--accent", "--text", "--surface", "--surface-muted", "--border", "--screen-bg", "--danger", "--sticky"];
-
-/*
-  Read the colour tokens from the page, and read them again whenever the theme
-  or field changes (a MutationObserver watches the <html> tag's attributes).
-  useSyncExternalStore = "subscribe to something outside React".
-*/
-function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", onChange);
-  return () => {
-    observer.disconnect();
-    media.removeEventListener("change", onChange);
-  };
-}
-function readTokens(): string {
-  const style = getComputedStyle(document.documentElement);
-  return TOKENS.map((name) => style.getPropertyValue(name).trim()).join("|");
-}
-
-function useSceneColors(): SceneColors {
-  const raw = useSyncExternalStore(subscribe, readTokens, () => "");
-  return useMemo(() => {
-    const [field1, field2, field3, accent, text, surface, muted, border, screen, danger, sticky] = raw.split("|").map((v) => v || "#888888");
-    return { field1, field2, field3, accent, text, surface, muted, border, screen, danger, sticky };
-  }, [raw]);
-}
-
 // The camera drifts towards the mouse a little, so the scene feels 3D when you move
 function Rig() {
   useFrame(({ camera, pointer }) => {
@@ -80,18 +51,6 @@ function Rig() {
     camera.position.y += (0.25 + pointer.y * 0.4 - camera.position.y) * 0.08;
     camera.lookAt(0, 0, 0);
   });
-  return null;
-}
-
-const FRAMES_PER_SECOND = 30; // plenty for slow motion, and half the work of 60
-
-// Asks for a new frame 30 times a second (the canvas itself only draws when asked)
-function Ticker() {
-  const invalidate = useThree((state) => state.invalidate);
-  useEffect(() => {
-    const id = window.setInterval(() => invalidate(), 1000 / FRAMES_PER_SECOND);
-    return () => window.clearInterval(id);
-  }, [invalidate]);
   return null;
 }
 

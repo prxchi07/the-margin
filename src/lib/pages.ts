@@ -15,6 +15,7 @@ export type PageBlock = {
   text: string; // "" for tables, files and links
   done?: boolean; // checklist only
   rows?: { cells: string[] }[]; // table only (Firestore can't store a list inside a list, so each row is an object)
+  total?: boolean; // table only: show a row adding up the number columns
   fileId?: string; // file only: which attachment of the page
   pageId?: string; // link only: which page it opens
 };
@@ -31,7 +32,8 @@ export type Page = {
 };
 
 export const MAX_PAGE_CHARS = 300_000; // keeps a page well under Firestore's 1 MB limit for one document
-const MAX_TABLE = 12; // rows or columns
+const MAX_ROWS = 200; // a log can get long
+const MAX_COLUMNS = 12;
 
 // ---------- creating ----------
 
@@ -125,9 +127,19 @@ export function setCell(rows: { cells: string[] }[], row: number, column: number
   return rows.map((r, i) => (i === row ? { cells: r.cells.map((cell, j) => (j === column ? text : cell)) } : r));
 }
 export function resizeTable(rows: { cells: string[] }[], rowCount: number, columnCount: number): { cells: string[] }[] {
-  const height = Math.max(1, Math.min(MAX_TABLE, rowCount));
-  const width = Math.max(1, Math.min(MAX_TABLE, columnCount));
+  const height = Math.max(1, Math.min(MAX_ROWS, rowCount));
+  const width = Math.max(1, Math.min(MAX_COLUMNS, columnCount));
   return Array.from({ length: height }, (_, i) => ({ cells: Array.from({ length: width }, (_, j) => rows[i]?.cells[j] ?? "") }));
+}
+
+/** For each column: the sum of its numbers, or null if it isn't a column of numbers. The first row is headings. */
+export function columnTotals(rows: { cells: string[] }[]): (number | null)[] {
+  return (rows[0]?.cells ?? []).map((_, column) => {
+    const filled = rows.slice(1).map((row) => row.cells[column]?.trim() ?? "").filter((cell) => cell !== "");
+    const numbers = filled.map(Number);
+    if (filled.length === 0 || numbers.some((n) => !Number.isFinite(n))) return null;
+    return Math.round(numbers.reduce((sum, n) => sum + n, 0) * 100) / 100; // avoids 0.30000000000000004
+  });
 }
 
 // ---------- the page tree ----------

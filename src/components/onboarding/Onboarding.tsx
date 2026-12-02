@@ -73,7 +73,7 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
     if (next === null) return;
     setDraft(next);
     setError("");
-    if (isLastStep) onFinish({ ...next, onboardingDone: true });
+    if (isLastStep) onFinish({ ...next, onboardingDone: true, tourDone: next.tourDone ?? false });
     else setStep(step + 1);
   }
 

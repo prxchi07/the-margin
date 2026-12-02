@@ -60,7 +60,8 @@ type Draft = { title: string; blocks: PageBlock[]; savedAs: string | null };
   typing (saving every letter would be hundreds of writes). It also saves
   when you leave the page or switch tabs, so nothing is lost.
 */
-function Editor({ page, pages }: { page: Page; pages: Page[] }) {
+// compact = inside the notepad panel: no breadcrumb, no "pages inside". startAt = put the cursor there when it opens.
+export function Editor({ page, pages, compact = false, startAt = null }: { page: Page; pages: Page[]; compact?: boolean; startAt?: number | null }) {
   const router = useRouter();
   const { user } = useAuth();
   const { subjects } = useSubjects();
@@ -80,7 +81,7 @@ function Editor({ page, pages }: { page: Page; pages: Page[] }) {
   const shown = newest(draft);
   const dirty = draft !== null && draft.savedAs === null;
   const [active, setActive] = useState<string | null>(null); // the block you're in
-  const [focus, setFocus] = useState<{ id: string; at: number } | null>(null); // where to put the cursor next
+  const [focus, setFocus] = useState<{ id: string; at: number } | null>(startAt !== null && page.blocks[0] ? { id: page.blocks[0].id, at: startAt } : null); // where to put the cursor next
   const [undo, setUndo] = useState<{ block: PageBlock; afterId: string | null } | null>(null); // the last deleted block and what was above it
   const [linking, setLinking] = useState(false);
   const [message, setMessage] = useState("");
@@ -196,13 +197,13 @@ function Editor({ page, pages }: { page: Page; pages: Page[] }) {
   return (
     <article>
       <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
-        <Link href="/pages" className="hover:text-accent">Pages</Link>
-        {subject && <> / <Link href={`/subjects/${subject.id}?tab=pages`} className="hover:text-accent">{subject.name}</Link></>}
-        {path.map((step) => <span key={step.id}>/ <Link href={`/pages/${step.id}`} className="hover:text-accent">{step.title || "Untitled"}</Link></span>)}
+        {!compact && <Link href="/pages" className="hover:text-accent">Pages</Link>}
+        {!compact && subject && <> / <Link href={`/subjects/${subject.id}?tab=pages`} className="hover:text-accent">{subject.name}</Link></>}
+        {!compact && path.map((step) => <span key={step.id}>/ <Link href={`/pages/${step.id}`} className="hover:text-accent">{step.title || "Untitled"}</Link></span>)}
         <span className="ml-auto font-hand text-lg text-success" role="status">{tooBig ? "" : dirty ? "saving…" : "saved ✓"}</span>
       </nav>
 
-      <div className="rounded-card border border-border border-l-2 border-l-margin bg-surface px-5 py-6 sm:px-10">
+      <div className={`rounded-card border border-border border-l-2 border-l-margin bg-surface px-5 py-6 ${compact ? "" : "sm:px-10"}`}>
         <input
           value={shown.title}
           onChange={(e) => {
@@ -214,10 +215,10 @@ function Editor({ page, pages }: { page: Page; pages: Page[] }) {
             e.preventDefault(); // otherwise this Enter would also type a new line in the block we move to
             setFocus({ id: shown.blocks[0].id, at: 0 });
           }}
-          autoFocus={page.title === ""}
+          autoFocus={page.title === "" && startAt === null}
           placeholder="Untitled"
           aria-label="Page title"
-          className="w-full bg-transparent font-display text-3xl outline-none placeholder:text-text-muted sm:text-5xl"
+          className={`w-full bg-transparent font-display text-3xl outline-none placeholder:text-text-muted ${compact ? "" : "sm:text-5xl"}`}
         />
         <div className="page-rule mb-5 mt-2" />
 
@@ -278,7 +279,7 @@ function Editor({ page, pages }: { page: Page; pages: Page[] }) {
       </div>
 
       {/* ---------- toolbar ---------- */}
-      <div className="sticky bottom-20 z-10 mx-auto mt-3 w-fit max-w-full rounded-card border border-ink bg-surface p-1.5 shadow-lg md:bottom-4">
+      <div className="stick-tools sticky bottom-20 z-10 mx-auto mt-3 w-fit max-w-full rounded-card border border-ink bg-surface p-1.5 shadow-lg md:bottom-4">
         {linking && (
           <select
             autoFocus
@@ -305,7 +306,7 @@ function Editor({ page, pages }: { page: Page; pages: Page[] }) {
               title={label}
               className="flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm hover:bg-accent-soft hover:text-accent"
             >
-              <Icon size={17} aria-hidden="true" /> <span className="hidden lg:inline">{label}</span>
+              <Icon size={17} aria-hidden="true" /> {!compact && <span className="hidden lg:inline">{label}</span>}
             </button>
           ))}
           <MicButton opens="up" label="this page" onWords={speak} />
@@ -324,7 +325,7 @@ function Editor({ page, pages }: { page: Page; pages: Page[] }) {
       </div>
 
       {/* ---------- pages inside, and where this page lives ---------- */}
-      <section className={`${cardClasses} mt-6`}>
+      {!compact && <section className={`${cardClasses} mt-6`}>
         <h2 className="kicker mb-3 border-b border-ink pb-1">Pages inside this one</h2>
         {inside.length > 0 && <div className="mb-3"><PageTree roots={inside} all={pages} /></div>}
         <NewPageButton subjectId={page.subjectId} parentId={page.id} label="New page inside" />
@@ -354,7 +355,7 @@ function Editor({ page, pages }: { page: Page; pages: Page[] }) {
           </ul>
         )}
         <button type="button" onClick={removePage} className="mt-4 text-sm text-text-muted hover:text-danger">Delete this page</button>
-      </section>
+      </section>}
     </article>
   );
 }

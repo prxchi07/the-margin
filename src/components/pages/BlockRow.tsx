@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, FileText, Minus, Paperclip, Plus, Trash2 } from "lucide-react";
 import { formatBytes, type NoteAttachment } from "@/lib/blocks";
 import { attachmentUrl } from "@/lib/noteAttachments";
-import { resizeTable, setCell, type Page, type PageBlock } from "@/lib/pages";
+import { columnTotals, resizeTable, setCell, type Page, type PageBlock } from "@/lib/pages";
 
 type BlockRowProps = {
   block: PageBlock;
@@ -126,12 +126,22 @@ function TableBlock({ block, number, onChange }: BlockRowProps) {
             </tr>
           ))}
         </tbody>
+        {block.total && (
+          <tfoot>
+            <tr>
+              {columnTotals(rows).map((sum, c) => (
+                <td key={c} className="border border-border bg-surface-muted px-2 py-1.5 font-medium">{sum !== null ? `Total ${sum}` : ""}</td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
       </table>
       <div className="mt-1 flex flex-wrap gap-1">
         <button type="button" onClick={() => resize(1, 0)} className={button}><Plus size={12} /> row</button>
         <button type="button" onClick={() => resize(0, 1)} className={button}><Plus size={12} /> column</button>
         <button type="button" onClick={() => resize(-1, 0)} disabled={rows.length <= 1} className={button}><Minus size={12} /> row</button>
         <button type="button" onClick={() => resize(0, -1)} disabled={width <= 1} className={button}><Minus size={12} /> column</button>
+        <button type="button" onClick={() => onChange({ total: !block.total })} aria-pressed={block.total ?? false} className={button}>{block.total ? "✓ " : ""}total</button>
       </div>
     </div>
   );

@@ -33,7 +33,7 @@ export default function NewPageButton({ subjectId = null, parentId = null, label
         Start from…
       </button>
       {choosing &&
-        startersFor(field.noteTemplates).map((starter) => (
+        startersFor(field.noteTemplates, field.logKinds).map((starter) => (
           <button key={starter.id} type="button" onClick={() => create(starter)} className="rounded-full border border-border px-3 py-1 text-sm hover:border-accent hover:text-accent">
             {starter.id}
           </button>

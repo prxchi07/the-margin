@@ -15,6 +15,7 @@ import { buildPlan, planFor } from "@/lib/planner";
 import { formatTime, slotRecordId } from "@/lib/timetable";
 import type { AttendanceStatus } from "@/lib/attendance";
 import { useFlashcards } from "@/hooks/useFlashcards";
+import { usePet } from "@/hooks/usePet";
 import { useToday } from "@/hooks/useToday";
 import type { Task } from "@/lib/tasks";
 import { completeTask, isOverdue, matchesFilter, sortTasks } from "@/lib/tasks";
@@ -52,6 +53,7 @@ export default function Dashboard() {
   const { calendar } = useCalendarSettings();
   const nowMinutes = useNowMinutes();
   const { profile } = useProfile();
+  const { pet, loading: petLoading } = usePet();
   const { field, skin } = useLook();
   const today = useToday();
 
@@ -87,6 +89,7 @@ export default function Dashboard() {
     { label: "Set up your timetable (or import a photo)", done: slots.length > 0, href: "/attendance" },
     { label: "Add an exam date", done: subjects.some((s) => s.examDates.length > 0), href: "/subjects" },
     { label: "Plan a task", done: tasks.length > 0, href: "/tasks" },
+    { label: "Adopt a pet", done: pet.adopted || petLoading, href: "/pet" }, // counted as done while loading, so it doesn't flash
     { label: "Do one focus session", done: sessions.length > 0, href: "/focus" },
   ];
   const setupLeft = setupSteps.filter((step) => !step.done).length;
@@ -145,7 +148,7 @@ export default function Dashboard() {
                 <h2 className="mt-1 font-display text-4xl leading-[1.05] sm:text-[2.6rem]">
                   Welcome to The Margin, <em>your semester on one page</em>
                 </h2>
-                <p className="mt-2 text-sm text-text-muted">Every morning this page writes itself from your subjects, timetable and tasks. Five steps and it&apos;s yours.</p>
+                <p className="mt-2 text-sm text-text-muted">Every morning this page writes itself from your subjects, timetable and tasks. Six steps and it&apos;s yours.</p>
               </section>
             ) : (
             <section>
