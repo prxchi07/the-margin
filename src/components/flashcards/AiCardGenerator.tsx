@@ -1,8 +1,10 @@
 "use client";
 
+import { pageText } from "@/lib/pages";
+import VoiceTextarea from "@/components/ui/VoiceTextarea";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useNotes, useSubjects } from "@/hooks/useStudyData";
+import { useNotes, usePages, useSubjects } from "@/hooks/useStudyData";
 import { callAi } from "@/lib/aiClient";
 import type { DraftCard } from "@/lib/aiFlashcards";
 import { AI_CARDS_MAX, AI_CARDS_MIN, AI_SOURCE_MAX_CHARS } from "@/lib/aiFlashcards";
@@ -25,7 +27,13 @@ type AiCardGeneratorProps = {
 export default function AiCardGenerator({ onAdd }: AiCardGeneratorProps) {
   const { user } = useAuth();
   const { subjects } = useSubjects();
-  const { notes } = useNotes();
+  const { notes: onlyNotes } = useNotes();
+  const { pages } = usePages();
+  // Notes and pages in one list: both are just a title and some text here
+  const notes = [
+    ...onlyNotes.map((note) => ({ id: note.id, title: note.title, text: noteText(note) })),
+    ...pages.map((page) => ({ id: page.id, title: page.title, text: pageText(page) })),
+  ];
 
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState<Source>("unit");
@@ -52,7 +60,7 @@ export default function AiCardGenerator({ onAdd }: AiCardGeneratorProps) {
     }
     if (source === "note") {
       const note = notes.find((n) => n.id === (noteId || notes[0]?.id));
-      return note ? noteText(note) : "";
+      return note?.text ?? "";
     }
     return text;
   }
@@ -128,16 +136,16 @@ export default function AiCardGenerator({ onAdd }: AiCardGeneratorProps) {
             ))}
           {source === "note" &&
             (notes.length === 0 ? (
-              <p className="text-sm text-text-muted">No notes yet.</p>
+              <p className="text-sm text-text-muted">No notes or pages yet.</p>
             ) : (
-              <select value={noteId || notes[0].id} onChange={(e) => setNoteId(e.target.value)} aria-label="Note" className={inputClasses}>
+              <select value={noteId || notes[0].id} onChange={(e) => setNoteId(e.target.value)} aria-label="Note or page" className={inputClasses}>
                 {notes.map((note) => (
                   <option key={note.id} value={note.id}>{note.title || "Untitled"}</option>
                 ))}
               </select>
             ))}
           {source === "text" && (
-            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} maxLength={AI_SOURCE_MAX_CHARS} placeholder="Paste lecture notes, a textbook paragraph…" aria-label="Study material" className={inputClasses} />
+            <VoiceTextarea value={text} onText={setText} rows={6} maxLength={AI_SOURCE_MAX_CHARS} placeholder="Paste lecture notes, a textbook paragraph…" aria-label="Study material" className={inputClasses} />
           )}
 
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">

@@ -64,3 +64,24 @@ test("unknown pages show the 404 page", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: "Not in this edition" })).toBeVisible();
 });
+
+test("pages: write in a subject, it saves by itself, and survives a reload", async ({ page }) => {
+  await page.goto("/subjects/demo-dbms?tab=pages");
+  await expect(page.getByText("Normalization in one page")).toBeVisible();
+  await page.getByRole("button", { name: "New page", exact: true }).click();
+  await page.getByRole("textbox", { name: "Page title" }).fill("Transactions");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("# ACID");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- atomic");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("consistent");
+  await page.getByRole("button", { name: "Checklist" }).click(); // turns the line into a checklist item
+  await expect(page.getByRole("checkbox")).toHaveCount(1);
+  await expect(page.getByText("saved ✓")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Page title" })).toHaveValue("Transactions");
+  await expect(page.getByRole("textbox", { name: "Block 1: Heading" })).toHaveValue("ACID");
+  await expect(page.getByRole("textbox", { name: "Block 2: List item" })).toHaveValue("atomic");
+  await expect(page.getByRole("textbox", { name: "Block 3: To do" })).toHaveValue("consistent");
+});

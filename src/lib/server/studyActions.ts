@@ -13,6 +13,7 @@ import { DEFAULT_PROFILE } from "@/lib/profile";
 import { attendanceAdvice, effectiveRule, formatPercent, summarize } from "@/lib/attendance";
 import { allTopics, progress } from "@/lib/syllabus";
 import { retrieve } from "@/lib/retrieval";
+import type { Page } from "@/lib/pages";
 import { buildStudyDocs } from "@/lib/studyContext";
 
 /*
@@ -128,14 +129,15 @@ export async function listTasks(uid: string, filter: "today" | "week" | "overdue
   }));
 }
 
-/** Search notes, syllabus and reading list (the same BM25 search the in-app assistant uses). */
+/** Search notes, pages, syllabus and reading list (the same BM25 search the in-app assistant uses). */
 export async function searchStudyMaterial(uid: string, query: string, today: string) {
-  const [subjects, notes, readings] = await Promise.all([
+  const [subjects, notes, readings, pages] = await Promise.all([
     readCollection<Subject>(uid, "subjects"),
     readCollection<Note>(uid, "notes"),
     readCollection<Reading>(uid, "readings"),
+    readCollection<Page>(uid, "pages"),
   ]);
-  const docs = buildStudyDocs(subjects, notes, readings, today);
+  const docs = buildStudyDocs(subjects, notes, readings, today, pages);
   return retrieve(query, docs, 6).map((chunk) => ({ source: chunk.title, text: chunk.text }));
 }
 

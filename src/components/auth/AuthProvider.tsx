@@ -11,6 +11,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
+import { useHydrated } from "@/hooks/useHydrated";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 
 /*
@@ -86,6 +87,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 /** Read the signed-in user from any client component. */
 export function useAuth(): AuthState {
   const value = useContext(AuthContext);
+  const hydrated = useHydrated();
   if (value === null) throw new Error("useAuth must be used inside <AuthProvider>");
-  return value;
+  // The server always draws "still checking". Firebase can restore your sign-in before a
+  // <Suspense> part (the sidebar) has hydrated; drawing "signed in" there too early wouldn't
+  // match the server's HTML (React error #418). So every component starts from the same answer.
+  return hydrated ? value : { ...value, user: null, loading: true };
 }

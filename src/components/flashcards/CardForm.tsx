@@ -1,5 +1,6 @@
 "use client";
 
+import VoiceTextarea from "@/components/ui/VoiceTextarea";
 import { useState } from "react";
 
 type CardFormProps = {
@@ -36,10 +37,10 @@ export default function CardForm({ initialFront = "", initialBack = "", submitLa
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <textarea
+      <VoiceTextarea
         value={front}
-        onChange={(event) => {
-          setFront(event.target.value);
+        onText={(text) => {
+          setFront(text);
           setError("");
         }}
         placeholder="Question, e.g. What is the difference between 2NF and 3NF?"
@@ -47,10 +48,10 @@ export default function CardForm({ initialFront = "", initialBack = "", submitLa
         rows={2}
         className={fieldClasses}
       />
-      <textarea
+      <VoiceTextarea
         value={back}
-        onChange={(event) => {
-          setBack(event.target.value);
+        onText={(text) => {
+          setBack(text);
           setError("");
         }}
         placeholder="Answer"

@@ -1,5 +1,6 @@
 "use client";
 
+import VoiceTextarea from "@/components/ui/VoiceTextarea";
 import { celebrate } from "@/lib/celebrate";
 import { useState } from "react";
 import { useBoard, useSubjects } from "@/hooks/useStudyData";
@@ -164,7 +165,7 @@ function BoardItemDetails({ item, subjects, onSave, onDelete }: DetailsProps) {
       <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-label="Due date" className={inputClasses} />
       <SubjectSelect subjects={subjects} value={subjectId} onChange={setSubjectId} />
       <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Link (GitHub, slides…)" aria-label="Link" className={inputClasses} />
-      <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes" aria-label="Notes" rows={3} className={inputClasses} />
+      <VoiceTextarea value={notes} onText={setNotes} placeholder="Notes" aria-label="Notes" rows={3} className={inputClasses} />
       {error && <p className="text-xs text-danger">{error}</p>}
       <div className="flex gap-2">
         <button type="button" onClick={save} className={`${primaryButton} py-1.5`}>

@@ -107,6 +107,15 @@ Verify with lint + type check + tests + build, and check the page in the browser
   `NoteAttachments.tsx`, `/api/extract-text`); attachment text is part of `noteText()` (search + assistant).
 - Weekly `src/lib/weekly.ts` + /weekly; quick bar `CommandPalette` (Ctrl+K); error pages + `/api/client-error`.
 
+## Pages and dictation
+- Pages: `users/{uid}/pages` (`src/lib/pages.ts` pure + tested, `components/pages/`, starters `config/pageStarters.ts`).
+  Files reuse `attachFile(…, { collection: "pages", id })` in the existing `notes/{id}` Storage folder (no rules change).
+  Never clear the editor's draft on save: it shows until the stored `updatedAt` catches up (`newest()` in PageEditor).
+  Firestore rejects nested arrays and `undefined`: table rows are `{ cells }` objects, optional fields are left out.
+- Subject page tab "Pages & files" (`SubjectPages`, `?tab=pages`); `/notes?open=<id>`; pages reach search, AI and MCP.
+- Dictation: `VoiceTextarea` for any long text box, or `MicButton` (`src/lib/speech.ts`, browser Web Speech API).
+- `useAuth()` answers "still checking" until the component has hydrated (`useHydrated`): keeps React #418 away.
+
 ## Field skins, themes and motion
 - `useLook()` (`src/lib/look.ts`) is the ONLY way components read field names and visuals. It layers field
   (`fields.ts` + `fieldSkins.ts`) → branch (`src/config/branches.ts`, only what differs) → `profile.look`

@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen, CalendarCheck, CalendarDays, GraduationCap, Newspaper, QrCode, ChartColumn, ClipboardList, Dumbbell, Ellipsis, House, Layers,
+  BookOpen, CalendarCheck, CalendarDays, GraduationCap, Newspaper, QrCode, ChartColumn, ClipboardList, Dumbbell, Ellipsis, FileText, House, Layers,
   Library, ListChecks, NotebookPen, Settings, Sparkles, SquareKanban, Timer,
 } from "lucide-react";
 import type { BlockId } from "@/config/fields";
@@ -23,6 +23,7 @@ const coreBefore: NavItem[] = [
   { href: "/tasks", label: "Tasks", shortLabel: "Tasks", onPhoneBar: true, icon: ListChecks },
   { href: "/attendance", label: "Attendance", shortLabel: "Attend", onPhoneBar: true, icon: CalendarCheck },
   { href: "/subjects", label: "Subjects", shortLabel: "Subjects", onPhoneBar: false, icon: BookOpen },
+  { href: "/pages", label: "Pages", shortLabel: "Pages", onPhoneBar: false, icon: FileText },
   { href: "/grades", label: "Grades", shortLabel: "Grades", onPhoneBar: false, icon: GraduationCap },
   { href: "/calendar", label: "Calendar", shortLabel: "Calendar", onPhoneBar: false, icon: CalendarDays },
   { href: "/focus", label: "Focus", shortLabel: "Focus", onPhoneBar: false, icon: Timer },

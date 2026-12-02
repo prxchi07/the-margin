@@ -1,5 +1,6 @@
 "use client";
 
+import VoiceTextarea from "@/components/ui/VoiceTextarea";
 import { useState } from "react";
 import { getTemplate } from "@/config/noteTemplates";
 import type { Note } from "@/lib/blocks";
@@ -71,22 +72,23 @@ export default function NoteEditor({ note, subjects, onSave, onDelete, onClose }
 
       <div className="flex flex-col gap-3">
         {template.sections.map((section) => (
-          <label key={section.key} className="flex flex-col gap-1 text-sm">
+          <div key={section.key} className="flex flex-col gap-1 text-sm">
             <span className="font-medium">{section.label}</span>
-            <textarea
+            <VoiceTextarea
               value={sections[section.key] ?? ""}
-              onChange={(e) => changeSection(section.key, e.target.value)}
+              onText={(text) => changeSection(section.key, text)}
               placeholder={section.hint}
+              aria-label={section.label}
               rows={template.sections.length === 1 ? 14 : 4}
               className={inputClasses}
             />
-          </label>
+          </div>
         ))}
         {extraKeys.map((key) => (
-          <label key={key} className="flex flex-col gap-1 text-sm">
+          <div key={key} className="flex flex-col gap-1 text-sm">
             <span className="font-medium">{key}</span>
-            <textarea value={sections[key]} onChange={(e) => changeSection(key, e.target.value)} rows={3} className={inputClasses} />
-          </label>
+            <VoiceTextarea value={sections[key]} onText={(text) => changeSection(key, text)} aria-label={key} rows={3} className={inputClasses} />
+          </div>
         ))}
       </div>
 

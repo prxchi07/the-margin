@@ -926,3 +926,21 @@ body {
     animation: none;
   }
 }
+
+/* The microphone while it's listening */
+.mic-live {
+  animation: mic-pulse 1.4s ease-out infinite;
+}
+@keyframes mic-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-live {
+    animation: none;
+  }
+}

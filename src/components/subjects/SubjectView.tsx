@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAttendanceRecords, useProfile, useSubjects, useTimetable } from "@/hooks/useStudyData";
 import { useAttendanceActions } from "@/hooks/useAttendanceActions";
 import { useToday } from "@/hooks/useToday";
@@ -10,13 +10,15 @@ import { effectiveRule, summarize } from "@/lib/attendance";
 import { allTopics, progress } from "@/lib/syllabus";
 import { formatDaysLeft, nextExam } from "@/lib/subjects";
 import PageHeader from "@/components/PageHeader";
+import SubjectPages from "./SubjectPages";
 import SyllabusEditor from "./SyllabusEditor";
 import SubjectAttendance from "./SubjectAttendance";
 import SubjectDetails from "./SubjectDetails";
 
-type Tab = "syllabus" | "attendance" | "details";
+type Tab = "syllabus" | "pages" | "attendance" | "details";
 const tabs: { id: Tab; label: string }[] = [
   { id: "syllabus", label: "Syllabus" },
+  { id: "pages", label: "Pages & files" },
   { id: "attendance", label: "Attendance" },
   { id: "details", label: "Details" },
 ];
@@ -30,7 +32,7 @@ export default function SubjectView({ params }: { params: Promise<{ subjectId: s
   const { profile, loading: profileLoading } = useProfile();
   const { markAttendance, deleteRecord, deleteSubject } = useAttendanceActions();
   const today = useToday();
-  const [tab, setTab] = useState<Tab>("syllabus");
+  const [tab, setTab] = useState<Tab>(useSearchParams().get("tab") === "pages" ? "pages" : "syllabus");
 
   if (today === null || loading || recordsLoading || profileLoading) {
     return <p className="text-sm text-text-muted">Loading subject…</p>;
@@ -98,6 +100,7 @@ export default function SubjectView({ params }: { params: Promise<{ subjectId: s
       {tab === "syllabus" && (
         <SyllabusEditor syllabus={subject.syllabus} onChange={(syllabus) => updateSubject(subject.id, { syllabus })} />
       )}
+      {tab === "pages" && <SubjectPages subjectId={subject.id} />}
       {tab === "attendance" && (
         <SubjectAttendance
           subjectId={subject.id}

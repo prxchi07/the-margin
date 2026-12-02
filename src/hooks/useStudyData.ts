@@ -11,6 +11,7 @@ import type { TimetableSlot } from "@/lib/timetable";
 import type { AttendanceRecord } from "@/lib/attendance";
 import { DEFAULT_PROFILE } from "@/lib/profile";
 import type { BoardItem, LogEntry, Note, PracticeLog, Reading } from "@/lib/blocks";
+import type { Page } from "@/lib/pages";
 import type { GradeSettings } from "@/lib/grades";
 import type { SavedChat } from "@/lib/aiChat";
 import { DEFAULT_GRADE_SETTINGS } from "@/lib/grades";
@@ -63,6 +64,11 @@ export function useTimerSettings() {
 export function useNotes() {
   const { items, loading, save, update, remove } = useUserCollection<Note>("notes");
   return { notes: items, loading, addNote: save, updateNote: update, deleteNote: remove };
+}
+
+export function usePages() {
+  const { items, loading, save, update, remove } = useUserCollection<Page>("pages");
+  return { pages: items, loading, addPage: save, updatePage: update, deletePage: remove };
 }
 
 export function usePractice() {

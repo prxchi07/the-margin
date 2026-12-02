@@ -1,5 +1,6 @@
 "use client";
 
+import VoiceTextarea from "@/components/ui/VoiceTextarea";
 import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import { useLogbook, useSubjects } from "@/hooks/useStudyData";
@@ -81,7 +82,7 @@ export default function LogbookView() {
           <div className="col-span-2">
             <SubjectSelect subjects={subjects} value={subjectId} onChange={setSubjectId} />
           </div>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What you did, saw or learned" aria-label="Notes" rows={2} className={`${inputClasses} col-span-2 sm:col-span-4`} />
+          <VoiceTextarea value={notes} onText={setNotes} placeholder="What you did, saw or learned" aria-label="Notes" rows={2} wrapperClassName="col-span-2 sm:col-span-4" className={inputClasses} />
         </div>
         <button type="submit" className={`${primaryButton} mt-2`}>
           Add entry

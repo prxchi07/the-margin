@@ -5,5 +5,5 @@
 */
 export const USER_COLLECTIONS = [
   "settings", "tasks", "focusSessions", "decks", "cards", "reviewDays", "subjects", "timetable", "attendance",
-  "notes", "practice", "board", "readings", "logbook", "chats", "usage",
+  "notes", "pages", "practice", "board", "readings", "logbook", "chats", "usage",
 ] as const;

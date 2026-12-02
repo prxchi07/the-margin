@@ -48,9 +48,13 @@ function safeName(name: string): string {
   return name.replace(/[^\w.-]+/g, "-").slice(-80);
 }
 
-export async function attachFile(user: User, noteId: string, original: File): Promise<void> {
+/**
+ * `owner`: pages use this too. The file always goes in the same Storage folder (the
+ * security rule covers it); only the Firestore document it's listed on differs.
+ */
+export async function attachFile(user: User, noteId: string, original: File, owner: { collection: "notes" | "pages"; id?: string } = { collection: "notes" }): Promise<void> {
   const file = await shrinkImage(original); // big photos get smaller first
-  const id = crypto.randomUUID();
+  const id = owner.id ?? crypto.randomUUID();
   const path = `users/${user.uid}/notes/${noteId}/${id}-${safeName(file.name)}`;
   setProgress(noteId, { fileName: file.name, stage: "uploading", percent: 0 });
 
@@ -81,7 +85,7 @@ export async function attachFile(user: User, noteId: string, original: File): Pr
 
     // 3. Add it to the note
     const attachment: NoteAttachment = { id, name: file.name, path, contentType: file.type, size: file.size, uploadedAt: new Date().toISOString(), text };
-    await updateDoc(doc(getDb(), "users", user.uid, "notes", noteId), { attachments: arrayUnion(attachment) });
+    await updateDoc(doc(getDb(), "users", user.uid, owner.collection, noteId), { attachments: arrayUnion(attachment) });
     setProgress(noteId, undefined);
   } catch (error) {
     console.error("Attaching failed:", error);
@@ -90,9 +94,9 @@ export async function attachFile(user: User, noteId: string, original: File): Pr
 }
 
 /** Remove one attachment: the file in Storage and its entry on the note. */
-export async function removeAttachment(user: User, noteId: string, attachment: NoteAttachment): Promise<void> {
+export async function removeAttachment(user: User, noteId: string, attachment: NoteAttachment, collection: "notes" | "pages" = "notes"): Promise<void> {
   await deleteObject(ref(getFileStorage(), attachment.path)).catch(() => {}); // already gone is fine
-  await updateDoc(doc(getDb(), "users", user.uid, "notes", noteId), { attachments: arrayRemove(attachment) });
+  await updateDoc(doc(getDb(), "users", user.uid, collection, noteId), { attachments: arrayRemove(attachment) });
 }
 
 /** Delete every attached file of a note (used before deleting the note). */

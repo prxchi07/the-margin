@@ -1,9 +1,10 @@
 "use client";
 
+import VoiceTextarea from "@/components/ui/VoiceTextarea";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useChats, useNotes, useProfile, useReadings, useSubjects } from "@/hooks/useStudyData";
+import { useChats, useNotes, usePages, useProfile, useReadings, useSubjects } from "@/hooks/useStudyData";
 import { useAiStatus } from "@/hooks/useAiStatus";
 import { useToday } from "@/hooks/useToday";
 import { apiHeaders } from "@/lib/firebase";
@@ -33,6 +34,7 @@ export default function AssistantView() {
   const { user } = useAuth();
   const { subjects, loading: subjectsLoading } = useSubjects();
   const { notes } = useNotes();
+  const { pages } = usePages();
   const { readings } = useReadings();
   const { chats, saveChat, deleteChat } = useChats();
   const { profile } = useProfile();
@@ -77,7 +79,7 @@ export default function AssistantView() {
         headers: await apiHeaders(user),
         body: JSON.stringify({
           messages: conversation.map((turn) => ({ role: turn.role, text: turn.text })), // not the sources
-          docs: buildStudyDocs(subjects, notes, readings, today),
+          docs: buildStudyDocs(subjects, notes, readings, today, pages),
           field: profile.field,
           branch: profile.branch ?? "",
           provider: provider || undefined,
@@ -231,9 +233,10 @@ export default function AssistantView() {
       {error && <p className="text-sm text-danger">{error}</p>}
 
       <form onSubmit={handleSubmit} className="sticky bottom-20 flex gap-2 md:bottom-4">
-        <textarea
+        <VoiceTextarea
+          micOpens="up"
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onText={setInput}
           onKeyDown={(e) => {
             // Enter sends, Shift+Enter makes a new line (like most chat apps)
             if (e.key === "Enter" && !e.shiftKey) {

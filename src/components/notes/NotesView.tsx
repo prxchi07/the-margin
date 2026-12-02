@@ -2,6 +2,7 @@
 
 import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useNotes, useSubjects } from "@/hooks/useStudyData";
 import { useLook } from "@/hooks/useLook";
 import { getTemplate, noteTemplates } from "@/config/noteTemplates";
@@ -25,7 +26,7 @@ export default function NotesView() {
   // Your field's templates first, then the rest (a Set removes duplicates)
   const templateOrder = [...new Set([...field.noteTemplates, ...noteTemplates.map((t) => t.id)])];
 
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(useSearchParams().get("open")); // /notes?open=<id> opens that note
   const [newTemplate, setNewTemplate] = useState<string>("");
   const [search, setSearch] = useState("");
   const [subjectFilter, setSubjectFilter] = useState<string | null>(null);

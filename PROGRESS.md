@@ -59,10 +59,20 @@ real Claude connection, deploy.
 
 ---
 
-- **React #418 on slow loads (old bug, found 2026-12-02):** with the browser cache off, about half of signed-in page
-  loads log a server/browser HTML mismatch. Commit 297fc7f has it too. React recovers by redrawing. Cause not found yet.
+- **Dictation not tested with a real microphone** (only a fake speech engine); try it in Chrome and Safari.
 
 ## Log
+
+### 2026-12-02 — Pages inside subjects, dictation, React #418 fixed
+- **Pages**: 8 block types, one toolbar, autosave (also on leaving), Enter/Backspace behave like a text editor, optional
+  "- ", "# ", "[] ", "> " shortcuts, undo delete, pages inside pages, starters from the field's note templates.
+- **Subjects → Pages & files**: pages, notes and every file of the subject; uploading a file makes a page for it.
+- Pages are in search, the quick bar, the AI assistant, AI flashcards, MCP search, data export and account delete.
+- **Mic** on pages, notes, assistant, board, logbook, flashcards: en-IN / en-US / hi-IN, privacy note first time.
+- **#418**: the sidebar hydrated after sign-in was restored. Fixed in `useAuth`: 0 of 120 loads (was about half).
+- Tests: 129 unit, E2E 13 passed / 1 intentional skip.
+- **Next (agreed plan):** mood tracker, then the 3D pet.
+
 
 ### 2026-12-02 — Branches, own look, living 3D, field look everywhere
 - **Branches** (`config/branches.ts`, 27): name, tools, practice kinds, scene, colours, words per specialisation;
@@ -75,10 +85,6 @@ real Claude connection, deploy.
 - **Performance lesson:** the first version was ~2x slower than before under load (E2E caught it; fps did not).
   Instancing + 30 fps made it faster than before: 1–4 s vs 2–15 s for a click with 4 browsers on an overloaded Mac.
 - Tests: 116 unit, E2E 11 passed / 1 intentional skip.
-
-### 2026-12-02 — asked for next (planned, not started)
-- Simple Notion-style pages inside subjects, mic on typing boxes, mood tracker, interactive 3D pet.
-
 
 ### 2026-12-02 — Fixes: AI models, honest headlines, contrast, loading
 - **AI:** default model is now `gemini-3.5-flash-lite` (then 3.8-flash, 3.5-flash); 3.8 hung 90 s / 503, 3.5 was 503,

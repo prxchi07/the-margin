@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { allNavItemsFor } from "@/config/navigation";
 import { useLook } from "@/hooks/useLook";
 import { extrasFor } from "@/config/themes";
-import { useProfile, useTasks } from "@/hooks/useStudyData";
+import { usePages, useProfile, useTasks } from "@/hooks/useStudyData";
 import { useToday } from "@/hooks/useToday";
 import { parseQuickAdd } from "@/lib/quickAdd";
 import { createTask } from "@/lib/tasks";
@@ -25,6 +25,7 @@ export default function CommandPalette() {
   const { profile } = useProfile();
   const { field } = useLook();
   const { saveTask } = useTasks();
+  const { pages: userPages } = usePages();
   const today = useToday();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -55,6 +56,11 @@ export default function CommandPalette() {
     .map((item) => ({ ...item, label: themeNames[item.href] ?? item.label }))
     .filter((item) => query === "" || item.label.toLowerCase().includes(query))
     .map((item) => ({ key: item.href, label: item.label, detail: "page", run: () => router.push(item.href) }));
+  // Your own pages, found by title (only once you've typed something)
+  if (query !== "") {
+    const mine = userPages.filter((page) => page.title.toLowerCase().includes(query)).slice(0, 3);
+    pages.push(...mine.map((page) => ({ key: page.id, label: page.title, detail: "your page", run: () => router.push(`/pages/${page.id}`) })));
+  }
   // Matching pages come first (typing "grad" + Enter opens Grades); "Add task" goes
   // first only when nothing matches, so a typed task is one Enter away.
   const options: Option[] = [];

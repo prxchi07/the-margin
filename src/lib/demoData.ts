@@ -124,6 +124,15 @@ export function demoDocs(today: string): DemoDoc[] {
     template: "Lab record", title: "Experiment 3: Stack using arrays", subjectId: "demo-dsa", createdAt: now, updatedAt: now,
     sections: { aim: "Implement push and pop on a fixed-size stack", theory: "LIFO: last in, first out", procedure: "", result: "Works for 5 test cases", conclusion: "Overflow when top == size - 1" },
   });
+  add("pages", "demo-page", {
+    title: "Normalization in one page", subjectId: "demo-dbms", parentId: null, createdAt: now, updatedAt: now,
+    blocks: [
+      { id: "b1", type: "callout", text: "Ask of every table: does each column depend on the key, the whole key, and nothing but the key?" },
+      { id: "b2", type: "heading", text: "The normal forms" },
+      { id: "b3", type: "table", text: "", rows: [{ cells: ["Form", "Rule"] }, { cells: ["2NF", "No partial dependency"] }, { cells: ["3NF", "No transitive dependency"] }] },
+      { id: "b4", type: "check", text: "Solve two BCNF problems", done: false },
+    ],
+  });
   add("board", "demo-board", { title: "Mini project: library system", status: "doing", dueDate: d(2), subjectId: "demo-dbms", link: "", notes: "", order: 0, createdAt: now });
   add("readings", "demo-reading", { title: "Database System Concepts", author: "Silberschatz", kind: "book", status: "reading", subjectId: "demo-dbms", link: "", notes: "", createdAt: now });
   add("practice", "demo-practice", { kind: "Coding problems", date: d(-1), count: 4, correct: 3, subjectId: "demo-dsa", note: "LeetCode trees", createdAt: now });
