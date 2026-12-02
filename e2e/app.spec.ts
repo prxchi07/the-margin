@@ -10,6 +10,8 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Subjects" })).toHaveCount(0); // no menu before signing in
   await page.getByRole("button", { name: /Emulator: sign in as test user|Try the demo/ }).click();
   // New accounts see the tour first
   await page.getByRole("button", { name: "Skip tour" }).click({ timeout: 20_000 });

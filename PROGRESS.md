@@ -63,6 +63,16 @@ real Claude connection, deploy.
 
 ## Log
 
+### 2026-12-02 — LIVE
+- App: https://the-margin--studyhub-9a7c9.us-central1.hosted.app (App Hosting, backend `the-margin`, us-central1, Node 22,
+  deployed from this laptop). Short link https://the-margin.web.app forwards to it (Firebase Hosting, 302).
+- Redeploy: `npx firebase deploy --only apphosting:the-margin --project studyhub-9a7c9`. Short link only: `--only hosting:the-margin`.
+- AI limits: 30 per person, 3 per guest, 60 for all guests per day. Budget alert: 100 rupees a month (alerts only, no cap).
+- Checked live: pages load, APIs refuse signed-out calls, the Gemini key is not in any browser script.
+- NOT checked live: Google sign-in (needs Authorized domains), AI with the real key on the server, uploads, a real phone.
+- To do: security headers, App Check, own domain (then update the redirect and Authorized domains).
+
+
 ### 2026-12-02 — Syllabus import works out the subject, safe re-import
 - Labels in the review: New subject / Matches your X (same code, name or initials) / Not sure, pick one (must choose).
 - Import button inside a subject's Syllabus tab; warns if the file looks like another subject.

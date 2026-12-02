@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { useProfile } from "@/hooks/useStudyData";
 import { useLook } from "@/hooks/useLook";
 import { useSections } from "@/hooks/useSections";
 import ShortcutHint from "@/components/command/ShortcutHint";
@@ -13,6 +15,10 @@ import AccountMenu from "@/components/auth/AccountMenu";
 */
 export default function Sidebar() {
   const pathname = usePathname(); // e.g. "/tasks"
+  const { user } = useAuth();
+  const { profile, loading } = useProfile();
+  // No menu on the sign-in page or during first-time setup: there's nowhere to go yet
+  const hidden = user === null || loading || !profile.onboardingDone;
   const { skin } = useLook();
   const { sections, openAt, sectionOf } = useSections();
   const current = sectionOf(pathname);
@@ -21,7 +27,7 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop and tablet: the margin on the left (hidden below the md breakpoint) */}
-      <nav aria-label="Main" className="sticky top-0 hidden h-screen w-52 shrink-0 flex-col border-r-2 border-margin bg-surface md:flex">
+      <nav aria-label="Main" hidden={hidden} className="sticky top-0 hidden h-screen w-52 shrink-0 flex-col border-r-2 border-margin bg-surface md:flex">
         <Link href="/" className="border-b border-ink px-5 pb-3 pt-5">
           <span className="block font-display text-3xl leading-none">The Margin</span>
           <span className="kicker mt-1 block">your semester, daily</span>
@@ -57,7 +63,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Phones: the same sections as icon tabs at the bottom of the screen */}
-      <nav aria-label="Main (phone)" data-tour="menu-phone" className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t-2 border-margin bg-surface px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden">
+      <nav aria-label="Main (phone)" hidden={hidden} data-tour="menu-phone" className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t-2 border-margin bg-surface px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden">
         {menu.map((section) => {
           const active = section.id === current?.id;
           return (

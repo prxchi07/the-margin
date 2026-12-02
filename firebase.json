@@ -31,5 +31,21 @@
       "firebase-debug.*.log",
       "functions"
     ]
+  },
+  "hosting": {
+    "site": "the-margin",
+    "public": "hosting",
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "https://the-margin--studyhub-9a7c9.us-central1.hosted.app/",
+        "type": 302
+      },
+      {
+        "source": "/:path*",
+        "destination": "https://the-margin--studyhub-9a7c9.us-central1.hosted.app/:path*",
+        "type": 302
+      }
+    ]
   }
 }
