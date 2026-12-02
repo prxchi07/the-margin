@@ -40,6 +40,13 @@
   --sticky: #f7dc8e;
   --sticky-text: #5a3f06;
 
+  /* "Screens" inside the UI (terminal timer, heart monitor): dark in every theme */
+  --screen-bg: #0b1218;
+  --screen-ink: #9fe1cb;
+  --monitor-bg: #0e3b3a;
+  --monitor-line: #5fe3b0;
+  --screen-bad: #ff8a80; /* "falling" on a dark screen */
+
   /* Six ink colours for subjects (each subject keeps one everywhere) */
   --ink-1: #1f4a86;
   --ink-2: #2f6e3a;
@@ -135,7 +142,7 @@
   --on-accent: #ffffff;
   --danger: #a33a2d;
   --danger-soft: #f4e1dc;
-  --success: #2f7d43;
+  --success: #2a7139;
   --success-soft: #dff0e2;
   --warning: #855800;
   --warning-soft: #f4ead0;
@@ -236,6 +243,9 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-ink: var(--ink);
+  --color-screen: var(--screen-bg);
+  --color-screen-ink: var(--screen-ink);
+  --color-monitor: var(--monitor-bg);
   --color-rule: var(--rule);
   --color-margin: var(--margin);
   --color-highlight: var(--highlight);
@@ -382,5 +392,419 @@ body {
   }
   * {
     transition-duration: 0s !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   FIELD SKINS (src/config/fieldSkins.ts). ThemeApplier sets data-field on <html>.
+   --field-1/2/3: the field's colours, used by its 3D scene, widgets and texture.
+   --------------------------------------------------------------- */
+:root { --field-1: #378add; --field-2: #ef9f27; --field-3: #1d9e75; }
+/* Field colours for TEXT: mixed towards the theme's text colour, so they're
+   readable on light and dark paper alike (checked by contrast.test.ts) */
+:root {
+  --field-ink-1: color-mix(in srgb, var(--field-1) 45%, var(--text));
+  --field-ink-2: color-mix(in srgb, var(--field-2) 45%, var(--text));
+  --field-ink-3: color-mix(in srgb, var(--field-3) 45%, var(--text));
+}
+:root[data-field="engineering"] { --field-1: #1d9e75; --field-2: #378add; --field-3: #ef9f27; }
+:root[data-field="medical"] { --field-1: #d4537e; --field-2: #1d9e75; --field-3: #378add; }
+:root[data-field="law"] { --field-1: #8a5a2b; --field-2: #a3324d; --field-3: #c9a227; }
+:root[data-field="commerce"] { --field-1: #2f8a4c; --field-2: #c23b3b; --field-3: #c9a227; }
+:root[data-field="management"] { --field-1: #534ab7; --field-2: #d85a30; --field-3: #1d9e75; }
+:root[data-field="sciences"] { --field-1: #378add; --field-2: #7f77dd; --field-3: #1d9e75; }
+:root[data-field="arts"] { --field-1: #d85a30; --field-2: #7f77dd; --field-3: #d4537e; }
+:root[data-field="other"] { --field-1: #378add; --field-2: #ef9f27; --field-3: #1d9e75; }
+
+/* The texture behind every page: the pattern is a mask, filled with the field colour */
+.field-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: var(--field-1);
+  opacity: 0.07;
+}
+.field-backdrop[data-backdrop="circuit"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 40h30l10-10h25M50 0v20l10 10h20M80 70H55l-8 8v42M20 120V95l10-10'/%3E%3C/g%3E%3Cg fill='black'%3E%3Ccircle cx='65' cy='30' r='3'/%3E%3Ccircle cx='47' cy='78' r='3'/%3E%3Ccircle cx='30' cy='85' r='3'/%3E%3Crect x='88' y='26' width='14' height='9' rx='1'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 40h30l10-10h25M50 0v20l10 10h20M80 70H55l-8 8v42M20 120V95l10-10'/%3E%3C/g%3E%3Cg fill='black'%3E%3Ccircle cx='65' cy='30' r='3'/%3E%3Ccircle cx='47' cy='78' r='3'/%3E%3Ccircle cx='30' cy='85' r='3'/%3E%3Crect x='88' y='26' width='14' height='9' rx='1'/%3E%3C/g%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="ecg-grid"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='black'%3E%3Cpath d='M0 .5H40M.5 0V40' stroke-width='1'/%3E%3Cpath d='M0 8.5H40M0 16.5H40M0 24.5H40M0 32.5H40M8.5 0V40M16.5 0V40M24.5 0V40M32.5 0V40' stroke-width='.35'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='black'%3E%3Cpath d='M0 .5H40M.5 0V40' stroke-width='1'/%3E%3Cpath d='M0 8.5H40M0 16.5H40M0 24.5H40M0 32.5H40M8.5 0V40M16.5 0V40M24.5 0V40M32.5 0V40' stroke-width='.35'/%3E%3C/g%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="parchment"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='black' stroke-width='.6'%3E%3Cpath d='M0 30 Q 40 20 80 30 T 160 30'/%3E%3Cpath d='M0 90 Q 40 80 80 92 T 160 88'/%3E%3Cpath d='M0 140 Q 50 130 100 142 T 160 138'/%3E%3C/g%3E%3Cg fill='black'%3E%3Ccircle cx='30' cy='60' r='1'/%3E%3Ccircle cx='120' cy='115' r='1.3'/%3E%3Ccircle cx='70' cy='12' r='.8'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='black' stroke-width='.6'%3E%3Cpath d='M0 30 Q 40 20 80 30 T 160 30'/%3E%3Cpath d='M0 90 Q 40 80 80 92 T 160 88'/%3E%3Cpath d='M0 140 Q 50 130 100 142 T 160 138'/%3E%3C/g%3E%3Cg fill='black'%3E%3Ccircle cx='30' cy='60' r='1'/%3E%3Ccircle cx='120' cy='115' r='1.3'/%3E%3Ccircle cx='70' cy='12' r='.8'/%3E%3C/g%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="ledger"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg stroke='black'%3E%3Cpath d='M0 .5H64' stroke-width='.5'/%3E%3Cpath d='M0 16.5H64M0 32.5H64M0 48.5H64' stroke-width='.3'/%3E%3Cpath d='M44.5 0V64M52.5 0V64' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg stroke='black'%3E%3Cpath d='M0 .5H64' stroke-width='.5'/%3E%3Cpath d='M0 16.5H64M0 32.5H64M0 48.5H64' stroke-width='.3'/%3E%3Cpath d='M44.5 0V64M52.5 0V64' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="planning-grid"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='black'%3E%3Crect x='.5' y='.5' width='80' height='80' stroke-width='.8'/%3E%3Cpath d='M40.5 0V80M0 40.5H80' stroke-width='.3' stroke-dasharray='3 3'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='black'%3E%3Crect x='.5' y='.5' width='80' height='80' stroke-width='.8'/%3E%3Cpath d='M40.5 0V80M0 40.5H80' stroke-width='.3' stroke-dasharray='3 3'/%3E%3C/g%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="graph-paper"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Cg fill='none' stroke='black'%3E%3Cpath d='M0 .5H50M.5 0V50' stroke-width='.9'/%3E%3Cpath d='M0 10.5H50M0 20.5H50M0 30.5H50M0 40.5H50M10.5 0V50M20.5 0V50M30.5 0V50M40.5 0V50' stroke-width='.3'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Cg fill='none' stroke='black'%3E%3Cpath d='M0 .5H50M.5 0V50' stroke-width='.9'/%3E%3Cpath d='M0 10.5H50M0 20.5H50M0 30.5H50M0 40.5H50M10.5 0V50M20.5 0V50M30.5 0V50M40.5 0V50' stroke-width='.3'/%3E%3C/g%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="watercolor"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='black'%3E%3Cellipse cx='60' cy='50' rx='55' ry='30' opacity='.5'/%3E%3Cellipse cx='170' cy='140' rx='45' ry='38' opacity='.35'/%3E%3Cellipse cx='40' cy='170' rx='35' ry='20' opacity='.4'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='black'%3E%3Cellipse cx='60' cy='50' rx='55' ry='30' opacity='.5'/%3E%3Cellipse cx='170' cy='140' rx='45' ry='38' opacity='.35'/%3E%3Cellipse cx='40' cy='170' rx='35' ry='20' opacity='.4'/%3E%3C/g%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="dots"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='black'/%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='black'/%3E%3C/svg%3E"); }
+.field-backdrop[data-backdrop="watercolor"] { opacity: 0.05; filter: blur(14px); }
+
+/* Timer pictures: heartbeat line drawing itself, bubbles rising */
+/* A bright pulse travelling along the trace, like a real heart monitor
+   (a dash 160 long followed by a long gap, slid along the line) */
+.ecg-line {
+  stroke-dasharray: 160 800;
+  stroke-dashoffset: 960;
+  animation: ecg-draw 2.2s linear infinite;
+}
+@keyframes ecg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.bubble {
+  animation: bubble-up 2.4s ease-in infinite;
+}
+@keyframes bubble-up {
+  to {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------
+   More themes (registry: src/config/themes.ts). Same token names, new values.
+   --------------------------------------------------------------- */
+:root[data-theme="space"] {
+  color-scheme: dark;
+  --bg: #070b1a;
+  --surface: #10162b;
+  --surface-muted: #18203a;
+  --border: #28325a;
+  --text: #e6e8ff;
+  --text-muted: #a2a8d6;
+  --accent: #b9a6ff;
+  --accent-soft: #2a2452;
+  --on-accent: #120c2b;
+  --danger: #ff8fa3;
+  --danger-soft: #3a1a2a;
+  --success: #7fe3c4;
+  --success-soft: #14332c;
+  --warning: #ffd27f;
+  --warning-soft: #3a2f14;
+  --ink: #e6e8ff;
+  --rule: #1f2848;
+  --margin: #6a4fbf;
+  --highlight: #3d2f8a;
+  --sticky: #2d2660;
+  --sticky-text: #e6deff;
+  --card-radius: 14px;
+  --control-radius: 10px;
+  --ink-1: #93b6e6;
+  --ink-2: #93cf9b;
+  --ink-3: #d6a3db;
+  --ink-4: #e8b07f;
+  --ink-5: #7fd2d6;
+  --ink-6: #f09ab0;
+}
+:root[data-theme="ocean"] {
+  color-scheme: dark;
+  --bg: #062a33;
+  --surface: #0b3a45;
+  --surface-muted: #104754;
+  --border: #1d5c6b;
+  --text: #e2f6f6;
+  --text-muted: #9cc9cc;
+  --accent: #5fd4d0;
+  --accent-soft: #0f4f55;
+  --on-accent: #03272c;
+  --danger: #ff9a8a;
+  --danger-soft: #3f2420;
+  --success: #8be3a8;
+  --success-soft: #14402c;
+  --warning: #ffd68a;
+  --warning-soft: #3f3317;
+  --ink: #e2f6f6;
+  --rule: #14505c;
+  --margin: #2a8a95;
+  --highlight: #16707a;
+  --sticky: #145863;
+  --sticky-text: #d8fbf9;
+  --card-radius: 16px;
+  --control-radius: 12px;
+  --ink-1: #93b6e6;
+  --ink-2: #93cf9b;
+  --ink-3: #d6a3db;
+  --ink-4: #e8b07f;
+  --ink-5: #7fd2d6;
+  --ink-6: #f09ab0;
+}
+:root[data-theme="sakura"] {
+  --bg: #fbf0f2;
+  --surface: #fff8f9;
+  --surface-muted: #f6e3e8;
+  --border: #efcfd8;
+  --text: #3a2028;
+  --text-muted: #7a5662;
+  --accent: #a23a5c;
+  --accent-soft: #f7dde6;
+  --on-accent: #ffffff;
+  --danger: #b03030;
+  --danger-soft: #f8e0e0;
+  --success: #38724a;
+  --success-soft: #e2f0e5;
+  --warning: #8a5a00;
+  --warning-soft: #f7ead0;
+  --ink: #3a2028;
+  --rule: #f2d6de;
+  --margin: #e8a0b4;
+  --highlight: #f6c6d5;
+  --sticky: #f9d7e1;
+  --sticky-text: #5a2236;
+  --card-radius: 16px;
+  --control-radius: 12px;
+}
+:root[data-theme="cafe"] {
+  color-scheme: dark;
+  --bg: #2a1f19;
+  --surface: #352820;
+  --surface-muted: #41322a;
+  --border: #574336;
+  --text: #f3e6d8;
+  --text-muted: #c2aa95;
+  --accent: #e8b07f;
+  --accent-soft: #4a3626;
+  --on-accent: #2a1a0e;
+  --danger: #ff9a85;
+  --danger-soft: #4a2620;
+  --success: #a8d89a;
+  --success-soft: #2c3a22;
+  --warning: #f2c26b;
+  --warning-soft: #4a3a1a;
+  --ink: #f3e6d8;
+  --rule: #4a382c;
+  --margin: #8a5a3c;
+  --highlight: #6b4a24;
+  --sticky: #5a4128;
+  --sticky-text: #f7e6cf;
+  --card-radius: 10px;
+  --control-radius: 8px;
+  --ink-1: #93b6e6;
+  --ink-2: #93cf9b;
+  --ink-3: #d6a3db;
+  --ink-4: #e8b07f;
+  --ink-5: #7fd2d6;
+  --ink-6: #f09ab0;
+}
+:root[data-theme="neon"] {
+  color-scheme: dark;
+  --bg: #0b0816;
+  --surface: #151027;
+  --surface-muted: #1e1736;
+  --border: #3a2a66;
+  --text: #f4ecff;
+  --text-muted: #b3a6d9;
+  --accent: #ff4fd8;
+  --accent-soft: #3a1240;
+  --on-accent: #14031a;
+  --danger: #ff6b8a;
+  --danger-soft: #3d1426;
+  --success: #4dffc3;
+  --success-soft: #0f3a30;
+  --warning: #ffe14d;
+  --warning-soft: #3a3412;
+  --ink: #f4ecff;
+  --rule: #241a44;
+  --margin: #29e0ff;
+  --highlight: #5a1a6e;
+  --sticky: #2a1a55;
+  --sticky-text: #ffe6fb;
+  --card-radius: 6px;
+  --control-radius: 4px;
+  --ink-1: #93b6e6;
+  --ink-2: #93cf9b;
+  --ink-3: #d6a3db;
+  --ink-4: #e8b07f;
+  --ink-5: #7fd2d6;
+  --ink-6: #f09ab0;
+}
+:root[data-theme="snow"] {
+  --bg: #eef3f8;
+  --surface: #fbfdff;
+  --surface-muted: #e2eaf3;
+  --border: #cfdbe8;
+  --text: #1c2a3a;
+  --text-muted: #5a6b7e;
+  --accent: #2f5f9e;
+  --accent-soft: #dde8f6;
+  --on-accent: #ffffff;
+  --danger: #b5383f;
+  --danger-soft: #f7e1e2;
+  --success: #2f7a54;
+  --success-soft: #dff0e7;
+  --warning: #8a5a00;
+  --warning-soft: #f5ebd2;
+  --ink: #1c2a3a;
+  --rule: #d6e2ef;
+  --margin: #9fb8d6;
+  --highlight: #cfe0f5;
+  --sticky: #e3ecf8;
+  --sticky-text: #1f3a5f;
+  --card-radius: 12px;
+  --control-radius: 10px;
+}
+:root[data-theme="autumn"] {
+  --bg: #f6eee2;
+  --surface: #fcf7ef;
+  --surface-muted: #efe2cf;
+  --border: #e2cfb3;
+  --text: #3a2414;
+  --text-muted: #7a5d45;
+  --accent: #97491a;
+  --accent-soft: #f4dfcc;
+  --on-accent: #ffffff;
+  --danger: #a8322a;
+  --danger-soft: #f5dcd6;
+  --success: #55702a;
+  --success-soft: #e6edd6;
+  --warning: #8a5a00;
+  --warning-soft: #f5e6c8;
+  --ink: #3a2414;
+  --rule: #ead9c2;
+  --margin: #d58c5a;
+  --highlight: #f2c88e;
+  --sticky: #f3d39b;
+  --sticky-text: #5a3410;
+  --card-radius: 8px;
+  --control-radius: 6px;
+}
+:root[data-theme="terminal"] {
+  color-scheme: dark;
+  --bg: #050a05;
+  --surface: #0b140b;
+  --surface-muted: #112011;
+  --border: #1f3a1f;
+  --text: #b8ffc4;
+  --text-muted: #6fbf7c;
+  --accent: #5cff7a;
+  --accent-soft: #123a18;
+  --on-accent: #031005;
+  --danger: #ff6b6b;
+  --danger-soft: #3a1212;
+  --success: #5cff7a;
+  --success-soft: #123a18;
+  --warning: #ffd75c;
+  --warning-soft: #3a3212;
+  --ink: #b8ffc4;
+  --rule: #132613;
+  --margin: #2f8a3c;
+  --highlight: #1f5a28;
+  --sticky: #163a1c;
+  --sticky-text: #c8ffd2;
+  --card-radius: 0px;
+  --control-radius: 0px;
+  --ink-1: #93b6e6;
+  --ink-2: #93cf9b;
+  --ink-3: #d6a3db;
+  --ink-4: #e8b07f;
+  --ink-5: #7fd2d6;
+  --ink-6: #f09ab0;
+}
+:root[data-theme="terminal"] body { font-family: var(--font-geist-mono), ui-monospace, monospace; text-shadow: 0 0 6px rgb(92 255 122 / 0.25); }
+:root[data-theme="neon"] .rounded-card { box-shadow: 0 0 0 1px var(--border), 0 0 24px -12px var(--accent); }
+:root[data-theme="sakura"] button.rounded-control, :root[data-theme="ocean"] button.rounded-control { border-radius: 999px; }
+
+/* Theme background effects (decoration only, behind everything, never clickable) */
+.theme-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+/* Space: two layers of stars twinkling at different speeds */
+.theme-stars-layer { background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #fff, transparent), radial-gradient(1.2px 1.2px at 40% 80%, #cfc6ff, transparent), radial-gradient(1px 1px at 85% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 45%, #b9a6ff, transparent); background-size: 260px 260px; animation: twinkle 5s ease-in-out infinite alternate; opacity: 0.7; }
+@keyframes twinkle { to { opacity: 0.25; background-position: 6px -4px; } }
+/* Ocean: soft light bands drifting near the bottom */
+.theme-waves-layer { background: radial-gradient(120% 40% at 50% 110%, rgb(95 212 208 / 0.18), transparent 70%); }
+.theme-waves-layer::after { content: ""; position: absolute; left: -50%; right: -50%; bottom: 0; height: 30%; background: repeating-radial-gradient(ellipse at 50% 100%, rgb(95 212 208 / 0.07) 0 20px, transparent 20px 44px); animation: wave-drift 12s linear infinite; }
+@keyframes wave-drift { to { transform: translateX(10%); } }
+/* Sakura, snow, autumn: little shapes drifting down (several gradient "particles" in one moving tile) */
+.theme-petals-layer, .theme-snow-layer, .theme-leaves-layer { background-size: 300px 300px; animation: fall 18s linear infinite; }
+.theme-petals-layer { background-image: radial-gradient(ellipse 5px 3px at 10% 20%, #f2a7bd, transparent), radial-gradient(ellipse 4px 6px at 60% 50%, #f7c3d2, transparent), radial-gradient(ellipse 6px 4px at 85% 80%, #eda0b6, transparent), radial-gradient(ellipse 4px 3px at 35% 75%, #f7c3d2, transparent); opacity: 0.8; }
+.theme-snow-layer { background-image: radial-gradient(2px 2px at 15% 25%, #fff, transparent), radial-gradient(3px 3px at 55% 60%, #fff, transparent), radial-gradient(2px 2px at 80% 10%, #fff, transparent), radial-gradient(2.5px 2.5px at 35% 85%, #fff, transparent); filter: drop-shadow(0 0 1px #9fb8d6); animation-duration: 22s; }
+.theme-leaves-layer { background-image: radial-gradient(ellipse 6px 4px at 20% 30%, #d58c5a, transparent), radial-gradient(ellipse 5px 7px at 70% 55%, #c9622a, transparent), radial-gradient(ellipse 7px 5px at 45% 85%, #e0a14a, transparent); opacity: 0.6; animation-duration: 26s; }
+@keyframes fall { to { background-position: 60px 300px; } }
+/* Café: warm lamp light from above */
+.theme-steam-layer { background: radial-gradient(60% 40% at 50% -10%, rgb(232 176 127 / 0.16), transparent 70%); }
+/* Neon city: a glowing grid floor in perspective at the bottom */
+.theme-neon-grid-layer::after { content: ""; position: absolute; left: -20%; right: -20%; bottom: -10%; height: 45%; background-image: linear-gradient(rgb(255 79 216 / 0.25) 1px, transparent 1px), linear-gradient(90deg, rgb(41 224 255 / 0.22) 1px, transparent 1px); background-size: 48px 48px; transform: perspective(400px) rotateX(60deg); transform-origin: bottom; animation: grid-run 4s linear infinite; mask-image: linear-gradient(transparent, black 60%); }
+@keyframes grid-run { to { background-position: 0 48px; } }
+/* Terminal: old-monitor scanlines */
+.theme-scanlines-layer { background: repeating-linear-gradient(to bottom, rgb(92 255 122 / 0.04) 0 1px, transparent 1px 3px); }
+@media (prefers-reduced-motion: reduce) {
+  .theme-stars-layer, .theme-petals-layer, .theme-snow-layer, .theme-leaves-layer, .theme-waves-layer::after, .theme-neon-grid-layer::after { animation: none; }
+}
+
+/* Field widgets: the ticker scrolls, book spines lean back on hover */
+.ticker-track {
+  animation: ticker 18s linear infinite;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%); /* the row is written twice, so half-way looks identical to the start */
+  }
+}
+.book-spine {
+  transform-origin: bottom center;
+  transition: transform 0.3s;
+  box-shadow: inset -3px 0 0 rgb(0 0 0 / 0.15);
+}
+.book-spine:hover {
+  transform: rotateY(-25deg) translateY(-6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Motion: page transitions, 3D tilt, staggered entrance
+   --------------------------------------------------------------- */
+::view-transition-old(.page-out) {
+  animation: page-out 180ms ease-in both;
+}
+::view-transition-new(.page-in) {
+  animation: page-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotateX(4deg);
+  }
+}
+
+/* Cards that lean towards the mouse (angles set by TiltLayer) */
+.tilt-card {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.18s ease-out, box-shadow 0.2s;
+  will-change: transform;
+}
+.tilt-card:hover {
+  box-shadow: 0 18px 30px -22px rgb(0 0 0 / 0.45);
+}
+@media (hover: none) {
+  .tilt-card:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Sections rising into place one after another (--i = their order) */
+.reveal {
+  animation: reveal 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-out),
+  ::view-transition-new(.page-in),
+  .reveal {
+    animation: none;
+  }
+  .tilt-card {
+    transform: none;
   }
 }

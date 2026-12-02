@@ -82,7 +82,7 @@ export default function DeckList() {
                 <li key={deck.id}>
                   <Link
                     href={`/flashcards/${deck.id}`}
-                    className="block rounded-card border border-border bg-surface p-4 hover:border-accent"
+                    className="tilt-card block rounded-card border border-border bg-surface p-4 hover:border-accent"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-display text-2xl leading-tight">{deck.name}</p>

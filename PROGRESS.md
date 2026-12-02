@@ -61,13 +61,48 @@ real Claude connection, deploy.
 
 ## Log
 
+### 2026-12-02 — Fixes: AI models, honest headlines, contrast, loading
+- **AI:** default model is now `gemini-3.5-flash-lite` (then 3.8-flash, 3.5-flash); 3.8 hung 90 s / 503, 3.5 was 503,
+  `gemini-2.5-flash` is closed to new users. 40 s limit to START answering. FIRST REAL END-TO-END TEST through the
+  app (real key, emulator data): syllabus 3.5 s, timetable 1.8 s, text 0.9 s, flashcards 0.8 s, chat 1.3 s, all correct.
+  Text PDFs only; phone photos and real Amizone files still untested.
+- **Headlines** claim only what data shows; a close exam without open topics is now reported.
+- **Contrast test** over all 14 themes and 8 fields (`contrast.test.ts`, WCAG 4.5); fixed Forest, Sakura, Autumn;
+  field-coloured text uses `--field-ink-N`.
+- 3D placeholder + earlier download (scene itself not measurably faster); Cmd K hint; kicker and tile padding.
+- Both rule files deployed to studyhub-9a7c9 (user, 2026-12-02).
+
+### 2026-12-02 — Field skins with WebGL 3D, 8 more themes, motion
+**Why:** user wanted it to "stand out visually": 3D, transitions, and field-based looks (examples given were
+examples — build the idea, not just the examples). Same for themes: Forest/Rain/Game were examples of a kind.
+- **Field skins** (`src/config/fieldSkins.ts`): per field a WebGL scene, background texture, objects (icons used in
+  sidebar/masthead), signature widgets, timer picture, practice levels and words. All pieces are shared and
+  reusable; a new field is one config entry. Colours: `--field-1/2/3` under `[data-field]` (ThemeApplier).
+- **WebGL** with `three` 0.187 + `@react-three/fiber` 9.8 (new packages, free/MIT): 8 scenes built from code
+  (datacenter, clinic, courtroom, market, boardroom, laboratory, studio, desk) in `src/components/scene3d/`.
+  Lazy-loaded only on the front page (~246 KB gzip, not in the initial download), pauses off-screen, still frame
+  with reduce-motion, icon fallback without WebGL. Courtroom scales tip with attendance; market candles = focus.
+- **Widgets** (`FieldWidgets.tsx`): heatmap, vitals (ECG attendance), docket, ticker, KPIs, element tiles,
+  bookshelf, done log — any field can use any.
+- **Timer pictures**: + terminal, ECG, hourglass, chart, slides, beaker, canvas (theme can override field).
+- **Themes**: registry `src/config/themes.ts` (+ token blocks in globals.css); 8 new: Space, Ocean, Sakura,
+  Lo-fi café, Neon city, Snow day, Autumn, Terminal, each with a CSS background effect; picker with previews.
+- **Motion**: page transitions with React `<ViewTransition>` in `app/template.tsx` (sidebar links tag
+  "nav-page"), 3D tilt on cards (`TiltLayer`, class `tilt-card`), staggered `.reveal` entrance.
+- **Verified** on emulators: every field's scene + widgets rendered (screenshots), Space/Neon/Sakura themes,
+  terminal + ECG timers, practice levels, sidebar navigation with transitions and no console errors, phone layout,
+  three.js not in the first download, Playwright 11/11, lint, types, 67 unit tests, build.
+  Fixed during testing: duplicate element symbols, empty-looking heartbeat line (now a travelling pulse),
+  sparse bookshelf, too-strong watercolour texture, hex colours in timer screens → tokens.
+- Note: Firebase packages recommend Node 24 (npm prints EBADENGINE warnings; works on Node 22). Upgrade later.
+
 ### 2026-12-02 — Note attachments, imports that survive page changes, AI fallback
 **Why:** user wanted to upload documents to notes; a syllabus import stopped when switching pages; it felt slow.
 - **Imports keep running**: the upload now lives in an app-wide store (`importJobs.ts`); a sticky note in the
   corner shows "reading your syllabus… 23s" / "ready — review it →" on other pages; the review waits on return.
   Warns before closing the tab during an upload. Elapsed-seconds progress instead of a frozen message.
-- **Speed/reliability**: Gemini was returning 503 (overloaded) and then empty 404s from Google during testing,
-  so speed couldn't be measured. Added automatic model fallback (GEMINI_MODEL → GEMINI_FALLBACK_MODELS,
+- **Speed/reliability**: Gemini was returning 503 (overloaded); the "empty 404s" were a zsh bug in my test
+  commands (`$m:generateContent` is mangled; write `${m}`), not Google. Added automatic model fallback (GEMINI_MODEL → GEMINI_FALLBACK_MODELS,
   default gemini-3.5-flash, gemini-2.5-flash) with a 75 s limit per model; big photos are shrunk in the browser
   to ≤2000 px JPEG before upload.
 - **Note attachments** (PDF, Word, photos, max 8 per note, 10 MB): original in Firebase Storage

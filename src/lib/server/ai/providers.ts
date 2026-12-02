@@ -81,16 +81,19 @@ async function failFromResponse(service: string, response: Response): Promise<ne
 /*
   Gemini models are sometimes overloaded (503), out of free quota (429) or
   renamed (404). Instead of failing, we try the next model in a short list:
-    GEMINI_MODEL (default gemini-3.8-flash), then GEMINI_FALLBACK_MODELS
-    (default "gemini-3.5-flash,gemini-2.5-flash", comma-separated).
-  Each attempt also has a time limit, so a stuck request never hangs the app.
+    GEMINI_MODEL (default gemini-3.5-flash-lite), then GEMINI_FALLBACK_MODELS
+    (default "gemini-3.8-flash,gemini-3.5-flash", comma-separated).
+  The small "lite" model goes first: on 2 Dec 2026 it read a syllabus correctly
+  in about 1 second while the bigger models were overloaded.
+  Each model must START answering within the time limit; once it has, a long
+  answer may take as long as it needs.
 */
 const RETRY_STATUSES = [404, 429, 500, 502, 503, 504];
-const ATTEMPT_TIMEOUT_MS = 75_000;
+const ATTEMPT_TIMEOUT_MS = 40_000;
 
 function geminiModels(): string[] {
-  const primary = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
-  const fallbacks = (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.5-flash,gemini-2.5-flash").split(",").map((m) => m.trim());
+  const primary = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+  const fallbacks = (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.8-flash,gemini-3.5-flash").split(",").map((m) => m.trim());
   return [...new Set([primary, ...fallbacks].filter(Boolean))]; // a Set drops duplicates
 }
 
@@ -123,23 +126,27 @@ class GeminiProvider implements AIProvider {
     const body = this.body(request);
     let last: Response | null = null;
     for (const model of this.models) {
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), ATTEMPT_TIMEOUT_MS);
       try {
         const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${action}`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": this.key },
           body,
           cache: "no-store",
-          signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS), // give up on this model after the time limit
+          signal: abort.signal, // give up on this model after the time limit
         });
         if (response.ok || !RETRY_STATUSES.includes(response.status)) return response;
         console.warn(`Gemini ${model} answered ${response.status}; trying the next model.`);
         last = response;
       } catch (error) {
-        if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+        if (abort.signal.aborted) {
           console.warn(`Gemini ${model} took too long; trying the next model.`);
           continue;
         }
         throw error;
+      } finally {
+        clearTimeout(timer); // it answered (or failed): stop the clock
       }
     }
     if (last) return last; // every model failed: report the last error

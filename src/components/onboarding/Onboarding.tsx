@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { fieldOrder, fieldProfiles } from "@/config/fields";
-import type { Goal, Profile, ThemeChoice } from "@/lib/profile";
-import { goalLabels, knownUniversities, parseAttendanceRule, themeLabels } from "@/lib/profile";
+import type { Goal, Profile } from "@/lib/profile";
+import { goalLabels, knownUniversities, parseAttendanceRule } from "@/lib/profile";
+import ThemePicker from "@/components/settings/ThemePicker";
 
 type OnboardingProps = {
   initial: Profile; // defaults, with the name pre-filled from the Google account
@@ -171,14 +172,8 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
 
         {step === 4 && (
           <>
-            <div className="grid grid-cols-3 gap-2">
-              {(Object.keys(themeLabels) as ThemeChoice[]).map((theme) => (
-                <button key={theme} type="button" onClick={() => update({ theme })} className={optionClasses(draft.theme === theme)}>
-                  {themeLabels[theme]}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-sm text-text-muted">Forest, Rain and Game themes are coming later.</p>
+            <ThemePicker value={draft.theme} onPick={(theme) => update({ theme })} />
+            <p className="mt-3 text-sm text-text-muted">Your field adds its own touches on top (3D scene, textures, widgets). Change both any time in Settings.</p>
           </>
         )}
 

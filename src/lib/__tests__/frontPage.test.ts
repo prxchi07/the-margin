@@ -22,7 +22,7 @@ const openSyllabus = {
   ],
 };
 
-const base = { today: TODAY, subjects: [], attendance: [], overdueTasks: 0, cardsDue: 0, focusStreak: 0 };
+const base = { today: TODAY, subjects: [], attendance: [], overdueTasks: 0, hasTasks: true, cardsDue: 0, focusStreak: 0 };
 
 describe("leadStory", () => {
   it("leads with a close exam that has open topics", () => {
@@ -36,7 +36,7 @@ describe("leadStory", () => {
 
   it("ignores far-away exams and finished syllabi", () => {
     const far = subject({ examDates: [{ id: "e", label: "Exam", date: "2027-02-01" }], syllabus: openSyllabus });
-    expect(leadStory({ ...base, subjects: [far] }).kicker).toBe("Today");
+    expect(leadStory({ ...base, subjects: [far] }).kicker).toBe("All clear");
   });
 
   it("puts low attendance before overdue tasks", () => {
@@ -44,6 +44,21 @@ describe("leadStory", () => {
     const story = leadStory({ ...base, attendance: [{ subject: os, summary: summarize(6, 10, 75) }], overdueTasks: 3 });
     expect(story.kicker).toBe("Attendance alert");
     expect(story.emphasis).toBe("six classes to recover");
+  });
+
+  it("only claims what the data shows", () => {
+    const empty = leadStory({ ...base, hasTasks: false });
+    expect(empty.kicker).toBe("Getting started");
+    expect(empty.summary).not.toMatch(/safe|overdue|minimum/);
+    // tasks but no classes marked: nothing about attendance
+    expect(leadStory(base).summary).toBe("Nothing is overdue.");
+  });
+
+  it("still reports a close exam when no topics are open", () => {
+    const exam = [{ id: "e", label: "Viva", date: "2026-12-02" }];
+    const done = { units: [openSyllabus.units[0]] };
+    expect(leadStory({ ...base, subjects: [subject({ examDates: exam })] }).emphasis).toBe("no syllabus added yet");
+    expect(leadStory({ ...base, subjects: [subject({ examDates: exam, syllabus: done })] }).emphasis).toBe("syllabus covered");
   });
 
   it("falls back to an all-clear story with the streak", () => {

@@ -12,9 +12,11 @@ import { allTopics } from "@/lib/syllabus";
     1. An exam within 14 days with syllabus topics still open
     2. A subject below its attendance minimum
     3. Overdue tasks
-    4. A pile of flashcards due
-    5. A subject right at the edge of its minimum
-    6. Nothing urgent: a calm "all clear" story
+    4. An exam within 14 days with no open topics (covered, or no syllabus added)
+    5. A pile of flashcards due
+    6. A subject right at the edge of its minimum
+    7. Nothing urgent. It only claims what your data shows: with no classes
+       marked it says nothing about attendance, and so on.
 */
 
 export type LeadStory = {
@@ -32,6 +34,7 @@ export type FrontPageInput = {
   subjects: Subject[];
   attendance: { subject: Subject; summary: AttendanceSummary }[];
   overdueTasks: number;
+  hasTasks: boolean; // false = no tasks yet, so "nothing is overdue" would mean nothing
   cardsDue: number;
   focusStreak: number;
 };
@@ -57,19 +60,19 @@ function whenText(days: number): string {
 }
 
 export function leadStory(input: FrontPageInput): LeadStory {
-  const { today, subjects, attendance, overdueTasks, cardsDue, focusStreak } = input;
+  const { today, subjects, attendance, overdueTasks, hasTasks, cardsDue, focusStreak } = input;
 
   // 1. Closest exam within two weeks that still has open topics
-  const exams = subjects
+  const closeExams = subjects
     .map((subject) => ({ subject, exam: nextExam(subject, today) }))
     .filter((item) => item.exam !== null && item.exam.daysLeft <= 14)
     .map((item) => {
       const topics = allTopics(item.subject.syllabus);
       const openUnits = item.subject.syllabus.units.filter((unit) => unit.topics.some((topic) => !topic.done)).length;
-      return { ...item, daysLeft: item.exam?.daysLeft ?? 0, openTopics: topics.filter((topic) => !topic.done).length, openUnits };
+      return { ...item, daysLeft: item.exam?.daysLeft ?? 0, topicCount: topics.length, openTopics: topics.filter((topic) => !topic.done).length, openUnits };
     })
-    .filter((item) => item.openTopics > 0)
     .sort((a, b) => a.daysLeft - b.daysLeft);
+  const exams = closeExams.filter((item) => item.openTopics > 0);
   if (exams.length > 0) {
     const { subject, exam, daysLeft, openTopics, openUnits } = exams[0];
     const perDay = Math.max(1, Math.ceil(openTopics / Math.max(1, daysLeft)));
@@ -113,7 +116,22 @@ export function leadStory(input: FrontPageInput): LeadStory {
     };
   }
 
-  // 4. Lots of flashcards due
+  // 4. A close exam with nothing left open (rule 1 took the others)
+  if (closeExams.length > 0) {
+    const { subject, exam, daysLeft, topicCount } = closeExams[0];
+    const covered = topicCount > 0;
+    return {
+      kicker: "Exam ahead",
+      headline: `${subject.name} ${exam?.label.toLowerCase() || "exam"} ${whenText(daysLeft)},`,
+      emphasis: covered ? "syllabus covered" : "no syllabus added yet",
+      summary: covered ? "Every topic is ticked off, so spend the time revising and practising." : "Add its topics and this page can plan your revision.",
+      note: covered ? "→ try a past paper" : "→ import the syllabus",
+      tone: "warning",
+      href: `/subjects/${subject.id}`,
+    };
+  }
+
+  // 5. Lots of flashcards due
   if (cardsDue >= 10) {
     return {
       kicker: "Review desk",
@@ -126,7 +144,7 @@ export function leadStory(input: FrontPageInput): LeadStory {
     };
   }
 
-  // 5. Right at the edge of the minimum
+  // 6. Right at the edge of the minimum
   const edge = attendance.find((item) => item.summary.level === "edge");
   if (edge) {
     return {
@@ -140,12 +158,27 @@ export function leadStory(input: FrontPageInput): LeadStory {
     };
   }
 
-  // 6. All clear
+  // 7. Nothing urgent: list only the things we can actually see
+  const facts: string[] = [];
+  if (subjects.some((subject) => nextExam(subject, today) !== null)) facts.push("no exams in the next two weeks");
+  if (attendance.length > 0) facts.push("every marked subject is above its minimum");
+  if (hasTasks) facts.push("nothing is overdue");
+  if (facts.length === 0) {
+    return {
+      kicker: "Getting started",
+      headline: "A fresh page,",
+      emphasis: "ready for your first entries",
+      summary: "Add classes, exam dates or tasks, and this page will start reporting on them.",
+      note: "→ your timetable is a good start",
+      tone: "calm",
+      href: "/attendance",
+    };
+  }
   return {
-    kicker: "Today",
+    kicker: "All clear",
     headline: focusStreak > 1 ? `${capitalise(spellNumber(focusStreak))} days in a row,` : "Nothing urgent on the desk,",
     emphasis: focusStreak > 1 ? "keep the streak going" : "a good day to get ahead",
-    summary: "No exams close, attendance is safe and nothing is overdue.",
+    summary: `${capitalise(facts.join("; "))}.`,
     note: "→ pick one topic and go deep",
     tone: "calm",
     href: "/focus",

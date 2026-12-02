@@ -2,26 +2,34 @@
 
 import { useEffect } from "react";
 import { useProfile } from "@/hooks/useStudyData";
-import { extrasFor } from "@/config/themes";
+import { themeFor } from "@/config/themes";
+import { skinFor } from "@/config/fieldSkins";
 
 /*
-  Puts the user's theme on the <html> tag as data-theme. globals.css has a
-  set of colour values for each theme; with no attribute, the device's
-  light/dark setting decides. Also draws the theme's background layer
-  (rain, forest light) — purely decorative, hidden from screen readers.
+  Puts your THEME and your FIELD on the <html> tag (data-theme, data-field).
+  globals.css has colour values for each theme and each field, so every page
+  follows both. Also draws the theme's background effect and the field's
+  texture: purely decorative, hidden from screen readers.
 */
 export default function ThemeApplier() {
   const { profile, loading } = useProfile();
   const theme = profile.theme;
+  const field = profile.field;
 
   useEffect(() => {
     if (loading) return;
     const root = document.documentElement; // the <html> element
     if (theme === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", theme);
-  }, [theme, loading]);
+    root.setAttribute("data-field", field);
+  }, [theme, field, loading]);
 
-  const backdrop = loading ? "none" : extrasFor(theme).backdrop;
-  if (backdrop === "none") return null;
-  return <div className={`theme-${backdrop}-layer`} aria-hidden="true" />;
+  if (loading) return null;
+  const backdrop = themeFor(theme).backdrop;
+  return (
+    <>
+      <div className="field-backdrop" data-backdrop={skinFor(field).backdrop} aria-hidden="true" />
+      {backdrop !== "none" && <div className={`theme-layer theme-${backdrop}-layer`} aria-hidden="true" />}
+    </>
+  );
 }

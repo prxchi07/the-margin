@@ -127,7 +127,7 @@ export default function AttendanceView() {
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {overview.map(({ subject, summary }) => (
             <li key={subject.id}>
-              <Link href={`/subjects/${subject.id}`} className="block rounded-card border border-border bg-surface p-4 hover:border-accent">
+              <Link href={`/subjects/${subject.id}`} className="tilt-card block rounded-card border border-border bg-surface p-4 hover:border-accent">
                 <div className="mb-2 flex items-start justify-between gap-3">
                   <p className="font-display text-2xl leading-tight"><SubjectDot subjectId={subject.id} />{subject.name}</p>
                   <Stamp

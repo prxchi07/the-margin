@@ -6,7 +6,10 @@ import type { FieldId } from "@/config/fields";
 */
 
 export type Goal = "semester" | "placements" | "competitive" | "learning";
-export type ThemeChoice = "system" | "light" | "dark" | "forest" | "rain" | "game";
+// Themes live in one registry (src/config/themes.ts); the type comes from there
+import type { ThemeChoice } from "@/config/themes";
+import { themeIds, themes } from "@/config/themes";
+export type { ThemeChoice };
 
 export type Profile = {
   name: string;
@@ -46,14 +49,7 @@ export const goalLabels: Record<Goal, string> = {
   learning: "Learn things properly",
 };
 
-export const themeLabels: Record<ThemeChoice, string> = {
-  system: "Match my device",
-  light: "Light",
-  dark: "Dark",
-  forest: "Forest",
-  rain: "Rain",
-  game: "Game",
-};
+export const themeLabels = Object.fromEntries(themeIds.map((id) => [id, themes[id].label])) as Record<ThemeChoice, string>;
 
 /** "75", "80.5" → a valid percentage, or null if it isn't one. */
 export function parseAttendanceRule(text: string): number | null {

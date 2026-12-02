@@ -92,7 +92,7 @@ export default function SubjectList() {
             const exam = nextExam(subject, today);
             return (
               <li key={subject.id}>
-                <Link href={`/subjects/${subject.id}`} className="block rounded-card border border-border border-t-4 border-t-margin bg-surface p-4 hover:border-accent">
+                <Link href={`/subjects/${subject.id}`} className="tilt-card block rounded-card border border-border border-t-4 border-t-margin bg-surface p-4 hover:border-accent">
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-display text-2xl leading-tight"><SubjectDot subjectId={subject.id} />{subject.name}</p>
                     <p className="text-xs text-text-muted">{[subject.code, subject.credits !== null ? `${subject.credits} credits` : ""].filter(Boolean).join(" · ")}</p>

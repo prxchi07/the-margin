@@ -52,6 +52,7 @@ export type PracticeLog = {
   date: string; // "YYYY-MM-DD"
   count: number; // how many done
   correct: number | null; // how many right, if it applies
+  level?: string; // e.g. "Easy" / "Medium" / "Hard" — the levels come from your field skin
   subjectId: string | null;
   note: string;
   createdAt: string;

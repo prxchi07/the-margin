@@ -6,7 +6,7 @@ An all-in-one study app that **sets itself up for your field of study**: tasks, 
 with spaced repetition, subjects and syllabus, attendance with a bunk calculator, notes, practice
 tracking, boards, stats — plus AI inside the app and an **MCP connector** so Claude can use your data.
 
-Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Firebase (Auth + Firestore).
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, three.js / React Three Fiber and Firebase (Auth, Firestore, Storage).
 
 **Design:** a newspaper front page printed on notebook paper. Serif headlines (Instrument Serif), handwritten
 margin notes (Caveat), ruled lines, a red margin, highlighter, attendance "stamps", sticky notes and flashcards as
@@ -26,7 +26,8 @@ index cards that flip. The front page's lead story is written from your own data
 | Building blocks | Templated notes (lab record, case brief IRAC, essay outline…), practice tracker, kanban board, reading list, logbook. |
 | AI assistant | Answers from **your** syllabus and notes (RAG with BM25 retrieval) and shows its sources. Gemini or OpenRouter. |
 | Stats | Focus per day, time by subject, review accuracy, practice, attendance and syllabus progress. |
-| Themes | Paper, Night journal, Forest (a tree grows while you focus), Rain, Game (quests and XP). |
+| Field skins | Each field gets its own WebGL 3D scene (servers and git graph, DNA and a beating heart, scales of justice that tip with your attendance…), background texture, widgets, timer and words. |
+| Themes | 14 themes from one registry: Paper, Night journal, Forest, Rain, Game, Space, Ocean, Sakura, Lo-fi café, Neon city, Snow day, Autumn, Terminal… with animated backgrounds. |
 | Grades | Marks per assessment, projected grade, "needs 52/70 in the end-term", SGPA/CGPA with past semesters and a target. |
 | Calendar | Month view of exams, deadlines and holidays, plus an automatic revision plan from your open syllabus topics. |
 | Reminders | One-tap marking of classes that just ended; optional notifications (PWA). |

@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useAttendanceRecords, useBoard, useCalendarSettings, useFocusSessions, useProfile, useReadings, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
+import { useAttendanceRecords, useBoard, useCalendarSettings, useFocusSessions, usePractice, useProfile, useReadings, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
+import { fieldWords, skinFor } from "@/config/fieldSkins";
+import FieldHero from "@/components/scene3d/FieldHero";
+import FieldWidgets from "@/components/fields/FieldWidgets";
+import { focusPerDay, lastDays } from "@/lib/stats";
 import { useAttendanceActions } from "@/hooks/useAttendanceActions";
 import { useNowMinutes } from "@/hooks/useNowMinutes";
 import { classesToMark } from "@/lib/reminders";
@@ -36,7 +40,8 @@ const MAX_STAMPS = 4;
 export default function Dashboard() {
   const { tasks, loading: tasksLoading, saveTask } = useTasks();
   const { sessions, loading: sessionsLoading } = useFocusSessions();
-  const { cards, loading: cardsLoading } = useFlashcards();
+  const { cards, reviewDays, loading: cardsLoading } = useFlashcards();
+  const { logs: practiceLogs } = usePractice();
   const { subjects, loading: subjectsLoading } = useSubjects();
   const { slots } = useTimetable();
   const { items: boardItems } = useBoard();
@@ -86,7 +91,18 @@ export default function Dashboard() {
   const setupLeft = setupSteps.filter((step) => !step.done).length;
   const isFirstEdition = subjects.length === 0;
 
-  const story = leadStory({ today, subjects, attendance, overdueTasks: overdueCount, cardsDue, focusStreak: streak });
+  // Your field's look: 3D scene, objects, widgets and words (src/config/fieldSkins.ts)
+  const skin = skinFor(profile.field);
+  const sceneData = {
+    // -1 (attendance in trouble) … 1 (comfortably safe): how far the average subject is above its minimum
+    balance: attendance.length === 0 ? 0 : Math.max(-1, Math.min(1, attendance.reduce((sum, a) => sum + ((a.summary.percent ?? 0) - a.summary.rule) / 15, 0) / attendance.length)),
+    bars: focusPerDay(sessions, lastDays(today, 7)).map((day) => day.value),
+    streak,
+  };
+  // Widgets that already show attendance replace the plain stamps
+  const showStamps = !skin.widgets.some((w) => w === "vitals" || w === "ticker" || w === "elements");
+
+  const story = leadStory({ today, subjects, attendance, overdueTasks: overdueCount, hasTasks: tasks.length > 0, cardsDue, focusStreak: streak });
   const storyColour = story.tone === "urgent" ? "text-danger" : story.tone === "warning" ? "text-warning" : "text-accent";
   const worst = attendance[0];
 
@@ -112,37 +128,50 @@ export default function Dashboard() {
             {profile.course ? ` · ${profile.course}` : ""}
           </p>
         </div>
-        <div className="flex flex-wrap justify-between gap-x-4 border-b border-ink py-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-ink py-1">
           <p className="kicker">{strap.join(" · ")}</p>
+          {/* Your field's objects, as a little row of icons in the masthead */}
+          <span className="flex gap-2" style={{ color: "var(--field-1)" }} aria-hidden="true">
+            {skin.motifs.map((Icon, i) => <Icon key={i} size={14} strokeWidth={1.75} />)}
+          </span>
           {profile.name && <p className="kicker">Edition for {firstName(profile.name)}</p>}
         </div>
       </header>
 
+      {/* ---------- hero band: the lead story next to your field's 3D scene ---------- */}
+      <section className="reveal mb-8 grid grid-cols-1 items-center gap-2 border-b border-ink pb-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div>
+            {isFirstEdition ? (
+              <section>
+                <Kicker className="text-accent">First edition</Kicker>
+                <h2 className="mt-1 font-display text-4xl leading-[1.05] sm:text-[2.6rem]">
+                  Welcome to The Margin, <em>your semester on one page</em>
+                </h2>
+                <p className="mt-2 text-sm text-text-muted">Every morning this page writes itself from your subjects, timetable and tasks. Five steps and it&apos;s yours.</p>
+              </section>
+            ) : (
+            <section>
+              <Kicker>
+                <span style={{ color: "var(--field-ink-1)" }}>{skin.words.heroKicker}</span> · <span className={storyColour}>{story.kicker}</span>
+              </Kicker>
+              <Link href={story.href} className="group block">
+                <h2 className="mt-1 font-display text-4xl leading-[1.05] group-hover:underline group-hover:decoration-1 sm:text-[2.6rem]">
+                  {story.headline} {story.emphasis && <em>{story.emphasis}</em>}
+                </h2>
+              </Link>
+              <p className="mt-2 text-sm text-text-muted">{story.summary}</p>
+              <HandNote className="mt-1 -rotate-1" tone={story.tone === "urgent" ? "red" : "ink"}>
+                {story.note}
+              </HandNote>
+            </section>
+            )}
+        </div>
+        <FieldHero skin={skin} data={sceneData} />
+      </section>
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* ---------- left: lead story + today's list ---------- */}
         <div className="flex flex-col gap-8">
-          {isFirstEdition ? (
-            <section>
-              <Kicker className="text-accent">First edition</Kicker>
-              <h2 className="mt-1 font-display text-4xl leading-[1.05] sm:text-[2.6rem]">
-                Welcome to The Margin, <em>your semester on one page</em>
-              </h2>
-              <p className="mt-2 text-sm text-text-muted">Every morning this page writes itself from your subjects, timetable and tasks. Five steps and it&apos;s yours.</p>
-            </section>
-          ) : (
-          <section>
-            <Kicker className={storyColour}>{story.kicker}</Kicker>
-            <Link href={story.href} className="group block">
-              <h2 className="mt-1 font-display text-4xl leading-[1.05] group-hover:underline group-hover:decoration-1 sm:text-[2.6rem]">
-                {story.headline} {story.emphasis && <em>{story.emphasis}</em>}
-              </h2>
-            </Link>
-            <p className="mt-2 text-sm text-text-muted">{story.summary}</p>
-            <HandNote className="mt-1 -rotate-1" tone={story.tone === "urgent" ? "red" : "ink"}>
-              {story.note}
-            </HandNote>
-          </section>
-          )}
 
           {setupLeft > 0 && (
             <Column kicker={`Getting started · ${setupSteps.length - setupLeft} of ${setupSteps.length}`}>
@@ -262,13 +291,14 @@ export default function Dashboard() {
 
         {/* ---------- right: figures, stamps, sticky note ---------- */}
         <aside className="flex flex-col gap-7 lg:border-l lg:border-ink lg:pl-7">
-          <Link href="/focus" className="block">
+          <Link href="/focus" className="tilt-card reveal block rounded-card p-3" style={{ "--i": 1 } as React.CSSProperties}>
             <BigFigure label="Focus today" value={formatMinutes(minutesToday)} />
             <HandNote tone={streak > 0 ? "green" : "ink"} className="mt-1">
               {minutesToday > 0 ? `${formatDayCount(streak)} in a row ✓` : streak > 0 ? `keep the ${formatDayCount(streak)} streak!` : "start one today →"}
             </HandNote>
           </Link>
 
+          {showStamps && (
           <Column kicker="Attendance">
             {attendance.length === 0 ? (
               <p className="text-sm text-text-muted">
@@ -295,10 +325,17 @@ export default function Dashboard() {
               </>
             )}
           </Column>
+          )}
 
-          <Link href="/flashcards" className="block self-start">
+          {/* Your field's signature widgets (chosen by its skin) */}
+          <FieldWidgets
+            skin={skin}
+            data={{ today, subjects, attendance, tasks, sessions, practice: practiceLogs, reviewDays, board: boardItems, readings }}
+          />
+
+          <Link href="/flashcards" className="tilt-card block self-start">
             <StickyNote tilt={2} className="w-48">
-              <p className="font-hand text-2xl leading-none">{cardsDue === 0 ? "no cards due" : `${cardsDue} ${cardsDue === 1 ? "card" : "cards"} due`}</p>
+              <p className="font-hand text-2xl leading-none">{cardsDue === 0 ? "no cards due" : fieldWords(skin.words.cardsDue, cardsDue)}</p>
               <p className="mt-1 text-xs">{cardsDue === 0 ? "all caught up" : "review now →"}</p>
             </StickyNote>
           </Link>

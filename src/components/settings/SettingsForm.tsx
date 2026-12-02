@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { fieldOrder, fieldProfiles, type FieldId } from "@/config/fields";
 import type { Goal, Profile, ThemeChoice } from "@/lib/profile";
-import { goalLabels, parseAttendanceRule, themeLabels } from "@/lib/profile";
+import { goalLabels, parseAttendanceRule } from "@/lib/profile";
+import ThemePicker from "./ThemePicker";
 
 type SettingsFormProps = {
   profile: Profile;
@@ -118,21 +119,7 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
 
       <section className="rounded-card border border-border bg-surface p-5">
         <h2 className="kicker mb-3 border-b border-ink pb-1">Theme</h2>
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(themeLabels) as ThemeChoice[]).map((theme) => (
-            <button
-              key={theme}
-              type="button"
-              onClick={() => pickTheme(theme)}
-              aria-pressed={draft.theme === theme}
-              className={`rounded-control border px-3 py-1.5 text-sm ${
-                draft.theme === theme ? "border-accent bg-accent-soft text-accent" : "border-border text-text-muted hover:text-text"
-              }`}
-            >
-              {themeLabels[theme]}
-            </button>
-          ))}
-        </div>
+        <ThemePicker value={draft.theme} onPick={pickTheme} />
       </section>
 
       <section className="rounded-card border border-border bg-surface p-5 text-sm">

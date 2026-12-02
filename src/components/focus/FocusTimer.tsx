@@ -19,7 +19,8 @@ import {
 } from "@/lib/timer";
 import { playChime } from "@/lib/sound";
 import TimerVisual from "./TimerVisual";
-import { extrasFor } from "@/config/themes";
+import { themeFor } from "@/config/themes";
+import { skinFor } from "@/config/fieldSkins";
 import TimerSettingsPanel from "./TimerSettingsPanel";
 import TodaySessions from "./TodaySessions";
 
@@ -37,7 +38,11 @@ export default function FocusTimer() {
   const { tasks } = useTasks();
   const today = useToday();
   const { profile } = useProfile();
-  const themeExtras = extrasFor(profile.theme); // the timer picture and Start label depend on the theme
+  // The timer picture and Start words come from your field skin, unless the theme overrides them
+  const theme = themeFor(profile.theme);
+  const skin = skinFor(profile.field);
+  const timerVisual = theme.timer ?? skin.timer;
+  const startLabel = theme.startLabel ?? skin.words.focus;
 
   // "now" only exists to make the clock re-render while running. It's null
   // until the first tick, because reading the time during render isn't allowed.
@@ -167,7 +172,7 @@ export default function FocusTimer() {
           ))}
         </div>
 
-        <TimerVisual visual={themeExtras.timer} progress={progress} isBreak={isBreak} level={sessionNumber}>
+        <TimerVisual visual={timerVisual} progress={progress} isBreak={isBreak} level={sessionNumber}>
           <p className="font-display text-7xl tabular-nums leading-none" aria-live="off">
             {clock}
           </p>
@@ -182,7 +187,7 @@ export default function FocusTimer() {
             onClick={handleStartPause}
             className="min-w-28 rounded-control bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
           >
-            {timer.status === "running" ? "Pause" : timer.status === "paused" ? "Resume" : themeExtras.startLabel}
+            {timer.status === "running" ? "Pause" : timer.status === "paused" ? "Resume" : startLabel}
           </button>
           <button type="button" onClick={handleSkip} className="rounded-control border border-border px-4 py-2 text-sm hover:bg-surface-muted">
             {isBreak ? "Skip break" : "Finish early"}

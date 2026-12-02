@@ -6,7 +6,9 @@ import { moreItem, navItemsFor } from "@/config/navigation";
 import type { NavItem } from "@/config/navigation";
 import { fieldProfiles } from "@/config/fields";
 import { extrasFor } from "@/config/themes";
+import { skinFor } from "@/config/fieldSkins";
 import { useProfile } from "@/hooks/useStudyData";
+import ShortcutHint from "@/components/command/ShortcutHint";
 import AccountMenu from "@/components/auth/AccountMenu";
 
 /*
@@ -36,6 +38,10 @@ export default function Sidebar() {
         <Link href="/" className="border-b border-ink px-5 pb-3 pt-5">
           <span className="block font-display text-3xl leading-none">The Margin</span>
           <span className="kicker mt-1 block">your semester, daily</span>
+          {/* Your field's objects (a server, a stethoscope, scales…) under the name */}
+          <span className="mt-2 flex gap-2" style={{ color: "var(--field-1)" }} aria-hidden="true">
+            {skinFor(profile.field).motifs.slice(0, 6).map((Icon, i) => <Icon key={i} size={15} strokeWidth={1.6} />)}
+          </span>
         </Link>
         <ul className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3">
           {navItems.map((item) => {
@@ -45,6 +51,7 @@ export default function Sidebar() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  transitionTypes={["nav-page"]} // tells the page transition to animate (see app/template.tsx)
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-control px-2 py-1.5 text-sm transition-colors ${
                     active ? "font-medium text-text" : "text-text-muted hover:bg-surface-muted hover:text-text"
@@ -57,9 +64,7 @@ export default function Sidebar() {
             );
           })}
         </ul>
-        <p className="px-5 pb-2 text-[11px] text-text-muted">
-          <kbd className="rounded border border-border px-1">Ctrl</kbd> <kbd className="rounded border border-border px-1">K</kbd> quick bar
-        </p>
+        <ShortcutHint />
         <AccountMenu />
       </nav>
 
@@ -72,6 +77,7 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              transitionTypes={["nav-page"]}
               aria-current={active ? "page" : undefined}
               className={`flex min-w-14 flex-col items-center gap-0.5 rounded-control px-2 py-1 text-[11px] ${active ? "font-medium text-accent" : "text-text-muted"}`}
             >
