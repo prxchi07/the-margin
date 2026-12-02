@@ -65,11 +65,15 @@ real Claude connection, deploy.
 
 ### 2026-12-02 — LIVE
 - App: https://the-margin--studyhub-9a7c9.us-central1.hosted.app (App Hosting, backend `the-margin`, us-central1, Node 22,
-  deployed from this laptop). Short link https://the-margin.web.app forwards to it (Firebase Hosting, 302).
-- Redeploy: `npx firebase deploy --only apphosting:the-margin --project studyhub-9a7c9`. Short link only: `--only hosting:the-margin`.
+  deployed from this laptop). 
+  **Main address: https://the-margin.web.app** = Firebase Hosting REWRITE to the Cloud Run service (which allows public calls:
+  allUsers run.invoker, approved by the owner; undo: `gcloud run services remove-iam-policy-binding the-margin
+  --region us-central1 --project studyhub-9a7c9 --member=allUsers --role=roles/run.invoker`, then restore a redirect).
+  Hosting sets no-cache on pages (Next sends a year-long s-maxage). Hosting cuts requests off at 60 s: long AI imports may fail.
+- Redeploy: `npx firebase deploy --only apphosting:the-margin --project studyhub-9a7c9`. Only if firebase.json hosting changes: `--only hosting:the-margin`.
 - AI limits: 30 per person, 3 per guest, 60 for all guests per day. Budget alert: 100 rupees a month (alerts only, no cap).
 - Checked live: pages load, APIs refuse signed-out calls, the Gemini key is not in any browser script.
-- NOT checked live: Google sign-in (needs Authorized domains), AI with the real key on the server, uploads, a real phone.
+- Waiting: Anonymous sign-in must be enabled for the demo. NOT checked live: Google sign-in, AI streaming on the short address, AI with the real key on the server, uploads, a real phone.
 - To do: security headers, App Check, own domain (then update the redirect and Authorized domains).
 
 

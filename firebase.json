@@ -35,16 +35,33 @@
   "hosting": {
     "site": "the-margin",
     "public": "hosting",
-    "redirects": [
+    "rewrites": [
       {
-        "source": "/",
-        "destination": "https://the-margin--studyhub-9a7c9.us-central1.hosted.app/",
-        "type": 302
+        "source": "**",
+        "run": {
+          "serviceId": "the-margin",
+          "region": "us-central1"
+        }
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       },
       {
-        "source": "/:path*",
-        "destination": "https://the-margin--studyhub-9a7c9.us-central1.hosted.app/:path*",
-        "type": 302
+        "source": "/_next/static/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
       }
     ]
   }
