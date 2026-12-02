@@ -7,6 +7,9 @@ import AuthGate from "@/components/auth/AuthGate";
 import ImportLocalData from "@/components/auth/ImportLocalData";
 import OnboardingGate from "@/components/onboarding/OnboardingGate";
 import ThemeApplier from "@/components/settings/ThemeApplier";
+import ClassReminders from "@/components/reminders/ClassReminders";
+import DemoBanner from "@/components/demo/DemoBanner";
+import CommandPalette from "@/components/command/CommandPalette";
 import "./globals.css";
 
 /*
@@ -54,12 +57,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           {/* pb-20 leaves room for the phone bottom bar so it never covers content */}
           <main className="min-w-0 flex-1 p-6 pb-20 md:p-8">
-            <div className="mx-auto max-w-4xl">
+            <div className="mx-auto max-w-5xl">
               {/* Pages only show once you're signed in */}
               <AuthGate>
                 {/* New users go through setup first */}
                 <OnboardingGate>
+                  <DemoBanner />
                   <ImportLocalData />
+                  <ClassReminders />
+                  <CommandPalette />
                   {children}
                 </OnboardingGate>
               </AuthGate>

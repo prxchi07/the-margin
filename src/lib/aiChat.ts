@@ -6,6 +6,9 @@ import type { SourceDoc } from "@/lib/retrieval";
 */
 
 export type ChatMessage = { role: "user" | "assistant"; text: string };
+
+/** Marks an error message inside a streamed answer (a character that never appears in normal text). */
+export const CHAT_ERROR_MARK = "\u0000ERROR:";
 export type ChatSource = { n: number; title: string; docId: string };
 
 export const CHAT_LIMITS = {
@@ -46,3 +49,12 @@ export function cleanDocs(raw: unknown): SourceDoc[] {
   }
   return docs;
 }
+
+/** A saved conversation (users/{uid}/chats/{id}). Long chats keep only the latest turns. */
+export type SavedChat = {
+  id: string;
+  title: string;
+  turns: (ChatMessage & { sources?: ChatSource[] })[];
+  updatedAt: string;
+};
+export const SAVED_TURNS_MAX = 40;

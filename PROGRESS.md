@@ -10,27 +10,28 @@ quick add, Vitest tests, README, deploy config) built and tested on the Firebase
 **Not done yet = things only the user can do** (see "For you" below): real-AI test, Admin credentials,
 real Claude connection, deploy.
 
-## For you (morning list, in this order)
-1. **Try it** at http://localhost:3000 (dev server). New pages: Notes, Practice, Board (named per field),
-   Reading list, Logbook, AI assistant, Stats; Settings now has AI status and "Connect an AI app"; themes
-   Forest / Rain / Game; quick add on Tasks ("DBMS quiz friday high").
-2. **Real AI test** (Gemini was overloaded last night): Subjects → Import from PDF or photo; a deck → Make
-   cards with AI; AI assistant → "What's left?". If a model error appears, set `GEMINI_MODEL` in `.env.local`.
-3. **Admin credentials for the connector on your laptop** (needed for Settings → Connect an AI app against the
-   REAL project; emulators don't need it): install the Google Cloud CLI, then run
-   `gcloud auth application-default login` once. Without it the token section shows "couldn't reach the database".
-4. **Deploy the updated security rules** (adds the explicit `connectorTokens` deny):
+## For you (in this order)
+1. **Try it** at http://localhost:3000: Grades, Calendar, Weekend edition (More), Ctrl+K, demo button on the
+   sign-in screen (needs step 3), sharing, Settings → Your data / Class reminders.
+2. **Real AI test** (Gemini was overloaded earlier): syllabus import, timetable photo import, AI cards, assistant.
+3. **Firebase console** (project studyhub-9a7c9): Authentication → Sign-in method → enable **Anonymous** (for
+   "Try the demo"); consider auto-deleting old anonymous accounts.
+4. **Deploy the new security rules** (`shares`, `connectorTokens`):
    `npx firebase deploy --only firestore:rules --project studyhub-9a7c9`
-5. **Connect Claude Code** (after 3): create a token in Settings, run the `claude mcp add …` command shown,
-   ask "What's due today in StudyHub?".
-6. **Deploy to the internet** (when ready): fill `apphosting.yaml`, set the Gemini secret, create the App
-   Hosting backend (README → Deploy). Set a budget alert first. Then: OAuth for claude.ai's connector
-   directory, Firestore-backed AI limit.
-7. Optional: `OPENROUTER_API_KEY` to try Claude/GPT through the adapter (untested — no key).
+5. **Admin credentials on your laptop** (Firestore AI limit, connector tokens, account delete against the real
+   project): `gcloud auth application-default login`. Without it: AI limit falls back to memory; tokens and
+   account delete show an error.
+6. **Grade scale:** check the default 10-point scale and the Amity template (30 internal + 70 end-term)
+   against your real evaluation scheme; edit on the Grades page.
+7. **GitHub:** create a repo, push, and CI runs automatically (I didn't push anything).
+8. **Deploy (App Hosting):** budget alert first; fill `apphosting.yaml`; Gemini secret; optional App Check
+   (register reCAPTCHA v3, set `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, then `APP_CHECK_ENFORCE=true`, and enforce in
+   the console). Add the hosted domain to Firebase Auth "Authorized domains".
+9. Optional: `OPENROUTER_API_KEY`; Sentry (needs an account) — `/api/client-error` logs crashes meanwhile.
 
 ## Next steps (building)
-1. After deploy: OAuth 2.1 for the MCP server (claude.ai custom connectors need it), move the AI daily limit
-   to Firestore `usage` with the Admin SDK (memory limit resets on restart and isn't shared across instances).
+1. After deploy: OAuth 2.1 for the MCP server (claude.ai custom connectors need it); real push reminders
+   (Firebase Cloud Messaging + a scheduled job) so reminders work with the app closed.
 2. Embeddings for retrieval (BM25 works on words; embeddings would match meaning).
 3. Save assistant chats (`chats` collection) if wanted; timetable-from-photo import.
 4. User interviews (one student per field), then tune field profiles.
@@ -39,7 +40,9 @@ real Claude connection, deploy.
 - **Not tested with real services:** Gemini (overloaded during the session), OpenRouter (no key), MCP tools
   against the real project (needs Admin credentials), a real Claude client connecting (tested with curl
   JSON-RPC calls in both the 2026-07-28 and 2025 styles instead).
-- AI daily limit lives in server memory (resets on restart; one counter per server instance).
+- AI daily limit: in Firestore now, but falls back to memory if Admin credentials are missing (logs a warning).
+- Class reminder notifications only work while the app is open/installed and alive (no server push yet).
+- Grade scale and Amity template are assumptions — the user must check them.
 - MCP uses personal connector tokens, not OAuth: fine for Claude Code / local clients; claude.ai's connector
   directory needs OAuth + HTTPS hosting.
 - Themes: accent buttons use `text-white`; in Rain/Dark the white-on-accent contrast is a little low (~4:1).
@@ -56,6 +59,50 @@ real Claude connection, deploy.
 ---
 
 ## Log
+
+### 2026-12-02 — Upload hardening: real file types + Word (.docx) import
+- The server no longer trusts the browser's file type: `src/lib/fileSignature.ts` reads the magic bytes
+  (PDF, PNG, JPEG, WebP, HEIC/HEIF, DOCX = ZIP containing word/document.xml). 3 tests incl. fakes.
+- Word files: text extracted with `mammoth` 1.13.0 (new package, BSD licence) in `ai/upload.ts`, capped at
+  60k characters, sent to the AI as fenced data; PDFs/photos still go as files. Syllabus + timetable imports.
+- Browser check accepts by type OR file name (browsers often send no type for .docx/.heic).
+- Verified on emulators with real files: .docx (with and without a type) and PDF accepted on both routes;
+  HTML renamed .pdf → 415; broken/fake Word files → 400 with a clear message; mammoth output checked.
+
+### 2026-12-01 — "Do everything": deploy safety, grades, calendar, sharing, AI streaming, CI
+**Built**
+- Deploy safety: AI daily limit in Firestore `users/{uid}/usage/{date}` (transaction; memory fallback without
+  Admin credentials); optional App Check (client token + server check when `APP_CHECK_ENFORCE=true`); Google
+  sign-in falls back to redirect when pop-ups are blocked; PWA (`manifest.ts`, generated `/icon/192|512`, `sw.js`).
+- Demo: "Try the demo" = guest account seeded with a sample semester dated from today (`demoData.ts`,
+  DemoSeeder, DemoBanner with "Start my own" that deletes the demo account).
+- Your data: JSON export; `DELETE /api/account` (recursive delete, tokens, shares, auth user).
+- Grades/CGPA (`grades.ts`, /grades): assessments per subject (Amity-style template), projected grade,
+  "needs X/70 in End-term", SGPA/CGPA with past semesters, target CGPA → SGPA needed, editable grade scale.
+- Calendar (/calendar): month grid (exams, tasks, board, holidays), holidays; revision planner (`planner.ts`,
+  greedy by "most behind" exam, revision day before each exam, unscheduled topics reported); front page
+  "Revise today".
+- Class reminders: front page "Mark today's classes" (one tap); optional notifications while the app is
+  open/installed (`ClassReminders`, Settings toggle, per device).
+- Timetable from photo (`/api/import-timetable`, `cleanTimetable`, review UI); shared `ai/upload.ts`.
+- Sharing by code (`share.ts`, `useShares`, /share, Settings "Your shared items"); rules for `shares`.
+- AI: streaming answers (SSE from Gemini/OpenRouter → text stream), clickable sources, saved chats (`chats`).
+- UI: first edition (welcome + getting-started checklist), weekend edition (/weekly), subject ink colours,
+  stamp/highlighter animations, Ctrl+K quick bar (pages + quick-add task), wider layout, error/404 pages,
+  `/api/client-error` logging.
+- Engineering: 64 unit tests; Playwright E2E (`e2e/`, desktop + phone, against emulators); GitHub Actions CI
+  (`.github/workflows/ci.yml`: lint, tests, build, types; E2E with emulators + Java).
+**Verified:** lint, types, 64 unit tests, build; Playwright 11/11 (1 intentional skip) three runs in a row;
+curl: Firestore AI limit (3 OK, 4th 429, usage doc written, users can't write it — 403), App Check enforced
+→ 403, timetable sample import + cleaning, chat stream, client-error 204, manifest/icons/sw 200; share rules
+(9 checks incl. impersonation, smuggled fields, listing others, overwrite/delete by others); account delete
+removes data, tokens, shares and login, and another user's call doesn't touch it; in the browser: demo seeding,
+grades maths checked by hand (SGPA 8.50, CGPA 8.69, needs 9.70), calendar, weekly, quick bar, share code
+round-trip (lowercase + space accepted), export.
+**Bugs found and fixed:** quick bar chose "Add task" over a matching page; grades names cut off in two
+columns; flaky E2E (full reload right after a write) → in-app navigation. Test-only artifact: old browser tabs
+signed in to a restarted emulator broke a new tab's Firestore access (shared offline cache) — not a user issue.
+**Packages added:** `@playwright/test` 1.65.1 (dev; Chromium test browser ~100 MB in ~/Library/Caches).
 
 ### 2026-12-01 — Redesign: "The Margin"
 **Why:** the user found the UI "very basic" and then the first redesign options "generic". Chose a concept

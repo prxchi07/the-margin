@@ -4,6 +4,8 @@
   (server-compatible) components.
 */
 
+import { subjectInk } from "@/lib/subjects";
+
 type Children = { children: React.ReactNode; className?: string };
 
 /** Small capitals label: "LEAD STORY", "TODAY'S LIST". */
@@ -67,4 +69,10 @@ export function tiltFor(text: string): number {
   let sum = 0;
   for (const char of text) sum = (sum + char.charCodeAt(0)) % 997;
   return (sum % 7) - 3;
+}
+
+/** A small coloured dot in the subject's ink colour, placed before its name. */
+export function SubjectDot({ subjectId }: { subjectId: string }) {
+  // The colour is a theme token (var(--ink-N)), so it follows light/dark themes
+  return <span aria-hidden="true" className="mr-2 inline-block h-2.5 w-2.5 shrink-0 rounded-full align-middle" style={{ background: subjectInk(subjectId) }} />;
 }

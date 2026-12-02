@@ -61,3 +61,12 @@ export function unitText(subject: Subject, unitId: string): string {
   if (!unit) return "";
   return `${subject.name} — ${unit.title}\nTopics:\n${unit.topics.map((topic) => `- ${topic.title}`).join("\n")}`;
 }
+
+/** Where a source should link to: "unit:SUBJECT:UNIT" → that subject's page, "note:ID" → notes… */
+export function sourceHref(docId: string): string {
+  const [kind, id] = docId.split(":");
+  if (kind === "subject" || kind === "unit") return `/subjects/${id}`;
+  if (kind === "note") return "/notes";
+  if (kind === "reading") return "/readings";
+  return "/";
+}

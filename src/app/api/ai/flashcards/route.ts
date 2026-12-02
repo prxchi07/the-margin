@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
   const provider = getProvider(body?.provider);
   if (provider === null) return fail(503, "AI isn't set up yet.");
-  const quota = takeDailyQuota(uid);
+  const quota = await takeDailyQuota(uid);
   if (!quota.allowed) return fail(429, "You've reached today's AI limit. Try again tomorrow.");
 
   try {

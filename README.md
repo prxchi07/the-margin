@@ -27,6 +27,12 @@ index cards that flip. The front page's lead story is written from your own data
 | AI assistant | Answers from **your** syllabus and notes (RAG with BM25 retrieval) and shows its sources. Gemini or OpenRouter. |
 | Stats | Focus per day, time by subject, review accuracy, practice, attendance and syllabus progress. |
 | Themes | Paper, Night journal, Forest (a tree grows while you focus), Rain, Game (quests and XP). |
+| Grades | Marks per assessment, projected grade, "needs 52/70 in the end-term", SGPA/CGPA with past semesters and a target. |
+| Calendar | Month view of exams, deadlines and holidays, plus an automatic revision plan from your open syllabus topics. |
+| Reminders | One-tap marking of classes that just ended; optional notifications (PWA). |
+| Sharing | Share a deck or your timetable with an 8-character code; classmates import a copy. |
+| Demo | "Try the demo" fills a guest account with a sample semester dated from today. |
+| Your data | Export everything as JSON; delete your account and all data. |
 | MCP connector | Claude (and other MCP clients) can read your overview, subjects, syllabus, tasks and notes and create tasks/flashcards. No deletes. |
 
 ## Architecture (short)
@@ -77,6 +83,7 @@ needs credentials once: `gcloud auth application-default login` (or a service-ac
 npm run dev     # dev server
 npm run lint    # ESLint
 npm test        # Vitest unit tests
+npm run test:e2e  # Playwright end-to-end tests (against the Firebase emulators)
 npm run build   # production build
 npx tsc --noEmit  # type check (after a build, so route types exist)
 ```
@@ -104,6 +111,10 @@ Claude.ai's connector directory needs the app deployed on HTTPS and OAuth sign-i
 5. Set a Google Cloud **budget alert** (Blaze bills a real card).
 
 ## Security notes
+
+- Shares are snapshot copies in `shares/{code}`: anyone signed in can open one by code, nobody can list
+  others' shares, only the owner can create or delete, nobody can edit.
+- The AI daily limit is a Firestore transaction on a server-only `usage` document; App Check can be enforced.
 
 - Firestore rules: each user can only read/write `users/{their uid}/…`; `connectorTokens` is server-only.
 - AI keys only in server environment variables; AI routes verify the Firebase ID token and apply a daily limit.

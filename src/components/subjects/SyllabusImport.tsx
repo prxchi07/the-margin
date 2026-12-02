@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { apiHeaders } from "@/lib/firebase";
 import type { Subject } from "@/lib/subjects";
 import { createSubject } from "@/lib/subjects";
 import type { ExtractedSubject } from "@/lib/syllabusImport";
-import { IMPORT_FILE_TYPES, IMPORT_MAX_BYTES, linesToTopics, unitsToSyllabus } from "@/lib/syllabusImport";
+import { IMPORT_ACCEPT, IMPORT_MAX_BYTES, IMPORT_TYPES_TEXT, linesToTopics, looksImportable, unitsToSyllabus } from "@/lib/syllabusImport";
 
 /*
-  AI import: upload a syllabus PDF or photo → the server asks Gemini →
+  AI import: upload a syllabus PDF, Word file or photo → the server asks the AI →
   you REVIEW and edit the draft → only then is anything saved.
   The manual "Add a subject" form next to it still works as before.
 */
@@ -57,8 +58,8 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
     if (!file || !user) return;
     setError("");
     // Check here too, so the user gets an instant answer (the server checks again)
-    if (!IMPORT_FILE_TYPES.includes(file.type)) {
-      setError("Upload a PDF or a photo (JPG, PNG, WebP, HEIC).");
+    if (!looksImportable(file)) {
+      setError(`Upload ${IMPORT_TYPES_TEXT}.`);
       return;
     }
     if (file.size > IMPORT_MAX_BYTES) {
@@ -70,16 +71,16 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
     try {
       const body = new FormData();
       body.append("file", file);
-      // The ID token proves to our server who you are (it checks it with Google)
-      const token = await user.getIdToken();
+      // The ID token proves to our server who you are (it checks it with Google).
+      // json=false: the browser sets the right Content-Type for a file upload itself.
       const response = await fetch("/api/import-syllabus", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: await apiHeaders(user, false),
         body,
       });
       const data = (await response.json()) as { subjects?: ExtractedSubject[]; error?: string };
       if (!response.ok || !data.subjects) throw new Error(data.error ?? "Import failed. Try again.");
-      if (data.subjects.length === 0) throw new Error("No subjects found in that file. Try a clearer PDF or photo.");
+      if (data.subjects.length === 0) throw new Error("No subjects found in that file. Try a clearer PDF, Word file or photo.");
 
       setDrafts(
         data.subjects.map((extracted) => ({
@@ -155,9 +156,9 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
   if (!open) {
     return (
       <div className="mb-3 flex flex-wrap items-center gap-3 rounded-card border border-dashed border-border p-4 text-sm">
-        <span className="flex-1 text-text-muted">Have the syllabus as a PDF or photo? Let AI fill in subjects and units, then check them.</span>
+        <span className="flex-1 text-text-muted">Have the syllabus as a PDF, Word file or photo? Let AI fill in subjects and units, then check them.</span>
         <button type="button" onClick={() => setOpen(true)} className="rounded-control border border-accent px-3 py-1.5 text-accent hover:bg-accent-soft">
-          Import from PDF or photo
+          Import from a file
         </button>
       </div>
     );
@@ -175,17 +176,17 @@ export default function SyllabusImport({ subjects, addSubject, updateSubject }: 
       {stage === "idle" && (
         <>
           <label className="flex cursor-pointer flex-col items-center gap-1 rounded-control border border-dashed border-border px-4 py-6 text-center text-sm hover:bg-surface-muted">
-            <span className="font-medium">Choose a PDF or photo</span>
+            <span className="font-medium">Choose a PDF, Word file or photo</span>
             <span className="text-xs text-text-muted">Syllabus or course outline · up to 10 MB · on a phone you can take a photo</span>
             <input
               type="file"
-              accept="application/pdf,image/*"
+              accept={IMPORT_ACCEPT}
               onChange={(e) => handleFile(e.target.files?.[0])}
               className="sr-only" // visually hidden, but still usable: the whole label opens the file picker
             />
           </label>
           <p className="mt-2 text-xs text-text-muted">
-            The file is sent to Google&apos;s Gemini AI to read it and isn&apos;t stored. You&apos;ll check everything before it&apos;s saved.
+            The file (or a Word file&apos;s text) is sent to the AI to read it and isn&apos;t stored. You&apos;ll check everything before it&apos;s saved.
           </p>
         </>
       )}

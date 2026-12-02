@@ -11,6 +11,9 @@ import type { TimetableSlot } from "@/lib/timetable";
 import type { AttendanceRecord } from "@/lib/attendance";
 import { DEFAULT_PROFILE } from "@/lib/profile";
 import type { BoardItem, LogEntry, Note, PracticeLog, Reading } from "@/lib/blocks";
+import type { GradeSettings } from "@/lib/grades";
+import type { SavedChat } from "@/lib/aiChat";
+import { DEFAULT_GRADE_SETTINGS } from "@/lib/grades";
 
 /*
   Named hooks for each kind of data, so components say what they want
@@ -80,4 +83,22 @@ export function useReadings() {
 export function useLogbook() {
   const { items, loading, save, remove } = useUserCollection<LogEntry>("logbook");
   return { entries: items, loading, addEntry: save, deleteEntry: remove };
+}
+
+export function useGradeSettings() {
+  const { value, loading, update } = useUserDoc<GradeSettings>("grades", DEFAULT_GRADE_SETTINGS);
+  return { gradeSettings: value, loading, updateGradeSettings: update };
+}
+
+export type Holiday = { id: string; date: string; label: string };
+export type CalendarSettings = { holidays: Holiday[]; planPerDay: number };
+
+export function useCalendarSettings() {
+  const { value, loading, update } = useUserDoc<CalendarSettings>("calendar", { holidays: [], planPerDay: 4 });
+  return { calendar: value, loading, updateCalendar: update };
+}
+
+export function useChats() {
+  const { items, loading, save, remove } = useUserCollection<SavedChat>("chats");
+  return { chats: items, loading, saveChat: save, deleteChat: remove };
 }

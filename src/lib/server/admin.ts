@@ -1,6 +1,7 @@
 import "server-only";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
 
 /*
   Firebase Admin SDK — the server's own access to Firestore.
@@ -19,13 +20,23 @@ import { getFirestore } from "firebase-admin/firestore";
 
 const USE_EMULATORS = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
 
-export function adminDb() {
-  if (USE_EMULATORS && !process.env.FIRESTORE_EMULATOR_HOST) {
-    process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"; // the Admin SDK reads this to use the emulator
+function adminApp() {
+  if (USE_EMULATORS) {
+    // The Admin SDK reads these to talk to the local emulators instead of Google
+    process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:8080";
+    process.env.FIREBASE_AUTH_EMULATOR_HOST ??= "127.0.0.1:9099";
   }
   // initializeApp may only run once per server process; reuse the existing app after that
-  const app = getApps()[0] ?? initializeApp({ projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID });
-  return getFirestore(app);
+  return getApps()[0] ?? initializeApp({ projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID });
+}
+
+export function adminDb() {
+  return getFirestore(adminApp());
+}
+
+/** Admin access to Firebase Auth (used only to delete an account the user asked to delete). */
+export function adminAuth() {
+  return getAuth(adminApp());
 }
 
 /** Today's date ("YYYY-MM-DD") in the app's time zone (APP_TIMEZONE, default India). */

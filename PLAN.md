@@ -282,4 +282,5 @@ analytics; used by N students.
 - [x] Check current MCP spec before Phase 6 (2026-07-28). Claude.ai connector directory needs OAuth + HTTPS.
 - [ ] Line up one student per field for user interviews.
 - [x] Build phases 1–7.
-- [ ] Deploy to App Hosting; OAuth for MCP; Firestore-backed AI limit.
+- [x] Firestore-backed AI limit, demo mode, grades, calendar/planner, sharing, CI + E2E (2026-12-01).
+- [ ] Deploy to App Hosting; OAuth for MCP; push reminders (FCM); embeddings.

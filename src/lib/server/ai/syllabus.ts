@@ -1,9 +1,10 @@
 import "server-only";
-import type { AiFile } from "./providers";
+import type { UploadContent } from "./upload";
+import { uploadMessage } from "./upload";
 import { AiError, getProvider, parseJsonAnswer } from "./providers";
 
 /*
-  Syllabus import: send a PDF or photo to the AI and get back subjects,
+  Syllabus import: send a PDF, photo or Word document's text to the AI and get back subjects,
   units and topics as JSON. The caller cleans the answer (cleanExtraction)
   before anything reaches the browser.
 */
@@ -58,13 +59,12 @@ const SAMPLE_ANSWER = {
 };
 
 /** Send the file to the AI and return its parsed JSON answer (NOT yet cleaned — the caller does that). */
-export async function extractSyllabus(file: AiFile, providerId?: unknown): Promise<unknown> {
+export async function extractSyllabus(content: UploadContent, providerId?: unknown): Promise<unknown> {
   const provider = getProvider(providerId);
   if (provider === null) throw new AiError("AI isn't set up yet (no API key on the server).");
   const text = await provider.generate({
     system: SYLLABUS_PROMPT,
-    messages: [{ role: "user", text: "Extract the syllabus from this file." }],
-    files: [file],
+    ...uploadMessage(content, "syllabus"), // a file (PDF/photo) or the text of a Word document
     json: true,
     sampleAnswer: JSON.stringify(SAMPLE_ANSWER),
   });

@@ -1,6 +1,7 @@
 import { daysBetween } from "@/lib/dates";
 import type { Syllabus } from "@/lib/syllabus";
 import { EMPTY_SYLLABUS } from "@/lib/syllabus";
+import type { Assessment } from "@/lib/grades";
 
 /*
   Subjects. Each one also stores its attendance COUNTERS (attended,
@@ -23,6 +24,7 @@ export type Subject = {
   totalClasses: number;
   examDates: ExamDate[];
   syllabus: Syllabus;
+  assessments?: Assessment[]; // marks for the Grades page (missing on older subjects = none yet)
   createdAt: string;
 };
 
@@ -62,4 +64,11 @@ export function formatDaysLeft(days: number): string {
 /** Subjects in a stable order: alphabetical by name. */
 export function sortSubjects(subjects: Subject[]): Subject[] {
   return [...subjects].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The subject's own ink colour (one of six theme tokens), stable for its id. */
+export function subjectInk(subjectId: string): string {
+  let sum = 0;
+  for (const char of subjectId) sum = (sum * 31 + char.charCodeAt(0)) % 9973;
+  return `var(--ink-${(sum % 6) + 1})`;
 }

@@ -10,6 +10,7 @@ import { allTopics, progress } from "@/lib/syllabus";
 import { parseAttendanceRule } from "@/lib/profile";
 import AttendanceMeter from "@/components/attendance/AttendanceMeter";
 import SyllabusImport from "./SyllabusImport";
+import { SubjectDot } from "@/components/ui/journal";
 
 const inputClasses =
   "rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent";
@@ -93,7 +94,7 @@ export default function SubjectList() {
               <li key={subject.id}>
                 <Link href={`/subjects/${subject.id}`} className="block rounded-card border border-border border-t-4 border-t-margin bg-surface p-4 hover:border-accent">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-display text-2xl leading-tight">{subject.name}</p>
+                    <p className="font-display text-2xl leading-tight"><SubjectDot subjectId={subject.id} />{subject.name}</p>
                     <p className="text-xs text-text-muted">{[subject.code, subject.credits !== null ? `${subject.credits} credits` : ""].filter(Boolean).join(" · ")}</p>
                   </div>
                   <div className="mt-3">

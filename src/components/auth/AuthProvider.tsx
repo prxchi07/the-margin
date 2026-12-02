@@ -5,7 +5,9 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
+  getRedirectResult,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from "firebase/auth";
@@ -41,13 +43,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(firebaseUser);
       setLoading(false);
     });
+    // If we came back from a redirect sign-in (see below), finish it. Errors are logged, not thrown.
+    getRedirectResult(getFirebaseAuth()).catch((error) => console.error("Redirect sign-in failed:", error));
     return unsubscribe; // stop listening when the app closes
   }, []);
 
   async function signInWithGoogle() {
     // "async/await" waits for the Google pop-up to finish without freezing the page.
     // Similar to waiting for a result in Python's asyncio.
-    await signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(getFirebaseAuth(), provider);
+    } catch (error) {
+      // Phones and strict browsers often block pop-ups. Then go to Google's page
+      // in this same tab instead; Firebase brings the user back here afterwards.
+      const code = (error as { code?: string }).code ?? "";
+      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+        await signInWithRedirect(getFirebaseAuth(), provider);
+        return;
+      }
+      throw error;
+    }
   }
 
   async function signOutUser() {

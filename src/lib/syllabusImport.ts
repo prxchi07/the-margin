@@ -23,7 +23,27 @@ export type ExtractedSubject = {
 const LIMITS = { subjects: 20, units: 30, topics: 80, text: 200 };
 
 export const IMPORT_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
-export const IMPORT_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+export const IMPORT_FILE_TYPES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx (Word)
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+];
+// Browsers sometimes report no type at all (often for .heic and .docx), so the
+// file name's ending is accepted too. This is only the quick check in the
+// browser: the SERVER decides from the file's real bytes (src/lib/fileSignature.ts).
+const IMPORT_EXTENSIONS = [".pdf", ".docx", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"];
+export const IMPORT_ACCEPT = [...IMPORT_FILE_TYPES, ...IMPORT_EXTENSIONS].join(","); // for <input accept="…">
+export const IMPORT_TYPES_TEXT = "a PDF, Word file (.docx) or photo (JPG, PNG, WebP, HEIC)";
+
+/** Quick check before uploading: does this look like a file we accept? */
+export function looksImportable(file: { type: string; name: string }): boolean {
+  const name = file.name.toLowerCase();
+  return IMPORT_FILE_TYPES.includes(file.type) || IMPORT_EXTENSIONS.some((ending) => name.endsWith(ending));
+}
 
 /** A trimmed string no longer than the limit, or "" if it isn't text (numbers like a code 204 become "204"). */
 function cleanText(value: unknown): string {

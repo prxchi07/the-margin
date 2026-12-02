@@ -1,6 +1,7 @@
 "use client";
 
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getToken, initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from "firebase/app-check";
 import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
 import {
   connectFirestoreEmulator,
@@ -49,13 +50,42 @@ export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseCon
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
+let appCheck: AppCheck | null = null;
+
+/*
+  App Check (optional, off until NEXT_PUBLIC_RECAPTCHA_SITE_KEY is set):
+  proves requests come from THIS website and not a script copying our public
+  config. Google's reCAPTCHA v3 runs invisibly and gives the page a token.
+  Firestore checks it (once enforced in the Firebase console), and our own
+  API routes check it when APP_CHECK_ENFORCE=true on the server.
+*/
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
+export const appCheckEnabled = RECAPTCHA_SITE_KEY !== "" && !usingEmulators;
 
 function getFirebaseApp(): FirebaseApp {
   if (app === null) {
     // getApps() guards against creating a second copy after a hot reload in development
     app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+    if (appCheckEnabled) {
+      appCheck = initializeAppCheck(app, { provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+    }
   }
   return app;
+}
+
+/** Headers for calls to our own API routes: who you are (ID token) + App Check token if enabled. */
+export async function apiHeaders(user: { getIdToken: () => Promise<string> }, json = true): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { Authorization: `Bearer ${await user.getIdToken()}` };
+  if (json) headers["Content-Type"] = "application/json";
+  getFirebaseApp(); // makes sure App Check is set up
+  if (appCheck) {
+    try {
+      headers["X-Firebase-AppCheck"] = (await getToken(appCheck)).token;
+    } catch (error) {
+      console.error("App Check token failed:", error);
+    }
+  }
+  return headers;
 }
 
 export function getFirebaseAuth(): Auth {

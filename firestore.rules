@@ -31,5 +31,21 @@ service cloud.firestore {
     match /connectorTokens/{tokenHash} {
       allow read, write: if false;
     }
+
+    // Shared decks and timetables: a COPY stored under a random 8-character code.
+    // - Anyone signed in can open ONE share if they know its code ("get")…
+    // - …but can't browse everyone's shares ("list" only returns your own).
+    // - Only the owner can create (as themselves) or delete; nobody can edit.
+    match /shares/{code} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.code == code
+        && code.size() == 8
+        && request.resource.data.type in ['deck', 'timetable']
+        && request.resource.data.keys().hasOnly(['code', 'type', 'title', 'ownerUid', 'ownerName', 'createdAt', 'payload']);
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
   }
 }

@@ -70,13 +70,11 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
         >
           {signingIn ? "Opening Google…" : "Continue with Google"}
         </button>
+        {/* A guest account filled with a sample semester: try it without signing in */}
+        <button type="button" onClick={() => signInAsTestUser().catch((err) => setError(`Couldn't start the demo (${(err as { code?: string }).code ?? "error"}).`))} className="mt-3 w-full rounded-control border border-border px-4 py-2 text-sm hover:bg-surface-muted">
+          {usingEmulators ? "Emulator: sign in as test user" : "Try the demo, no sign-in"}
+        </button>
         {error && <p className="mt-3 text-sm text-danger">{error}</p>}
-        {/* Only exists when running against the local emulators, never in the real app */}
-        {usingEmulators && (
-          <button type="button" onClick={signInAsTestUser} className="mt-3 text-xs text-text-muted hover:text-text">
-            Emulator: sign in as test user
-          </button>
-        )}
       </div>
     );
   }

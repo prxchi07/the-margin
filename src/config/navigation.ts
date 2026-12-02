@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen, CalendarCheck, ChartColumn, ClipboardList, Dumbbell, Ellipsis, House, Layers,
+  BookOpen, CalendarCheck, CalendarDays, GraduationCap, Newspaper, QrCode, ChartColumn, ClipboardList, Dumbbell, Ellipsis, House, Layers,
   Library, ListChecks, NotebookPen, Settings, Sparkles, SquareKanban, Timer,
 } from "lucide-react";
 import type { BlockId } from "@/config/fields";
@@ -23,6 +23,8 @@ const coreBefore: NavItem[] = [
   { href: "/tasks", label: "Tasks", shortLabel: "Tasks", onPhoneBar: true, icon: ListChecks },
   { href: "/attendance", label: "Attendance", shortLabel: "Attend", onPhoneBar: true, icon: CalendarCheck },
   { href: "/subjects", label: "Subjects", shortLabel: "Subjects", onPhoneBar: false, icon: BookOpen },
+  { href: "/grades", label: "Grades", shortLabel: "Grades", onPhoneBar: false, icon: GraduationCap },
+  { href: "/calendar", label: "Calendar", shortLabel: "Calendar", onPhoneBar: false, icon: CalendarDays },
   { href: "/focus", label: "Focus", shortLabel: "Focus", onPhoneBar: false, icon: Timer },
   { href: "/flashcards", label: "Flashcards", shortLabel: "Cards", onPhoneBar: true, icon: Layers },
 ];
@@ -50,10 +52,16 @@ export function navItemsFor(blocks: BlockId[], boardLabel: string): NavItem[] {
   return [...coreBefore, ...blockItems, ...coreAfter];
 }
 
+// Pages that only appear on the More page (kept out of the sidebar to keep it short)
+const moreOnly: NavItem[] = [
+  { href: "/weekly", label: "Weekend edition", shortLabel: "Weekly", onPhoneBar: false, icon: Newspaper },
+  { href: "/share", label: "Import with a code", shortLabel: "Import", onPhoneBar: false, icon: QrCode },
+];
+
 /** Every page (for the More page): your field's blocks first, then the rest. */
 export function allNavItemsFor(blocks: BlockId[], boardLabel: string): NavItem[] {
   const others = allBlocks.filter((block) => !blocks.includes(block));
-  return navItemsFor([...blocks, ...others], boardLabel);
+  return [...navItemsFor([...blocks, ...others], boardLabel), ...moreOnly];
 }
 
 // The extra tab at the end of the phone bar, leading to a page that lists everything

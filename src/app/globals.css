@@ -40,6 +40,14 @@
   --sticky: #f7dc8e;
   --sticky-text: #5a3f06;
 
+  /* Six ink colours for subjects (each subject keeps one everywhere) */
+  --ink-1: #1f4a86;
+  --ink-2: #2f6e3a;
+  --ink-3: #8a3f8f;
+  --ink-4: #a2541a;
+  --ink-5: #0f6e72;
+  --ink-6: #a3324d;
+
   --card-radius: 6px;
   --control-radius: 6px;
 }
@@ -69,10 +77,26 @@
     --highlight: #7a5c17;
     --sticky: #5e4d22;
     --sticky-text: #f7e4b0;
+    --ink-1: #93b6e6;
+    --ink-2: #93cf9b;
+    --ink-3: #d6a3db;
+    --ink-4: #e8b07f;
+    --ink-5: #7fd2d6;
+    --ink-6: #f09ab0;
   }
 }
 
 /* Same night values when chosen in Settings */
+:root[data-theme="dark"],
+:root[data-theme="rain"],
+:root[data-theme="game"] {
+  --ink-1: #93b6e6;
+  --ink-2: #93cf9b;
+  --ink-3: #d6a3db;
+  --ink-4: #e8b07f;
+  --ink-5: #7fd2d6;
+  --ink-6: #f09ab0;
+}
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #171613;
@@ -326,9 +350,34 @@ body {
   background: radial-gradient(ellipse at top, rgb(120 170 100 / 0.18), transparent 60%);
 }
 
+/* Small "ink" animations: a stamp lands, a highlighter sweeps across */
+.stamp {
+  animation: stamp-in 0.35s ease-out both;
+}
+@keyframes stamp-in {
+  from {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+.highlight {
+  background-repeat: no-repeat;
+  animation: highlight-in 0.6s ease-out both;
+}
+@keyframes highlight-in {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
 /* Respect "reduce motion" in the device settings */
 @media (prefers-reduced-motion: reduce) {
-  .theme-rain-layer {
+  .theme-rain-layer,
+  .stamp,
+  .highlight {
     animation: none;
   }
   * {

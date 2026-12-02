@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useBoard, useFocusSessions, useProfile, useReadings, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
+import { useAttendanceRecords, useBoard, useCalendarSettings, useFocusSessions, useProfile, useReadings, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
+import { useAttendanceActions } from "@/hooks/useAttendanceActions";
+import { useNowMinutes } from "@/hooks/useNowMinutes";
+import { classesToMark } from "@/lib/reminders";
+import { buildPlan, planFor } from "@/lib/planner";
+import { formatTime, slotRecordId } from "@/lib/timetable";
+import type { AttendanceStatus } from "@/lib/attendance";
 import { useFlashcards } from "@/hooks/useFlashcards";
 import { useToday } from "@/hooks/useToday";
 import type { Task } from "@/lib/tasks";
@@ -35,6 +41,10 @@ export default function Dashboard() {
   const { slots } = useTimetable();
   const { items: boardItems } = useBoard();
   const { readings } = useReadings();
+  const { records } = useAttendanceRecords();
+  const { markAttendance } = useAttendanceActions();
+  const { calendar } = useCalendarSettings();
+  const nowMinutes = useNowMinutes();
   const { profile } = useProfile();
   const field = fieldProfiles[profile.field] ?? fieldProfiles.other; // ?? guards against an unknown saved value
   const today = useToday();
@@ -56,6 +66,25 @@ export default function Dashboard() {
     .sort((a, b) => (a.summary.percent ?? 0) - (b.summary.percent ?? 0)); // worst first
   const dueSoon = boardDueSoon(boardItems, today, 7).slice(0, 3);
   const currentReadings = readings.filter((reading) => reading.status === "reading").slice(0, 2);
+
+  // Classes that have ended today but aren't marked yet (one tap each)
+  const holidayDates = (calendar.holidays ?? []).map((holiday) => holiday.date);
+  const toMark = nowMinutes === null ? [] : classesToMark(slots, records, subjects.map((s) => s.id), today, nowMinutes, holidayDates);
+  const markClass = (slotId: string, subjectId: string, status: AttendanceStatus) =>
+    markAttendance({ id: slotRecordId(today, slotId), subjectId, date: today, status, slotId }, null);
+  // Today's share of the revision plan (see the Calendar page)
+  const revision = planFor(buildPlan(subjects, today, calendar.planPerDay || 4), today);
+
+  // First edition: a getting-started checklist until the basics are set up
+  const setupSteps = [
+    { label: "Add your subjects (or import a syllabus PDF)", done: subjects.length > 0, href: "/subjects" },
+    { label: "Set up your timetable (or import a photo)", done: slots.length > 0, href: "/attendance" },
+    { label: "Add an exam date", done: subjects.some((s) => s.examDates.length > 0), href: "/subjects" },
+    { label: "Plan a task", done: tasks.length > 0, href: "/tasks" },
+    { label: "Do one focus session", done: sessions.length > 0, href: "/focus" },
+  ];
+  const setupLeft = setupSteps.filter((step) => !step.done).length;
+  const isFirstEdition = subjects.length === 0;
 
   const story = leadStory({ today, subjects, attendance, overdueTasks: overdueCount, cardsDue, focusStreak: streak });
   const storyColour = story.tone === "urgent" ? "text-danger" : story.tone === "warning" ? "text-warning" : "text-accent";
@@ -92,6 +121,15 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* ---------- left: lead story + today's list ---------- */}
         <div className="flex flex-col gap-8">
+          {isFirstEdition ? (
+            <section>
+              <Kicker className="text-accent">First edition</Kicker>
+              <h2 className="mt-1 font-display text-4xl leading-[1.05] sm:text-[2.6rem]">
+                Welcome to The Margin, <em>your semester on one page</em>
+              </h2>
+              <p className="mt-2 text-sm text-text-muted">Every morning this page writes itself from your subjects, timetable and tasks. Five steps and it&apos;s yours.</p>
+            </section>
+          ) : (
           <section>
             <Kicker className={storyColour}>{story.kicker}</Kicker>
             <Link href={story.href} className="group block">
@@ -104,6 +142,54 @@ export default function Dashboard() {
               {story.note}
             </HandNote>
           </section>
+          )}
+
+          {setupLeft > 0 && (
+            <Column kicker={`Getting started · ${setupSteps.length - setupLeft} of ${setupSteps.length}`}>
+              <ul className="ruled">
+                {setupSteps.map((step) => (
+                  <li key={step.label} className="flex h-8 items-end gap-3 pb-1 text-sm">
+                    <span aria-hidden="true" className={`font-hand text-xl leading-none ${step.done ? "text-success" : "text-text-muted"}`}>
+                      {step.done ? "✓" : "○"}
+                    </span>
+                    {step.done ? (
+                      <span className="text-text-muted line-through">{step.label}</span>
+                    ) : (
+                      <Link href={step.href} className="hover:text-accent hover:underline">
+                        {step.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Column>
+          )}
+
+          {toMark.length > 0 && (
+            <Column kicker="Mark today's classes">
+              <ul className="ruled">
+                {toMark.map((slot) => {
+                  const subject = subjects.find((s) => s.id === slot.subjectId);
+                  return (
+                    <li key={slot.id} className="flex h-8 items-end gap-2 pb-1 text-sm">
+                      <span className="min-w-0 flex-1 truncate">
+                        {subject?.name} <span className="text-xs text-text-muted">· {formatTime(slot.start)}</span>
+                      </span>
+                      <button type="button" onClick={() => markClass(slot.id, slot.subjectId, "present")} className="font-hand text-xl leading-none text-success hover:underline">
+                        present
+                      </button>
+                      <button type="button" onClick={() => markClass(slot.id, slot.subjectId, "absent")} className="font-hand text-xl leading-none text-danger hover:underline">
+                        absent
+                      </button>
+                      <button type="button" onClick={() => markClass(slot.id, slot.subjectId, "cancelled")} className="font-hand text-xl leading-none text-text-muted hover:underline">
+                        cancelled
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Column>
+          )}
 
           <Column kicker="Today's list">
             {todaysTasks.length === 0 ? (
@@ -216,6 +302,26 @@ export default function Dashboard() {
               <p className="mt-1 text-xs">{cardsDue === 0 ? "all caught up" : "review now →"}</p>
             </StickyNote>
           </Link>
+
+          {revision && (revision.topics.length > 0 || revision.revise.length > 0) && (
+            <Column kicker="Revise today">
+              {revision.revise.map((item) => (
+                <HandNote key={item.subjectId} tone="red" className="text-lg">
+                  {item.subjectName}: {item.examLabel.toLowerCase()} tomorrow — revise it all
+                </HandNote>
+              ))}
+              <ul className="text-sm">
+                {revision.topics.map((topic) => (
+                  <li key={topic.topicId} className="border-b border-rule py-1">
+                    {topic.title} <span className="kicker">· {topic.subjectName.split(" ").map((word) => word[0]).join("")}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/calendar" className="mt-1 inline-flex items-center gap-1 text-xs text-accent">
+                Full plan <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            </Column>
+          )}
 
           <Column kicker="Editor's note">
             <p className="font-display text-xl italic leading-snug">&ldquo;{field.studyTip}&rdquo;</p>

@@ -1,0 +1,61 @@
+# Continuous integration: GitHub runs this on every push and pull request.
+# If any step fails, the commit gets a red ✗ — so broken code is caught early.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    name: Lint, unit tests, build
+    runs-on: ubuntu-latest
+    env:
+      # Dummy public config: the build doesn't need a real Firebase project
+      NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-studyhub.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-studyhub
+      NEXT_PUBLIC_FIREBASE_APP_ID: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx tsc --noEmit
+
+  e2e:
+    name: End-to-end tests (Firebase emulators)
+    runs-on: ubuntu-latest
+    needs: check
+    env:
+      NEXT_PUBLIC_FIREBASE_API_KEY: fake-api-key
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-studyhub.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-studyhub
+      NEXT_PUBLIC_FIREBASE_APP_ID: demo-app
+      NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4 # the Firebase emulators run on Java
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      # Start the emulators, run the browser tests inside, then shut them down
+      - run: npx firebase emulators:exec --only auth,firestore --project demo-studyhub "npx playwright test"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/

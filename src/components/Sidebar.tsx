@@ -57,6 +57,9 @@ export default function Sidebar() {
             );
           })}
         </ul>
+        <p className="px-5 pb-2 text-[11px] text-text-muted">
+          <kbd className="rounded border border-border px-1">Ctrl</kbd> <kbd className="rounded border border-border px-1">K</kbd> quick bar
+        </p>
         <AccountMenu />
       </nav>
 

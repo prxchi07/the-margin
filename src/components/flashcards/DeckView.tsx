@@ -12,6 +12,8 @@ import CardForm from "./CardForm";
 import CardRow from "./CardRow";
 import ReviewSession from "./ReviewSession";
 import AiCardGenerator from "./AiCardGenerator";
+import ShareButton from "@/components/share/ShareButton";
+import { deckPayload } from "@/lib/share";
 
 type DeckViewProps = {
   // The deck id from the URL. Next.js hands it over as a Promise
@@ -116,7 +118,13 @@ export default function DeckView({ params }: DeckViewProps) {
         </div>
       )}
 
-      <button type="button" onClick={handleDeleteDeck} className="mt-6 text-sm text-text-muted hover:text-danger">
+      {deckCards.length > 0 && (
+        <div className="mt-6">
+          <ShareButton type="deck" title={deck.name} makePayload={() => deckPayload(deck, cards)} />
+        </div>
+      )}
+
+      <button type="button" onClick={handleDeleteDeck} className="mt-6 block text-sm text-text-muted hover:text-danger">
         Delete deck
       </button>
     </>

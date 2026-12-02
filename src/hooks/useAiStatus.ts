@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { apiHeaders } from "@/lib/firebase";
 
 export type AiStatus = { providers: { id: string; label: string }[]; remaining: number };
 
@@ -18,9 +19,8 @@ export function useAiStatus() {
   useEffect(() => {
     if (!user) return;
     let cancelled = false; // if the effect is cleaned up before the answer arrives, ignore the answer
-    user
-      .getIdToken()
-      .then((token) => fetch("/api/ai/status", { headers: { Authorization: `Bearer ${token}` } }))
+    apiHeaders(user, false)
+      .then((headers) => fetch("/api/ai/status", { headers }))
       .then((response) => (response.ok ? (response.json() as Promise<AiStatus>) : null))
       .then((data) => {
         if (!cancelled && data) setStatus(data);

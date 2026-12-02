@@ -18,6 +18,7 @@ export type Profile = {
   goal: Goal;
   theme: ThemeChoice;
   onboardingDone: boolean;
+  demo?: boolean; // true for "Try the demo" accounts (sample data)
 };
 
 export const DEFAULT_PROFILE: Profile = {

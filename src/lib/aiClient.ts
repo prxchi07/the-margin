@@ -1,4 +1,5 @@
 import type { User } from "firebase/auth";
+import { apiHeaders } from "@/lib/firebase";
 
 /*
   Calls one of our AI routes from the browser. Sends the ID token so the
@@ -6,10 +7,9 @@ import type { User } from "firebase/auth";
   <T> = the shape of the answer you expect (a generic, like in Java).
 */
 export async function callAi<T>(user: User, path: string, body: unknown): Promise<T> {
-  const token = await user.getIdToken();
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    headers: await apiHeaders(user),
     body: JSON.stringify(body),
   });
   // A broken server might not send JSON; fall back to an empty object

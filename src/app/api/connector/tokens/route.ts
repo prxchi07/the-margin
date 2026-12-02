@@ -1,4 +1,5 @@
 import { verifyUser } from "@/lib/server/verifyUser";
+import { appCheckPasses } from "@/lib/server/appCheck";
 import { createConnectorToken, listConnectorTokens, revokeConnectorToken } from "@/lib/server/connectorTokens";
 import { fail, readJsonBody } from "@/lib/server/ai/guard";
 
@@ -11,6 +12,7 @@ import { fail, readJsonBody } from "@/lib/server/ai/guard";
 */
 
 async function withUser(request: Request, handler: (uid: string) => Promise<Response>): Promise<Response> {
+  if (!(await appCheckPasses(request))) return fail(403, "This request didn't come from the app.");
   const uid = await verifyUser(request);
   if (uid === null) return fail(401, "Please sign in again.");
   try {

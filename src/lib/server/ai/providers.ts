@@ -32,6 +32,33 @@ export interface AIProvider {
   label: string;
   isConfigured(): boolean;
   generate(request: AiRequest): Promise<string>;
+  /** The same answer, but piece by piece as the AI writes it (for the chat). */
+  generateStream(request: AiRequest): AsyncGenerator<string>;
+}
+
+/*
+  Both services stream answers as "Server-Sent Events": text lines like
+    data: {...json...}
+  separated by blank lines. This reads a response body and yields each
+  "data:" payload. (async function* = a generator: it hands values out one at
+  a time with "yield", like a Python generator.)
+*/
+async function* sseData(response: Response): AsyncGenerator<string> {
+  if (!response.body) return;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? ""; // keep a half-received line for the next round
+    for (const line of lines) {
+      if (line.startsWith("data:")) yield line.slice(5).trim();
+    }
+  }
+  if (buffer.startsWith("data:")) yield buffer.slice(5).trim();
 }
 
 /** An error whose message is safe to show the user (no keys, no internals). */
@@ -60,27 +87,41 @@ class GeminiProvider implements AIProvider {
     return this.key !== "";
   }
 
-  async generate(request: AiRequest): Promise<string> {
+  private body(request: AiRequest) {
     // Gemini calls the assistant "model"; files go in the LAST user message
     const contents = request.messages.map((message, index) => {
       const isLast = index === request.messages.length - 1;
       const fileParts = isLast ? (request.files ?? []).map((file) => ({ inlineData: { mimeType: file.mimeType, data: file.base64 } })) : [];
       return { role: message.role === "assistant" ? "model" : "user", parts: [...fileParts, { text: message.text }] };
     });
+    return JSON.stringify({
+      systemInstruction: { parts: [{ text: request.system }] },
+      contents,
+      generationConfig: request.json ? { responseMimeType: "application/json", temperature: 0 } : { temperature: 0.4 },
+    });
+  }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": this.key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: request.system }] },
-          contents,
-          generationConfig: request.json ? { responseMimeType: "application/json", temperature: 0 } : { temperature: 0.4 },
-        }),
-        cache: "no-store",
-      },
-    );
+  private call(action: string, request: AiRequest) {
+    return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:${action}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": this.key },
+      body: this.body(request),
+      cache: "no-store",
+    });
+  }
+
+  async *generateStream(request: AiRequest): AsyncGenerator<string> {
+    const response = await this.call("streamGenerateContent?alt=sse", request);
+    if (!response.ok) await failFromResponse("Gemini", response);
+    for await (const data of sseData(response)) {
+      const chunk = JSON.parse(data) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      const text = chunk.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
+      if (text) yield text;
+    }
+  }
+
+  async generate(request: AiRequest): Promise<string> {
+    const response = await this.call("generateContent", request);
     if (!response.ok) return failFromResponse("Gemini", response);
 
     const data = (await response.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
@@ -103,7 +144,27 @@ class OpenRouterProvider implements AIProvider {
     return this.key !== "";
   }
 
+  async *generateStream(request: AiRequest): AsyncGenerator<string> {
+    const response = await this.call(request, true);
+    if (!response.ok) await failFromResponse("OpenRouter", response);
+    for await (const data of sseData(response)) {
+      if (data === "[DONE]") return;
+      const chunk = JSON.parse(data) as { choices?: { delta?: { content?: string } }[] };
+      const text = chunk.choices?.[0]?.delta?.content ?? "";
+      if (text) yield text;
+    }
+  }
+
   async generate(request: AiRequest): Promise<string> {
+    const response = await this.call(request, false);
+    if (!response.ok) return failFromResponse("OpenRouter", response);
+    const data = (await response.json()) as { choices?: { message?: { content?: string } }[] };
+    const text = data.choices?.[0]?.message?.content ?? "";
+    if (text.trim() === "") throw new AiError("The AI returned an empty answer. Try again.");
+    return text;
+  }
+
+  private call(request: AiRequest, stream: boolean): Promise<Response> {
     if ((request.files ?? []).some((file) => !file.mimeType.startsWith("image/"))) {
       throw new AiError("PDF reading needs Gemini. Choose Gemini, or upload a photo instead.");
     }
@@ -123,23 +184,18 @@ class OpenRouterProvider implements AIProvider {
       }),
     ];
 
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    return fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.key}` },
       body: JSON.stringify({
         model: this.model,
         messages,
+        stream,
         temperature: request.json ? 0 : 0.4,
         ...(request.json ? { response_format: { type: "json_object" } } : {}),
       }),
       cache: "no-store",
     });
-    if (!response.ok) return failFromResponse("OpenRouter", response);
-
-    const data = (await response.json()) as { choices?: { message?: { content?: string } }[] };
-    const text = data.choices?.[0]?.message?.content ?? "";
-    if (text.trim() === "") throw new AiError("The AI returned an empty answer. Try again.");
-    return text;
   }
 }
 
@@ -154,6 +210,14 @@ class SampleProvider implements AIProvider {
   }
   async generate(request: AiRequest): Promise<string> {
     return request.sampleAnswer;
+  }
+  async *generateStream(request: AiRequest): AsyncGenerator<string> {
+    // Hand the sample out a few words at a time, like a real stream
+    const words = request.sampleAnswer.split(" ");
+    for (let i = 0; i < words.length; i += 3) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      yield words.slice(i, i + 3).join(" ") + (i + 3 < words.length ? " " : "");
+    }
   }
 }
 

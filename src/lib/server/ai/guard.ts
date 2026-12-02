@@ -1,6 +1,7 @@
 import "server-only";
 import { verifyUser } from "@/lib/server/verifyUser";
 import { availableProviders } from "./providers";
+import { appCheckPasses } from "@/lib/server/appCheck";
 
 /*
   The first checks every AI route makes, in one place:
@@ -15,6 +16,7 @@ export function fail(status: number, message: string): Response {
 
 export async function authorizeAi(request: Request): Promise<string | Response> {
   if (availableProviders().length === 0) return fail(503, "AI isn't set up yet."); // 503 = service unavailable
+  if (!(await appCheckPasses(request))) return fail(403, "This request didn't come from the app."); // 403 = forbidden
   const uid = await verifyUser(request);
   if (uid === null) return fail(401, "Please sign in again."); // 401 = not authenticated
   return uid;

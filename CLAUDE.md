@@ -26,6 +26,8 @@ student learning as we go, so code must stay readable and explainable line by li
 - `npm run lint` — ESLint
 - `npx tsc --noEmit` — type check
 - `npm test` — Vitest unit tests (`src/lib/__tests__/*.test.ts`, pure logic only)
+- `npm run test:e2e` — Playwright (`e2e/`), against the emulator build on port 3001 (export the emulator env
+  vars from the recipe below first; it starts `next start -p 3001` itself). CI: `.github/workflows/ci.yml`.
 - `npm run build` — production build
 Verify with lint + type check + tests + build, and check the page in the browser, before saying something works.
 
@@ -88,6 +90,18 @@ Verify with lint + type check + tests + build, and check the page in the browser
   (lint, type check, build, browser), then report once with a single summary and one commit question.
   Still ask before installs, config changes, commits and anything that costs money.
 
+## Newer features (map)
+- Grades `src/lib/grades.ts` + /grades (assessments on `subject.assessments`, settings doc `grades`).
+- Calendar /calendar + planner `src/lib/planner.ts`; settings doc `calendar` {holidays, planPerDay}.
+- Reminders `src/lib/reminders.ts`, front page "Mark today's classes", `ClassReminders` (device setting).
+- Sharing `src/lib/share.ts`, `useShares`, top-level `shares/{code}` (see rules), /share.
+- Demo `src/lib/demoData.ts`, DemoSeeder/DemoBanner; account delete `/api/account`; export in Settings.
+- AI: `generateStream` on providers; chat route streams (line 1 JSON, then text; `CHAT_ERROR_MARK`);
+  saved chats `chats`; timetable import `/api/import-timetable`; shared upload checks `ai/upload.ts`.
+- Deploy safety: `rateLimit.ts` (Firestore `usage`), `appCheck.ts` + `apiHeaders()` in firebase.ts (use it
+  for EVERY call to our API routes), PWA `manifest.ts`, `icon.tsx`, `public/sw.js`.
+- Weekly `src/lib/weekly.ts` + /weekly; quick bar `CommandPalette` (Ctrl+K); error pages + `/api/client-error`.
+
 ## Design system ("The Margin": newspaper on notebook paper)
 - Fonts (next/font in `layout.tsx`): `font-display` Instrument Serif (headlines, big numbers), `font-hand` Caveat
   (margin notes), body Space Grotesk. Tokens add `ink`, `rule`, `margin`, `highlight`, `sticky`, `on-accent`
@@ -118,6 +132,8 @@ Verify with lint + type check + tests + build, and check the page in the browser
    NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-studyhub NEXT_PUBLIC_FIREBASE_APP_ID=demo-app
    NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true npm run build && npx next start -p 3001`
 3. In the app, use "Emulator: sign in as test user" (the Claude browser pane can't do sign-in pop-ups).
+   Guest accounts are auto-filled with the DEMO semester (`src/lib/demoData.ts`, dates relative to today).
+   Close old browser tabs from a previous emulator run first (they share the offline cache and break access).
 4. Inspect data with the REST API and the emulator-only admin token `Authorization: Bearer owner`:
    `curl 'http://127.0.0.1:8080/v1/projects/demo-studyhub/databases/(default)/documents/users/<uid>/tasks' -H 'Authorization: Bearer owner'`
 5. Rules: create users via `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key`

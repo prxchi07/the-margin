@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { apiHeaders } from "@/lib/firebase";
 import { cardClasses, inputClasses, primaryButton, secondaryButton } from "@/components/ui/styles";
 
 type TokenInfo = { id: string; label: string; createdAt: string; lastUsedAt: string | null };
@@ -26,7 +27,7 @@ export default function ConnectorSettings() {
       if (!user) throw new Error("Not signed in.");
       const response = await fetch(`/api/connector/tokens${query}`, {
         method,
-        headers: { Authorization: `Bearer ${await user.getIdToken()}`, "Content-Type": "application/json" },
+        headers: await apiHeaders(user),
         body: body ? JSON.stringify(body) : undefined,
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string; tokens?: TokenInfo[]; token?: string };
