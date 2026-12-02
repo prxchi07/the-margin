@@ -63,6 +63,11 @@ real Claude connection, deploy.
 
 ## Log
 
+### 2026-12-02 — AI answers stream on the short address
+- The chat alone calls the server's own address (CORS: only https://the-margin.web.app); falls back to the short address.
+- Before: 3.0 s then all at once; long address 1.0 s, word by word. Live result still to be measured after the deploy.
+
+
 ### 2026-12-02 — Demo accounts clean themselves up
 - Sign-out or "Start my own": deleted at once. Window closed: after 10 min. No signal: after 2 silent hours; demos that never
   reported: after a day. Runs when anyone has the app open. Real accounts (email, phone or linked sign-in) are never touched.

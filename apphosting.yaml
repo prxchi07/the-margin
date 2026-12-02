@@ -31,6 +31,15 @@ env:
     value: "991552661152"
     availability: [BUILD, RUNTIME]
 
+  # The chat goes straight to this address so answers stream (src/lib/streamFetch.ts)…
+  - variable: NEXT_PUBLIC_STREAM_ORIGIN
+    value: "https://the-margin--studyhub-9a7c9.us-central1.hosted.app"
+    availability: [BUILD, RUNTIME]
+  # …and these pages are allowed to do that (exact addresses, comma-separated)
+  - variable: CHAT_ALLOWED_ORIGINS
+    value: "https://the-margin.web.app"
+    availability: [BUILD, RUNTIME]
+
   # Server-only secret, read from Secret Manager (never shipped to browsers)
   - variable: GEMINI_API_KEY
     secret: gemini-api-key

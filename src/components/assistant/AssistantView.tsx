@@ -10,6 +10,7 @@ import { useToday } from "@/hooks/useToday";
 import { apiHeaders } from "@/lib/firebase";
 import type { ChatMessage, ChatSource, SavedChat } from "@/lib/aiChat";
 import { CHAT_ERROR_MARK, SAVED_TURNS_MAX } from "@/lib/aiChat";
+import { streamFetch } from "@/lib/streamFetch";
 import { buildStudyDocs, sourceHref } from "@/lib/studyContext";
 import { Kicker } from "@/components/ui/journal";
 import { cardClasses, inputClasses, primaryButton, secondaryButton } from "@/components/ui/styles";
@@ -74,7 +75,7 @@ export default function AssistantView() {
     let answer = "";
     let sources: ChatSource[] = [];
     try {
-      const response = await fetch("/api/ai/chat", {
+      const response = await streamFetch("/api/ai/chat", {
         method: "POST",
         headers: await apiHeaders(user),
         body: JSON.stringify({

@@ -126,6 +126,11 @@ Verify with lint + type check + tests + build, and check the page in the browser
   and re-checks the account right before deleting. `DemoPresence` reports "seen"/"end" to `/api/demo` (`demoVisits/{uid}`).
 - Signing out of a demo deletes it at once (`AuthProvider.signOutUser`).
 
+## Two addresses (live)
+- People use the-margin.web.app (Hosting rewrite: buffers answers, 60 s limit). Streaming calls go straight to the hosted.app
+  address with `streamFetch` + `CHAT_ALLOWED_ORIGINS` (`src/lib/cors.ts`, exact match only). New address = update both in
+  `apphosting.yaml`. Any new streaming route needs the same two pieces.
+
 ## Automatic updates
 - `next.config.ts` bakes one `NEXT_PUBLIC_BUILD_ID` per build; `/api/version` reports the server's; `UpdateWatcher` +
   `src/lib/appUpdate.ts` (rules, tested) reload idle tabs, update on the next link click, or show a note.
