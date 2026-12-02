@@ -1,4 +1,4 @@
-import { takeDailyQuota } from "@/lib/server/rateLimit";
+import { quotaMessage, takeDailyQuota } from "@/lib/server/rateLimit";
 import { authorizeAi, fail, readJsonBody } from "@/lib/server/ai/guard";
 import { AiError, getProvider } from "@/lib/server/ai/providers";
 import { CHAT_ERROR_MARK, cleanDocs, cleanMessages } from "@/lib/aiChat";
@@ -18,8 +18,8 @@ import type { FieldId } from "@/config/fields";
 */
 
 export async function POST(request: Request) {
-  const uid = await authorizeAi(request);
-  if (uid instanceof Response) return uid;
+  const caller = await authorizeAi(request);
+  if (caller instanceof Response) return caller;
 
   const body = await readJsonBody(request);
   const messages = cleanMessages(body?.messages);
@@ -33,8 +33,8 @@ export async function POST(request: Request) {
 
   const provider = getProvider(body?.provider);
   if (provider === null) return fail(503, "AI isn't set up yet.");
-  const quota = await takeDailyQuota(uid);
-  if (!quota.allowed) return fail(429, "You've reached today's AI limit. Try again tomorrow.");
+  const quota = await takeDailyQuota(caller);
+  if (!quota.allowed) return fail(429, quotaMessage(caller));
 
   // Search with the latest question plus the one before it, so follow-ups ("explain more") still find sources
   const userTexts = messages.filter((message) => message.role === "user").map((message) => message.text);

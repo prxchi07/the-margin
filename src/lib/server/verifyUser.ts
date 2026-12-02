@@ -15,8 +15,28 @@ const LOOKUP_URL = USE_EMULATORS
   ? "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:lookup"
   : "https://identitytoolkit.googleapis.com/v1/accounts:lookup";
 
-/** Returns the user's id if the token is valid, otherwise null. */
+export type Caller = { uid: string; isGuest: boolean }; // guest = an anonymous "Try the demo" account
+
+/** The user's id if the token is valid, otherwise null. */
 export async function verifyUser(request: Request): Promise<string | null> {
+  return (await verifyCaller(request))?.uid ?? null;
+}
+
+/**
+ * How they signed in, from the token's middle part (base64 JSON). Only call this AFTER Google
+ * has confirmed the token: on its own, anyone could write this text. Unreadable = treat as a guest.
+ */
+function signedInAsGuest(idToken: string): boolean {
+  try {
+    const payload = JSON.parse(Buffer.from(idToken.split(".")[1], "base64url").toString()) as { firebase?: { sign_in_provider?: string } };
+    return payload.firebase?.sign_in_provider === undefined || payload.firebase.sign_in_provider === "anonymous";
+  } catch {
+    return true;
+  }
+}
+
+/** Who is calling, and are they a guest? null = not a valid token. */
+export async function verifyCaller(request: Request): Promise<Caller | null> {
   const header = request.headers.get("authorization") ?? "";
   if (!header.startsWith("Bearer ")) return null;
   const idToken = header.slice("Bearer ".length);
@@ -30,7 +50,8 @@ export async function verifyUser(request: Request): Promise<string | null> {
     });
     if (!response.ok) return null;
     const data = (await response.json()) as { users?: { localId?: string }[] };
-    return data.users?.[0]?.localId ?? null;
+    const uid = data.users?.[0]?.localId;
+    return uid ? { uid, isGuest: signedInAsGuest(idToken) } : null;
   } catch {
     return null; // network problem: treat as not verified
   }

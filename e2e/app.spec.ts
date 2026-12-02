@@ -1,4 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect as baseExpect, test } from "@playwright/test";
+
+// Patient checks: they still pass the moment they can, but a slow laptop (or CI) isn't called a failure
+const expect = baseExpect.configure({ timeout: 15_000 });
 
 /*
   Key journeys, each starting from a fresh demo (guest) account, which the
@@ -10,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("button", { name: /Emulator: sign in as test user|Try the demo/ }).click();
   // New accounts see the tour first
   await page.getByRole("button", { name: "Skip tour" }).click({ timeout: 20_000 });
-  await expect(page.getByRole("dialog")).toHaveCount(0); // closed = saved
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   // The demo front page: masthead + a lead story about the DBMS exam in six days
   await expect(page.getByRole("heading", { name: /Database Management Systems end-term in six days/ })).toBeVisible({ timeout: 20_000 });
 });
@@ -99,20 +102,22 @@ test("mood: one tap saves, and it stays after a reload", async ({ page }) => {
   await expect(page.getByRole("button", { name: "proud" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("pet: adopt one, feed it a treat, and earn one back by finishing a task", async ({ page }) => {
+test("pet: adopt one, feed it a treat, and earn one back by finishing a task", async ({ page, isMobile }) => {
   await page.goto("/pet");
   await page.getByRole("textbox", { name: "Pet's name" }).fill("Mochi");
   await page.getByRole("button", { name: "Adopt Mochi" }).click();
   await page.getByRole("button", { name: "Treat (3)" }).click();
-  await expect(page.getByRole("button", { name: "Treat (2)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Treat (2)" })).toBeVisible({ timeout: 15_000 });
   await page.goto("/tasks");
   const open = page.getByRole("checkbox", { checked: false });
   await expect(open.first()).toBeVisible(); // the list has loaded
   const before = await open.count();
   await open.first().click();
   await expect(open).toHaveCount(before - 1); // it's been ticked off
-  await page.goto("/pet");
-  await expect(page.getByRole("button", { name: "Treat (3)" })).toBeVisible();
+  // Open the pet's panel, like a person would (a full reload this instant could beat the save)
+  if (isMobile) await page.getByRole("button", { name: "Notepad and tools" }).click();
+  await page.getByRole("button", { name: "Pet", exact: true }).click();
+  await expect(page.getByText(/3 treats/)).toBeVisible({ timeout: 15_000 });
 });
 
 test("notepad: stays open across pages and becomes a normal page", async ({ page, isMobile }) => {

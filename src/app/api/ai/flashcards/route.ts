@@ -1,4 +1,4 @@
-import { takeDailyQuota } from "@/lib/server/rateLimit";
+import { quotaMessage, takeDailyQuota } from "@/lib/server/rateLimit";
 import { authorizeAi, fail, readJsonBody } from "@/lib/server/ai/guard";
 import { AiError, getProvider, parseJsonAnswer } from "@/lib/server/ai/providers";
 import { AI_SOURCE_MAX_CHARS, clampCount, cleanCards } from "@/lib/aiFlashcards";
@@ -19,8 +19,8 @@ const SAMPLE = {
 };
 
 export async function POST(request: Request) {
-  const uid = await authorizeAi(request);
-  if (uid instanceof Response) return uid;
+  const caller = await authorizeAi(request);
+  if (caller instanceof Response) return caller;
 
   const body = await readJsonBody(request);
   const text = typeof body?.text === "string" ? body.text.trim() : "";
@@ -30,8 +30,8 @@ export async function POST(request: Request) {
 
   const provider = getProvider(body?.provider);
   if (provider === null) return fail(503, "AI isn't set up yet.");
-  const quota = await takeDailyQuota(uid);
-  if (!quota.allowed) return fail(429, "You've reached today's AI limit. Try again tomorrow.");
+  const quota = await takeDailyQuota(caller);
+  if (!quota.allowed) return fail(429, quotaMessage(caller));
 
   try {
     const answer = await provider.generate({

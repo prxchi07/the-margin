@@ -1,67 +1,87 @@
 import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
+import { limitFrom, requestsLeft, type Limits } from "@/lib/aiLimits";
 import { adminDb, serverToday } from "./admin";
+import type { Caller } from "./verifyUser";
 
 /*
-  A daily limit per user on AI requests, so nobody (and no bug) can run up
-  the AI bill. Shared by every AI feature. Change it with AI_DAILY_LIMIT.
+  A daily limit on AI requests, so nobody (and no bug) can run up the AI bill.
+  Shared by every AI feature. The rules are in lib/aiLimits.ts.
 
-  Counts live in Firestore at users/{uid}/usage/{date} → { aiRequests }.
+  Counts live in Firestore:
+    users/{uid}/usage/{date}   → { aiRequests }  one person's
+    guestUsage/{date}          → { aiRequests }  all guests together
   Why not in memory? A hosted app runs several copies of the server and
   restarts them often; each copy would keep its own count, so the limit
-  wouldn't really limit. Firestore is one shared counter for all of them.
-  The security rules make `usage` read-only for users, so nobody can reset
-  their own count from the browser.
+  wouldn't really limit. Browsers can't write either of these (firestore.rules:
+  `usage` is read-only and no rule matches guestUsage, so it's closed).
 
-  A "transaction" reads the count and writes the new one as one step, so two
+  A "transaction" reads the counts and writes the new ones as one step, so two
   requests at the same moment can't both see "29" and both get through.
 
-  If Firestore can't be reached (e.g. your laptop has no Admin credentials),
-  it falls back to an in-memory count and logs a warning once.
+  If Firestore can't be reached (e.g. your laptop has no Admin credentials), it
+  falls back to an in-memory count for signed-in people. Guests are refused then:
+  without the shared count there would be no real limit on them.
 */
 
-const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 30);
+const LIMITS: Limits = {
+  user: limitFrom(process.env.AI_DAILY_LIMIT, 30),
+  guest: limitFrom(process.env.AI_GUEST_DAILY_LIMIT, 3),
+  allGuests: limitFrom(process.env.AI_ALL_GUESTS_DAILY_LIMIT, 60),
+};
 const memoryCounts = new Map<string, number>(); // fallback only
 let warned = false;
 
-function usageRef(uid: string) {
-  return adminDb().doc(`users/${uid}/usage/${serverToday()}`);
-}
+const personRef = (uid: string) => adminDb().doc(`users/${uid}/usage/${serverToday()}`);
+const guestsRef = () => adminDb().doc(`guestUsage/${serverToday()}`);
+const usedIn = (snapshot: FirebaseFirestore.DocumentSnapshot) => (snapshot.get("aiRequests") as number | undefined) ?? 0;
 
 function warnOnce(error: unknown) {
-  if (!warned) console.warn("AI limit: Firestore unavailable, using in-memory counts.", error);
+  if (!warned) console.warn("AI limit: Firestore unavailable, using in-memory counts (guests refused).", error);
   warned = true;
 }
 
-/** Count one request. Returns allowed=false if the user is already at today's limit. */
-export async function takeDailyQuota(uid: string): Promise<{ allowed: boolean; remaining: number }> {
+function memoryKey(uid: string) {
+  return `${uid}:${serverToday()}`;
+}
+
+/** Count one request. Returns allowed=false if the limit is already reached. */
+export async function takeDailyQuota({ uid, isGuest }: Caller): Promise<{ allowed: boolean; remaining: number }> {
   try {
-    const db = adminDb();
-    return await db.runTransaction(async (transaction) => {
-      const ref = usageRef(uid);
-      const snapshot = await transaction.get(ref);
-      const used = (snapshot.get("aiRequests") as number | undefined) ?? 0;
-      if (used >= DAILY_LIMIT) return { allowed: false, remaining: 0 };
-      transaction.set(ref, { aiRequests: FieldValue.increment(1), date: serverToday() }, { merge: true });
-      return { allowed: true, remaining: DAILY_LIMIT - used - 1 };
+    return await adminDb().runTransaction(async (transaction) => {
+      const person = personRef(uid);
+      const usedByThem = usedIn(await transaction.get(person));
+      const usedByAllGuests = isGuest ? usedIn(await transaction.get(guestsRef())) : 0;
+      const left = requestsLeft(isGuest, usedByThem, usedByAllGuests, LIMITS);
+      if (left <= 0) return { allowed: false, remaining: 0 };
+      const addOne = { aiRequests: FieldValue.increment(1), date: serverToday() };
+      transaction.set(person, addOne, { merge: true });
+      if (isGuest) transaction.set(guestsRef(), addOne, { merge: true });
+      return { allowed: true, remaining: left - 1 };
     });
   } catch (error) {
     warnOnce(error);
-    const key = `${uid}:${serverToday()}`;
-    const used = memoryCounts.get(key) ?? 0;
-    if (used >= DAILY_LIMIT) return { allowed: false, remaining: 0 };
-    memoryCounts.set(key, used + 1);
-    return { allowed: true, remaining: DAILY_LIMIT - used - 1 };
+    if (isGuest) return { allowed: false, remaining: 0 };
+    const used = memoryCounts.get(memoryKey(uid)) ?? 0;
+    if (used >= LIMITS.user) return { allowed: false, remaining: 0 };
+    memoryCounts.set(memoryKey(uid), used + 1);
+    return { allowed: true, remaining: LIMITS.user - used - 1 };
   }
 }
 
 /** How many requests are left today, without using one. */
-export async function remainingQuota(uid: string): Promise<number> {
+export async function remainingQuota({ uid, isGuest }: Caller): Promise<number> {
   try {
-    const snapshot = await usageRef(uid).get();
-    return Math.max(0, DAILY_LIMIT - ((snapshot.get("aiRequests") as number | undefined) ?? 0));
+    const usedByThem = usedIn(await personRef(uid).get());
+    const usedByAllGuests = isGuest ? usedIn(await guestsRef().get()) : 0;
+    return requestsLeft(isGuest, usedByThem, usedByAllGuests, LIMITS);
   } catch (error) {
     warnOnce(error);
-    return Math.max(0, DAILY_LIMIT - (memoryCounts.get(`${uid}:${serverToday()}`) ?? 0));
+    return isGuest ? 0 : Math.max(0, LIMITS.user - (memoryCounts.get(memoryKey(uid)) ?? 0));
   }
+}
+
+/** What to tell someone who has reached the limit. */
+export function quotaMessage({ isGuest }: Caller): string {
+  return isGuest ? "The demo's AI requests are used up for today. Sign in with Google to get your own." : "You've reached today's AI limit. Try again tomorrow.";
 }

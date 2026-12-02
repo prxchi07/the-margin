@@ -3,6 +3,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { tourSteps } from "@/config/tour";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useProfile } from "@/hooks/useStudyData";
 import { onStartTour } from "@/lib/tourStart";
 import { primaryButton, secondaryButton } from "@/components/ui/styles";
@@ -43,16 +45,20 @@ function cardPlace(box: Box | null): React.CSSProperties {
 /** Shown once to new people, and again from the menu under your name. */
 export default function Tour() {
   const { profile, loading, updateProfile } = useProfile();
+  const { user } = useAuth();
   const [replaying, setReplaying] = useState(false);
+  // Also remembered on this device, so Skip closes at once instead of waiting for the database
+  const [doneFor, setDoneFor] = useLocalStorage("studyhub.tourDoneFor", "");
   useEffect(() => onStartTour(() => setReplaying(true)), []);
 
   // tourDone is false only for people who just finished setup; older accounts have no value and aren't interrupted
-  const isNew = !loading && profile.onboardingDone && profile.tourDone === false;
+  const isNew = !loading && profile.onboardingDone && profile.tourDone === false && user !== null && doneFor !== user.uid;
   if (!isNew && !replaying) return null;
   return (
     <TourCards
       onEnd={() => {
         setReplaying(false);
+        if (user) setDoneFor(user.uid);
         if (profile.tourDone !== true) updateProfile({ tourDone: true });
       }}
     />

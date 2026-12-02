@@ -2,8 +2,7 @@
 # Docs: https://firebase.google.com/docs/app-hosting/configure
 #
 # BEFORE THE FIRST DEPLOY (see README → "Deploy"):
-#   1. Replace every REPLACE_ME below with the value from your .env.local.
-#      These NEXT_PUBLIC_ values are the public web config (safe to commit;
+#   1. Done: the NEXT_PUBLIC_ values below are filled in. They are the public web config (safe to commit;
 #      Firestore rules protect the data). Never put GEMINI_API_KEY here.
 #   2. Store the secret key in Google Secret Manager:
 #        npx firebase apphosting:secrets:set gemini-api-key --project studyhub-9a7c9
@@ -14,22 +13,22 @@ runConfig:
 
 env:
   - variable: NEXT_PUBLIC_FIREBASE_API_KEY
-    value: REPLACE_ME
+    value: "AIzaSyAl6dpvhwPP01hsUfk5FgtxENY1qk_KhGY"
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-    value: REPLACE_ME
+    value: "studyhub-9a7c9.firebaseapp.com"
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
     value: studyhub-9a7c9
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_APP_ID
-    value: REPLACE_ME
+    value: "1:991552661152:web:aa48d3bb2bd6d2a07a0bc5"
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-    value: REPLACE_ME
+    value: "studyhub-9a7c9.firebasestorage.app"
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
-    value: REPLACE_ME
+    value: "991552661152"
     availability: [BUILD, RUNTIME]
 
   # Server-only secret, read from Secret Manager (never shipped to browsers)
@@ -40,6 +39,12 @@ env:
   # Optional settings
   - variable: AI_DAILY_LIMIT
     value: "30"
+    availability: [RUNTIME]
+  - variable: AI_GUEST_DAILY_LIMIT # each "Try the demo" account
+    value: "3"
+    availability: [RUNTIME]
+  - variable: AI_ALL_GUESTS_DAILY_LIMIT # all demo accounts together
+    value: "60"
     availability: [RUNTIME]
   - variable: APP_TIMEZONE
     value: Asia/Kolkata

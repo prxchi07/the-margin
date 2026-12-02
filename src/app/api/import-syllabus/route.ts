@@ -1,4 +1,4 @@
-import { takeDailyQuota } from "@/lib/server/rateLimit";
+import { quotaMessage, takeDailyQuota } from "@/lib/server/rateLimit";
 import { authorizeAi, fail } from "@/lib/server/ai/guard";
 import { AiError } from "@/lib/server/ai/providers";
 import { extractSyllabus } from "@/lib/server/ai/syllabus";
@@ -14,15 +14,15 @@ import { cleanExtraction } from "@/lib/syllabusImport";
     3. Under today's limit?  4. Ask the AI  5. Clean the answer
 */
 export async function POST(request: Request) {
-  const uid = await authorizeAi(request);
-  if (uid instanceof Response) return uid;
+  const caller = await authorizeAi(request);
+  if (caller instanceof Response) return caller;
 
   const upload = await readUpload(request);
   if (upload instanceof Response) return upload;
 
   // Only count requests that would actually reach the AI
-  const quota = await takeDailyQuota(uid);
-  if (!quota.allowed) return fail(429, "You've reached today's AI limit. Try again tomorrow."); // 429 = too many requests
+  const quota = await takeDailyQuota(caller);
+  if (!quota.allowed) return fail(429, quotaMessage(caller)); // 429 = too many requests
 
   try {
     const raw = await extractSyllabus(upload.content, upload.provider);
