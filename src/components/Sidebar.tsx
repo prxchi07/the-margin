@@ -4,9 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { moreItem, navItemsFor } from "@/config/navigation";
 import type { NavItem } from "@/config/navigation";
-import { fieldProfiles } from "@/config/fields";
+import { useLook } from "@/hooks/useLook";
 import { extrasFor } from "@/config/themes";
-import { skinFor } from "@/config/fieldSkins";
 import { useProfile } from "@/hooks/useStudyData";
 import ShortcutHint from "@/components/command/ShortcutHint";
 import AccountMenu from "@/components/auth/AccountMenu";
@@ -19,7 +18,7 @@ import AccountMenu from "@/components/auth/AccountMenu";
 export default function Sidebar() {
   const pathname = usePathname(); // e.g. "/tasks"
   const { profile } = useProfile();
-  const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
+  const { field, skin } = useLook();
   const themeNames = extrasFor(profile.theme).navLabels; // e.g. the Game theme calls Tasks "Quests"
   // Your field decides which tools appear; your theme may rename some of them
   const navItems: NavItem[] = navItemsFor(field.blocks, field.trackerLabel).map((item) =>
@@ -40,7 +39,7 @@ export default function Sidebar() {
           <span className="kicker mt-1 block">your semester, daily</span>
           {/* Your field's objects (a server, a stethoscope, scales…) under the name */}
           <span className="mt-2 flex gap-2" style={{ color: "var(--field-1)" }} aria-hidden="true">
-            {skinFor(profile.field).motifs.slice(0, 6).map((Icon, i) => <Icon key={i} size={15} strokeWidth={1.6} />)}
+            {skin.motifs.slice(0, 6).map((Icon, i) => <Icon key={i} size={15} strokeWidth={1.6} />)}
           </span>
         </Link>
         <ul className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-3">

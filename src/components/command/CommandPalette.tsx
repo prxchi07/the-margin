@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { allNavItemsFor } from "@/config/navigation";
-import { fieldProfiles } from "@/config/fields";
+import { useLook } from "@/hooks/useLook";
 import { extrasFor } from "@/config/themes";
 import { useProfile, useTasks } from "@/hooks/useStudyData";
 import { useToday } from "@/hooks/useToday";
@@ -23,6 +23,7 @@ type Option = { key: string; label: string; detail?: string; run: () => void };
 export default function CommandPalette() {
   const router = useRouter();
   const { profile } = useProfile();
+  const { field } = useLook();
   const { saveTask } = useTasks();
   const today = useToday();
   const [open, setOpen] = useState(false);
@@ -48,7 +49,6 @@ export default function CommandPalette() {
 
   if (!open || today === null) return null;
 
-  const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
   const themeNames = extrasFor(profile.theme).navLabels;
   const query = text.trim().toLowerCase();
   const pages: Option[] = allNavItemsFor(field.blocks, field.trackerLabel)

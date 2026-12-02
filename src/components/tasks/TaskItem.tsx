@@ -1,5 +1,6 @@
 "use client";
 
+import { celebrate } from "@/lib/celebrate";
 import { useState } from "react";
 import type { Priority, Task } from "@/lib/tasks";
 import { completeTask, createSubtask, isOverdue, reopenTask } from "@/lib/tasks";
@@ -36,6 +37,7 @@ export default function TaskItem({ task, today, onChange, onDelete }: TaskItemPr
   }
 
   function toggleDone() {
+    if (!task.done) celebrate();
     apply((current) => (current.done ? reopenTask(current) : completeTask(current, today)));
   }
 

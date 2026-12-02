@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import Link from "next/link";
 import { useGradeSettings, useSubjects } from "@/hooks/useStudyData";
@@ -74,9 +75,11 @@ export default function GradesView() {
       </div>
 
       {subjects.length === 0 ? (
-        <p className={`${cardClasses} text-sm text-text-muted`}>
-          Add your subjects first on the <Link href="/subjects" className="text-accent">Subjects page</Link> (with credits).
-        </p>
+        <div className={cardClasses}>
+          <EmptyState>
+            Add your subjects first on the <Link href="/subjects" className="text-accent">Subjects page</Link> (with credits).
+          </EmptyState>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {sortSubjects(subjects).map((subject) => (

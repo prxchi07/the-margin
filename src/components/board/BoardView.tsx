@@ -1,5 +1,6 @@
 "use client";
 
+import { celebrate } from "@/lib/celebrate";
 import { useState } from "react";
 import { useBoard, useSubjects } from "@/hooks/useStudyData";
 import { useToday } from "@/hooks/useToday";
@@ -55,6 +56,7 @@ export default function BoardView({ boardName }: { boardName: string }) {
     const status = neighbourStatus(item.status, direction);
     if (status === null) return;
     updateItem(item.id, { status, order: bottomOrder(status) });
+    if (status === "done") celebrate();
   }
 
   return (

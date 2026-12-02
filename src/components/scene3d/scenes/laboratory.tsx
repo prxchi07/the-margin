@@ -8,12 +8,13 @@ import type { SceneProps } from "../kit";
 
 /*
   Sciences: an atom with electrons racing round three tilted orbits, and a
-  ball-and-stick molecule turning beside it.
+  ball-and-stick molecule turning beside it. Electrons speed up with today's focus; the nucleus has one
+  particle per streak day (2 to 6).
 */
-export default function Laboratory({ c }: SceneProps) {
+export default function Laboratory({ c, data }: SceneProps) {
   return (
     <group>
-      <Atom c={c} />
+      <Atom c={c} data={data} />
       <Float position={[1.6, -0.4, 0.2]} seed={1} amount={0.1} spin={0.8}>
         <Molecule c={c} />
       </Float>
@@ -30,10 +31,12 @@ const ORBITS: [number, number, number][] = [
   [Math.PI / 2, -Math.PI / 3, 0],
 ];
 
-function Atom({ c }: { c: SceneProps["c"] }) {
+function Atom({ c, data }: SceneProps) {
   const electrons = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
+  const time = useRef(0); // our own clock, so a change of speed never makes electrons jump
+  useFrame((_, delta) => {
+    time.current += delta * (0.4 + data.focus * 1.8);
+    const t = time.current;
     electrons.current.forEach((mesh, i) => {
       if (!mesh) return;
       const angle = t * (1.4 + i * 0.3) + i * 2;
@@ -44,7 +47,7 @@ function Atom({ c }: { c: SceneProps["c"] }) {
   const nucleus: [number, number, number][] = [[0, 0, 0], [0.13, 0.08, 0], [-0.12, 0.06, 0.05], [0.02, -0.12, 0.08], [0.05, 0.05, -0.13], [-0.07, -0.08, -0.08]];
   return (
     <Spin speed={0.15}>
-      {nucleus.map((p, i) => (
+      {nucleus.slice(0, Math.max(2, data.streak)).map((p, i) => (
         <mesh key={i} position={p}>
           <sphereGeometry args={[0.12, 20, 20]} />
           <meshStandardMaterial color={i % 2 ? c.field1 : c.field2} roughness={0.3} />

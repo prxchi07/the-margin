@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import Link from "next/link";
 import { useFlashcards } from "@/hooks/useFlashcards";
@@ -64,8 +65,8 @@ export default function DeckList() {
       </form>
 
       {decks.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-6 text-center text-sm text-text-muted">
-          Create your first deck above, then add cards to it.
+        <div className="rounded-card border border-border bg-surface">
+          <EmptyState>Create your first deck above, then add cards to it.</EmptyState>
         </div>
       ) : (
         <>

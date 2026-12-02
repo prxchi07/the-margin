@@ -11,6 +11,7 @@ import ClassReminders from "@/components/reminders/ClassReminders";
 import DemoBanner from "@/components/demo/DemoBanner";
 import CommandPalette from "@/components/command/CommandPalette";
 import ImportStatus from "@/components/imports/ImportStatus";
+import CelebrationLayer from "@/components/motion/CelebrationLayer";
 import TiltLayer from "@/components/motion/TiltLayer";
 import "./globals.css";
 
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* Applies the light/dark choice from your profile */}
           <ThemeApplier />
           <TiltLayer />
+          <CelebrationLayer />
           {/* The sidebar reads the current URL. Next.js asks for a Suspense
               boundary around such components so the rest of the page can
               still be prerendered if a future route's URL isn't known at build time. */}

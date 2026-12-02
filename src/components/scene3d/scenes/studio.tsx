@@ -7,9 +7,10 @@ import type { SceneProps } from "../kit";
 
 /*
   Arts: a painter's palette (with its thumb hole) and blobs of paint, a
-  brush, a picture frame and a small stack of books.
+  brush, a picture frame and a small stack of books. Blobs of paint = tasks done today (up to 5); the picture
+  in the frame is filled in as far as your syllabus.
 */
-export default function Studio({ c }: SceneProps) {
+export default function Studio({ c, data }: SceneProps) {
   const palette = useMemo(() => {
     const shape = new THREE.Shape();
     shape.absellipse(0, 0, 1, 0.72, 0, Math.PI * 2, false, 0);
@@ -20,7 +21,7 @@ export default function Studio({ c }: SceneProps) {
     g.center();
     return g;
   }, []);
-  const paints = [c.field1, c.field2, c.field3, c.accent, c.danger];
+  const paints = [c.field1, c.field2, c.field3, c.accent, c.danger].slice(0, data.tasksDone);
   return (
     <group>
       <Float position={[-0.6, -0.1, 0.2]} seed={0} amount={0.06} spin={0.25}>
@@ -59,8 +60,13 @@ export default function Studio({ c }: SceneProps) {
             <meshStandardMaterial color={c.field3} metalness={0.6} roughness={0.35} />
           </mesh>
         ))}
-        <mesh position={[0, 0, -0.02]}>
+        <mesh position={[0, 0, -0.03]}>
           <planeGeometry args={[1, 1]} />
+          <meshStandardMaterial color={c.surface} side={THREE.DoubleSide} />
+        </mesh>
+        {/* Painted from the bottom up */}
+        <mesh position={[0, -0.5 + Math.max(0.02, data.coverage) / 2, -0.02]}>
+          <planeGeometry args={[1, Math.max(0.02, data.coverage)]} />
           <meshStandardMaterial color={c.field2} side={THREE.DoubleSide} />
         </mesh>
       </Float>

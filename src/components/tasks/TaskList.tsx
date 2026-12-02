@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import { useSubjects, useTasks } from "@/hooks/useStudyData";
 import type { NewTaskInput, TaskFilter } from "@/lib/tasks";
@@ -71,7 +72,7 @@ export default function TaskList() {
       {/* The list sits on notebook paper, with the red margin line on the left */}
       <div className="rounded-card border border-border border-l-2 border-l-margin bg-surface pl-5 pr-4">
         {visibleTasks.length === 0 ? (
-          <p className="py-8 text-center font-hand text-2xl text-text-muted">{emptyMessages[filter]}</p>
+          <EmptyState first={tasks.length === 0}>{emptyMessages[filter]}</EmptyState>
         ) : (
           <ul>
             {visibleTasks.map((task) => (

@@ -108,12 +108,19 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - Weekly `src/lib/weekly.ts` + /weekly; quick bar `CommandPalette` (Ctrl+K); error pages + `/api/client-error`.
 
 ## Field skins, themes and motion
-- Field look = `src/config/fieldSkins.ts` (scene, backdrop, motifs, widgets, timer, practiceLevels, words).
-  Pick from shared pieces; never special-case a field name in components. `--field-1/2/3` colours per field.
-- 3D: `src/components/scene3d/` (FieldHero lazy-loads FieldScene; scenes/*.tsx built from three.js primitives,
-  helpers in kit.tsx; colours read from CSS tokens). Keep three.js out of other pages.
-- Themes = `src/config/themes.ts` registry + a token block in globals.css (+ optional backdrop CSS). Theme can
-  override timer/startLabel/navLabels; otherwise the field skin's apply.
+- `useLook()` (`src/lib/look.ts`) is the ONLY way components read field names and visuals. It layers field
+  (`fields.ts` + `fieldSkins.ts`) → branch (`src/config/branches.ts`, only what differs) → `profile.look`
+  (own choices, null = from field; LookBuilder in Settings). Never special-case a field or branch in components.
+- New block = add it to the union in `fieldSkins.ts` and its label in `lookOptions.ts` (TypeScript insists).
+- Colours: `--field-1/2/3` per `[data-palette]` in globals.css (works on any element); text uses `--field-ink-N`.
+- 3D: `src/components/scene3d/` (FieldHero lazy-loads FieldScene; 14 scenes; helpers in kit.tsx). Scenes draw
+  `SceneData` (`src/lib/sceneData.ts`, pure + tested) and `sceneCaption` says in words what they show: keep both true.
+  Performance: 30 fps `Ticker`, and `<Copies>` (instancing) for repeated shapes; don't add dozens of meshes.
+  To compare cost, time a click with 4 browsers in parallel; browser fps does NOT show it.
+  Keep three.js off other pages (Settings loads it only when the preview is opened).
+- `celebrate()` (`src/lib/celebrate.ts`) triggers CelebrationLayer + scene sparks. Empty lists use `EmptyState`.
+- Themes = `src/config/themes.ts` registry + a token block in globals.css (+ optional backdrop CSS). Timer order:
+  your choice → theme → field.
 - Motion: `app/template.tsx` ViewTransition (links need `transitionTypes={["nav-page"]}`), `tilt-card` class
   (TiltLayer), `.reveal` with `--i`. All respect prefers-reduced-motion.
 

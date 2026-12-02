@@ -79,6 +79,7 @@ export default function AssistantView() {
           messages: conversation.map((turn) => ({ role: turn.role, text: turn.text })), // not the sources
           docs: buildStudyDocs(subjects, notes, readings, today),
           field: profile.field,
+          branch: profile.branch ?? "",
           provider: provider || undefined,
         }),
       });

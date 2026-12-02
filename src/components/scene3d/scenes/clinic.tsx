@@ -8,22 +8,23 @@ import type { SceneProps } from "../kit";
 
 /*
   Medical: a turning DNA helix, a beating heart, a stethoscope and floating
-  capsules.
+  capsules. The heart beats faster as the next exam gets close, coloured DNA
+  rungs = syllabus covered, capsules = flashcards due (up to 6).
 */
-export default function Clinic({ c }: SceneProps) {
+export default function Clinic({ c, data }: SceneProps) {
   return (
     <group>
       <Spin position={[-1.5, 0, 0]} speed={0.5}>
-        <Helix c={c} />
+        <Helix c={c} coverage={data.coverage} />
       </Spin>
       <Float position={[0.15, 0.15, 0.3]} seed={1} amount={0.08}>
-        <Heart color={c.field1} />
+        <Heart color={c.field1} rate={1 + data.pressure} />
       </Float>
       <Float position={[1.55, -0.2, 0]} seed={2} amount={0.06} spin={0.3}>
         <Stethoscope c={c} />
       </Float>
-      {[0, 1, 2].map((i) => (
-        <Float key={i} seed={i * 2} position={[-0.4 + i * 0.9, -1.15 + (i % 2) * 0.2, 0.6]} amount={0.12} spin={1.2}>
+      {Array.from({ length: Math.min(6, data.cardsDue) }, (_, i) => (
+        <Float key={i} seed={i * 2} position={[-0.9 + i * 0.5, -1.15 + (i % 2) * 0.2, 0.6]} amount={0.12} spin={1.2}>
           <mesh rotation={[0, 0, 1 + i]}>
             <capsuleGeometry args={[0.1, 0.3, 8, 16]} />
             <meshStandardMaterial color={i % 2 ? c.field3 : c.field2} roughness={0.3} />
@@ -34,7 +35,7 @@ export default function Clinic({ c }: SceneProps) {
   );
 }
 
-function Helix({ c }: { c: SceneProps["c"] }) {
+function Helix({ c, coverage }: { c: SceneProps["c"]; coverage: number }) {
   const pairs = Array.from({ length: 14 }, (_, i) => {
     const angle = i * 0.55;
     const y = (i - 6.5) * 0.17;
@@ -54,7 +55,7 @@ function Helix({ c }: { c: SceneProps["c"] }) {
             <sphereGeometry args={[0.07, 14, 14]} />
             <meshStandardMaterial color={c.field3} />
           </mesh>
-          <Stick from={a} to={b} radius={0.015} color={c.border} />
+          <Stick from={a} to={b} radius={0.02} color={i < Math.round(pairs.length * coverage) ? c.field2 : c.border} />
         </group>
       ))}
     </group>
@@ -62,7 +63,7 @@ function Helix({ c }: { c: SceneProps["c"] }) {
 }
 
 // A heart shape (drawn with curves, then given depth) that beats like a pulse
-function Heart({ color }: { color: string }) {
+function Heart({ color, rate }: { color: string; rate: number }) {
   const ref = useRef<THREE.Mesh>(null);
   const geometry = useMemo(() => {
     const s = new THREE.Shape();
@@ -75,7 +76,7 @@ function Heart({ color }: { color: string }) {
   }, []);
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    const t = clock.getElapsedTime() % 1;
+    const t = (clock.getElapsedTime() * rate) % 1; // rate 1 = 60 beats a minute, 2 = 120
     // two quick beats, then rest ("lub-dub")
     const beat = 1 + (t < 0.12 ? Math.sin((t / 0.12) * Math.PI) * 0.12 : t > 0.2 && t < 0.3 ? Math.sin(((t - 0.2) / 0.1) * Math.PI) * 0.07 : 0);
     ref.current.scale.setScalar(beat);

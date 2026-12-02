@@ -1,10 +1,11 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
+import { celebrate } from "@/lib/celebrate";
 import { useState } from "react";
-import { usePractice, useProfile, useSubjects } from "@/hooks/useStudyData";
+import { usePractice, useSubjects } from "@/hooks/useStudyData";
 import { useToday } from "@/hooks/useToday";
-import { fieldProfiles } from "@/config/fields";
-import { skinFor } from "@/config/fieldSkins";
+import { useLook } from "@/hooks/useLook";
 import type { PracticeLog } from "@/lib/blocks";
 import { parseOptionalNumber, practiceAccuracy, practiceStreak, practiceThisWeek } from "@/lib/blocks";
 import { addDays, formatDayCount, formatDueLabel } from "@/lib/dates";
@@ -17,9 +18,8 @@ const RECENT_SHOWN = 20;
 export default function PracticeView() {
   const { logs, loading, addLog, deleteLog } = usePractice();
   const { subjects } = useSubjects();
-  const { profile } = useProfile();
   const today = useToday();
-  const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
+  const { field, skin } = useLook();
 
   const [kind, setKind] = useState("");
   const [date, setDate] = useState("");
@@ -35,7 +35,7 @@ export default function PracticeView() {
   // Kinds: your field's first, then any you've typed before
   const kinds = [...new Set([...field.practiceKinds, ...logs.map((log) => log.kind)])];
   // Difficulty / kind levels from the field skin (Easy/Medium/Hard for engineering…)
-  const levels = skinFor(profile.field).practiceLevels;
+  const levels = skin.practiceLevels;
 
   function handleAdd(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,6 +62,7 @@ export default function PracticeView() {
       createdAt: new Date().toISOString(),
     };
     addLog(log);
+    celebrate();
     setCount("");
     setCorrect("");
     setNote("");
@@ -151,7 +152,7 @@ export default function PracticeView() {
       <section className={cardClasses}>
         <p className="kicker mb-3 border-b border-ink pb-1">Recent</p>
         {recent.length === 0 ? (
-          <p className="text-sm text-text-muted">Nothing logged yet.</p>
+          <EmptyState>Log your first practice above.</EmptyState>
         ) : (
           <ul>
             {recent.slice(0, RECENT_SHOWN).map((log) => (

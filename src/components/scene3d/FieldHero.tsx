@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import type { FieldSkin } from "@/config/fieldSkins";
-import type { SceneData } from "./kit";
+import type { SceneData } from "@/lib/sceneData";
 
 /*
   The front page's 3D scene, loaded carefully:

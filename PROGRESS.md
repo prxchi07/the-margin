@@ -59,7 +59,26 @@ real Claude connection, deploy.
 
 ---
 
+- **React #418 on slow loads (old bug, found 2026-12-02):** with the browser cache off, about half of signed-in page
+  loads log a server/browser HTML mismatch. Commit 297fc7f has it too. React recovers by redrawing. Cause not found yet.
+
 ## Log
+
+### 2026-12-02 — Branches, own look, living 3D, field look everywhere
+- **Branches** (`config/branches.ts`, 27): name, tools, practice kinds, scene, colours, words per specialisation;
+  suggested from the course name, always the user's choice (onboarding + Settings). The AI assistant knows it too.
+- **One resolver** `lib/look.ts` + `useLook()`: field → branch → own choices. Colours moved from fields to 16 palettes.
+- **Build your own look** (Settings): scene, colours, texture, timer, widgets, Surprise me, reset.
+- **3D reacts to your data** (`lib/sceneData.ts`): 6 new scenes (neural, chip, gears, skyline, cosmos, garden), the 8 old
+  ones rewired, a caption says what is shown. Sparks + flying icons when something is finished.
+- **Every page**: header tiles + coloured rule; `EmptyState` with the field's objects and words.
+- **Performance lesson:** the first version was ~2x slower than before under load (E2E caught it; fps did not).
+  Instancing + 30 fps made it faster than before: 1–4 s vs 2–15 s for a click with 4 browsers on an overloaded Mac.
+- Tests: 116 unit, E2E 11 passed / 1 intentional skip.
+
+### 2026-12-02 — asked for next (planned, not started)
+- Simple Notion-style pages inside subjects, mic on typing boxes, mood tracker, interactive 3D pet.
+
 
 ### 2026-12-02 — Fixes: AI models, honest headlines, contrast, loading
 - **AI:** default model is now `gemini-3.5-flash-lite` (then 3.8-flash, 3.5-flash); 3.8 hung 90 s / 503, 3.5 was 503,

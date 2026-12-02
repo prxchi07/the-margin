@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import { useReadings, useSubjects } from "@/hooks/useStudyData";
 import type { Reading, ReadingKind, ReadingStatus } from "@/lib/blocks";
@@ -97,7 +98,9 @@ export default function ReadingsView() {
       </div>
 
       {shown.length === 0 ? (
-        <p className={`${cardClasses} text-sm text-text-muted`}>{readings.length === 0 ? "Your reading list is empty." : "Nothing here."}</p>
+        <div className={cardClasses}>
+          <EmptyState first={readings.length === 0}>{readings.length === 0 ? "Add a book, article, case or paper above." : "Nothing here."}</EmptyState>
+        </div>
       ) : (
         <ul className="rounded-card border border-border bg-surface">
           {shown.map((reading) => (

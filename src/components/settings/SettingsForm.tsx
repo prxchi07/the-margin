@@ -5,6 +5,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { fieldOrder, fieldProfiles, type FieldId } from "@/config/fields";
 import type { Goal, Profile, ThemeChoice } from "@/lib/profile";
 import { goalLabels, parseAttendanceRule } from "@/lib/profile";
+import BranchPicker from "./BranchPicker";
 import ThemePicker from "./ThemePicker";
 
 type SettingsFormProps = {
@@ -42,6 +43,7 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
       course: saved.course,
       year: saved.year,
       field: saved.field,
+      branch: saved.branch ?? "",
       goal: saved.goal,
       attendanceRule: saved.attendanceRule,
     });
@@ -78,7 +80,7 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
           </label>
           <label className="flex flex-col gap-1 text-text-muted">
             Field
-            <select value={draft.field} onChange={(e) => update({ field: e.target.value as FieldId })} className={inputClasses}>
+            <select value={draft.field} onChange={(e) => update({ field: e.target.value as FieldId, branch: "" })} className={inputClasses}>
               {fieldOrder.map((id) => (
                 <option key={id} value={id}>
                   {fieldProfiles[id].label}
@@ -108,6 +110,10 @@ export default function SettingsForm({ profile, onUpdate }: SettingsFormProps) {
               className={`${inputClasses} w-28`}
             />
           </label>
+        </div>
+        <div className="mt-4 text-sm">
+          <p className="mb-1 text-text-muted">Branch</p>
+          <BranchPicker field={draft.field} branch={draft.branch ?? ""} course={draft.course} onPick={(field, branch) => update({ field, branch })} />
         </div>
         <div className="mt-4 flex items-center gap-3">
           <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90">

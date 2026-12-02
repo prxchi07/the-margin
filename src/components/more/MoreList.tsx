@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { allNavItemsFor } from "@/config/navigation";
-import { fieldProfiles } from "@/config/fields";
+import { useLook } from "@/hooks/useLook";
 import { extrasFor } from "@/config/themes";
 import { useProfile } from "@/hooks/useStudyData";
 
@@ -10,7 +10,7 @@ import { useProfile } from "@/hooks/useStudyData";
 // and the sidebar only shows your field's building blocks.
 export default function MoreList() {
   const { profile } = useProfile();
-  const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
+  const { field } = useLook();
   const themeNames = extrasFor(profile.theme).navLabels; // same renames as the sidebar (Game: "Quests")
   return (
     <ul className="ruled rounded-card border border-border bg-surface px-4">

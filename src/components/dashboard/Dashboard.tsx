@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useAttendanceRecords, useBoard, useCalendarSettings, useFocusSessions, usePractice, useProfile, useReadings, useSubjects, useTasks, useTimetable } from "@/hooks/useStudyData";
-import { fieldWords, skinFor } from "@/config/fieldSkins";
+import { fieldWords } from "@/config/fieldSkins";
 import FieldHero from "@/components/scene3d/FieldHero";
 import FieldWidgets from "@/components/fields/FieldWidgets";
-import { focusPerDay, lastDays } from "@/lib/stats";
+import { buildSceneData, sceneCaption } from "@/lib/sceneData";
+import { celebrate } from "@/lib/celebrate";
 import { useAttendanceActions } from "@/hooks/useAttendanceActions";
 import { useNowMinutes } from "@/hooks/useNowMinutes";
 import { classesToMark } from "@/lib/reminders";
@@ -26,7 +27,7 @@ import { slotsOnDate } from "@/lib/timetable";
 import { boardDueSoon } from "@/lib/blocks";
 import { issueNumber, leadStory } from "@/lib/frontPage";
 import { firstName } from "@/lib/profile";
-import { fieldProfiles } from "@/config/fields";
+import { useLook } from "@/hooks/useLook";
 import { BigFigure, Column, HandNote, Kicker, Stamp, StickyNote, tiltFor } from "@/components/ui/journal";
 
 const MAX_TASKS_SHOWN = 6;
@@ -51,7 +52,7 @@ export default function Dashboard() {
   const { calendar } = useCalendarSettings();
   const nowMinutes = useNowMinutes();
   const { profile } = useProfile();
-  const field = fieldProfiles[profile.field] ?? fieldProfiles.other; // ?? guards against an unknown saved value
+  const { field, skin } = useLook();
   const today = useToday();
 
   if (today === null || tasksLoading || sessionsLoading || cardsLoading || subjectsLoading) {
@@ -91,14 +92,8 @@ export default function Dashboard() {
   const setupLeft = setupSteps.filter((step) => !step.done).length;
   const isFirstEdition = subjects.length === 0;
 
-  // Your field's look: 3D scene, objects, widgets and words (src/config/fieldSkins.ts)
-  const skin = skinFor(profile.field);
-  const sceneData = {
-    // -1 (attendance in trouble) … 1 (comfortably safe): how far the average subject is above its minimum
-    balance: attendance.length === 0 ? 0 : Math.max(-1, Math.min(1, attendance.reduce((sum, a) => sum + ((a.summary.percent ?? 0) - a.summary.rule) / 15, 0) / attendance.length)),
-    bars: focusPerDay(sessions, lastDays(today, 7)).map((day) => day.value),
-    streak,
-  };
+  // Your field's look: 3D scene, objects, widgets and words (see useLook)
+  const sceneData = buildSceneData({ today, subjects, attendance, tasks, sessions, cardsDue });
   // Widgets that already show attendance replace the plain stamps
   const showStamps = !skin.widgets.some((w) => w === "vitals" || w === "ticker" || w === "elements");
 
@@ -107,7 +102,10 @@ export default function Dashboard() {
   const worst = attendance[0];
 
   // An arrow function created AFTER the null check: TypeScript knows "today" is a string here.
-  const toggleTask = (task: Task) => saveTask(completeTask(task, today));
+  const toggleTask = (task: Task) => {
+    saveTask(completeTask(task, today));
+    celebrate();
+  };
 
   // The line under the masthead: counts that matter today
   const strap = [
@@ -166,7 +164,11 @@ export default function Dashboard() {
             </section>
             )}
         </div>
-        <FieldHero skin={skin} data={sceneData} />
+        <figure>
+          <FieldHero skin={skin} data={sceneData} />
+          {/* What the 3D scene is drawing from your data */}
+          <figcaption className="mt-1 text-center text-xs text-text-muted">{sceneCaption(skin.scene, sceneData).join(" · ")}</figcaption>
+        </figure>
       </section>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

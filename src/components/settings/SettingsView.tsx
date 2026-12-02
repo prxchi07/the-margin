@@ -4,6 +4,7 @@ import { useProfile } from "@/hooks/useStudyData";
 import SettingsForm from "./SettingsForm";
 import AiSettings from "./AiSettings";
 import ConnectorSettings from "./ConnectorSettings";
+import LookBuilder from "./LookBuilder";
 import ReminderSettings from "./ReminderSettings";
 import ShareSettings from "./ShareSettings";
 import DataSettings from "./DataSettings";
@@ -16,6 +17,7 @@ export default function SettingsView() {
   return (
     <div className="flex flex-col gap-4">
       <SettingsForm profile={profile} onUpdate={updateProfile} />
+      <LookBuilder />
       <ReminderSettings />
       <AiSettings />
       <ConnectorSettings />

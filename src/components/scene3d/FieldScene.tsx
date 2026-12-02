@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useSyncExternalStore } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { SceneId } from "@/config/fieldSkins";
-import type { SceneColors, SceneData } from "./kit";
+import type { SceneData } from "@/lib/sceneData";
+import { Celebration, type SceneColors } from "./kit";
 import Datacenter from "./scenes/datacenter";
 import Clinic from "./scenes/clinic";
 import Courtroom from "./scenes/courtroom";
@@ -12,6 +13,12 @@ import Boardroom from "./scenes/boardroom";
 import Laboratory from "./scenes/laboratory";
 import Studio from "./scenes/studio";
 import Desk from "./scenes/desk";
+import Neural from "./scenes/neural";
+import Chip from "./scenes/chip";
+import Gears from "./scenes/gears";
+import Skyline from "./scenes/skyline";
+import Cosmos from "./scenes/cosmos";
+import Garden from "./scenes/garden";
 
 /*
   The WebGL canvas for a field's 3D scene. This file (and three.js with it)
@@ -28,6 +35,12 @@ const scenes: Record<SceneId, (props: { c: SceneColors; data: SceneData }) => Re
   laboratory: Laboratory,
   studio: Studio,
   desk: Desk,
+  neural: Neural,
+  chip: Chip,
+  gears: Gears,
+  skyline: Skyline,
+  cosmos: Cosmos,
+  garden: Garden,
 };
 
 const TOKENS = ["--field-1", "--field-2", "--field-3", "--accent", "--text", "--surface", "--surface-muted", "--border", "--screen-bg", "--danger", "--sticky"];
@@ -39,7 +52,7 @@ const TOKENS = ["--field-1", "--field-2", "--field-3", "--accent", "--text", "--
 */
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-field"] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   media.addEventListener("change", onChange);
   return () => {
@@ -63,10 +76,22 @@ function useSceneColors(): SceneColors {
 // The camera drifts towards the mouse a little, so the scene feels 3D when you move
 function Rig() {
   useFrame(({ camera, pointer }) => {
-    camera.position.x += (pointer.x * 0.7 - camera.position.x) * 0.04;
-    camera.position.y += (0.25 + pointer.y * 0.4 - camera.position.y) * 0.04;
+    camera.position.x += (pointer.x * 0.7 - camera.position.x) * 0.08;
+    camera.position.y += (0.25 + pointer.y * 0.4 - camera.position.y) * 0.08;
     camera.lookAt(0, 0, 0);
   });
+  return null;
+}
+
+const FRAMES_PER_SECOND = 30; // plenty for slow motion, and half the work of 60
+
+// Asks for a new frame 30 times a second (the canvas itself only draws when asked)
+function Ticker() {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const id = window.setInterval(() => invalidate(), 1000 / FRAMES_PER_SECOND);
+    return () => window.clearInterval(id);
+  }, [invalidate]);
   return null;
 }
 
@@ -88,8 +113,8 @@ export default function FieldScene({ scene, data, animate, onDrawn }: FieldScene
   const Scene = scenes[scene];
   return (
     <Canvas
-      // "always" = draw ~60 frames a second; "demand" = draw once and stop (off-screen / reduce motion)
-      frameloop={animate ? "always" : "demand"}
+      // "demand" = draw only when asked: by Ticker while animating, otherwise just once (off-screen / reduce motion)
+      frameloop="demand"
       dpr={[1, 1.5]} // cap the resolution so phones don't overheat
       camera={{ position: [0, 0.25, 5.4], fov: 42 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
@@ -99,6 +124,8 @@ export default function FieldScene({ scene, data, animate, onDrawn }: FieldScene
       <directionalLight position={[3, 4, 5]} intensity={1.4} />
       <pointLight position={[-3, 1, 2]} intensity={1.2} color={colors.field1} />
       <Scene c={colors} data={data} />
+      {animate && <Ticker />}
+      {animate && <Celebration c={colors} />}
       {animate && <Rig />}
       <FirstFrame onDrawn={onDrawn} />
     </Canvas>

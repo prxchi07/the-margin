@@ -9,7 +9,8 @@ import type { SceneProps } from "../kit";
 /*
   Commerce: a 3D candlestick chart made from YOUR last 7 days of focus
   (green when you studied more than the day before, red when less), a stack
-  of coins, and a rising arrow.
+  of coins (one per streak day, up to 10), and an arrow that points up or down
+  with your focus compared to yesterday.
 */
 export default function Market({ c, data }: SceneProps) {
   const max = Math.max(30, ...data.bars);
@@ -23,15 +24,15 @@ export default function Market({ c, data }: SceneProps) {
         })}
       </group>
       <Float position={[1.55, -0.75, 0.3]} seed={1} amount={0.05} spin={0.6}>
-        {[0, 1, 2, 3, 4, 5].map((i) => (
+        {Array.from({ length: Math.min(10, data.streak) }, (_, i) => (
           <mesh key={i} position={[(i % 2) * 0.03, i * 0.11, 0]}>
             <cylinderGeometry args={[0.32, 0.32, 0.09, 32]} />
-            <meshStandardMaterial color={c.field3} metalness={0.85} roughness={0.25} />
+            <meshStandardMaterial color={c.field3} metalness={0.25} roughness={0.35} />
           </mesh>
         ))}
       </Float>
       <Float position={[1.2, 0.8, -0.3]} seed={2} amount={0.12} spin={0.3}>
-        <group rotation={[0, 0, -0.75]}>
+        <group rotation={[0, 0, (data.bars.at(-1) ?? 0) >= (data.bars.at(-2) ?? 0) ? -0.75 : -2.4]}>
           <mesh>
             <cylinderGeometry args={[0.06, 0.06, 1.1, 12]} />
             <meshStandardMaterial color={c.field1} />

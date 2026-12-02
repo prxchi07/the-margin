@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { themeIds } from "@/config/themes";
-import { fieldOrder } from "@/config/fields";
+import { idsOf, paletteOptions } from "@/config/lookOptions";
 
 /*
   Can you read the text in every theme? Contrast is how different two colours'
@@ -59,8 +59,8 @@ describe.each(themeIds.filter((id) => id !== "light"))("%s theme", (id) => {
 
   it("has readable field-coloured text", () => {
     const failures: string[] = [];
-    for (const field of fieldOrder) {
-      const colours = tokens(`:root[data-field="${field}"]`);
+    for (const field of idsOf(paletteOptions)) {
+      const colours = tokens(`[data-palette="${field}"]`);
       for (const n of [1, 2, 3]) {
         // the same mix as --field-ink-N in globals.css: 45% field colour, 55% text colour
         const ink = rgb(colours[`field-${n}`]).map((v, i) => v * 0.45 + rgb(theme.text)[i] * 0.55);

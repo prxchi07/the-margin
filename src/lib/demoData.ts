@@ -18,6 +18,7 @@ export function demoProfile(): Profile & { demo: boolean } {
     university: "Amity University",
     attendanceRule: 75,
     field: "engineering",
+    branch: "aiml",
     course: "B.Tech CSE (AIML)",
     year: "2nd year",
     onboardingDone: true,

@@ -1,9 +1,10 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
-import { useLogbook, useProfile, useSubjects } from "@/hooks/useStudyData";
+import { useLogbook, useSubjects } from "@/hooks/useStudyData";
 import { useToday } from "@/hooks/useToday";
-import { fieldProfiles } from "@/config/fields";
+import { useLook } from "@/hooks/useLook";
 import type { LogEntry } from "@/lib/blocks";
 import { parseOptionalNumber, totalHours } from "@/lib/blocks";
 import { formatDueLabel } from "@/lib/dates";
@@ -14,9 +15,8 @@ import { cardClasses, chipClasses, inputClasses, primaryButton } from "@/compone
 export default function LogbookView() {
   const { entries, loading, addEntry, deleteEntry } = useLogbook();
   const { subjects } = useSubjects();
-  const { profile } = useProfile();
   const today = useToday();
-  const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
+  const { field } = useLook();
 
   const [kind, setKind] = useState("");
   const [date, setDate] = useState("");
@@ -102,7 +102,9 @@ export default function LogbookView() {
       </div>
 
       {shown.length === 0 ? (
-        <p className={`${cardClasses} text-sm text-text-muted`}>No entries yet.</p>
+        <div className={cardClasses}>
+          <EmptyState first={entries.length === 0}>{entries.length === 0 ? "Log your first entry above." : "No entries of this kind."}</EmptyState>
+        </div>
       ) : (
         <ul className="rounded-card border border-border bg-surface">
           {shown.map((entry) => (

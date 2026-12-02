@@ -1,4 +1,5 @@
 import type { FieldId } from "@/config/fields";
+import type { CustomLook } from "@/lib/look";
 
 /*
   The user's profile, filled in during onboarding and editable in Settings.
@@ -16,6 +17,8 @@ export type Profile = {
   university: string;
   attendanceRule: number; // minimum attendance in percent, e.g. 75 (any number the user types)
   field: FieldId;
+  branch?: string; // specialisation inside the field (src/config/branches.ts); "" = none
+  look?: CustomLook; // your own look choices; missing parts come from the field
   course: string; // e.g. "B.Tech CSE (AIML)"
   year: string; // e.g. "2nd year"
   goal: Goal;

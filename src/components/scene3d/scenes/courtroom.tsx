@@ -9,7 +9,7 @@ import type { SceneProps } from "../kit";
 /*
   Law: scales of justice that TIP with your attendance (balanced when you're
   safe, sinking on the risky side when you're not), a gavel that taps, and
-  courthouse columns behind.
+  courthouse columns behind. The pile of case files = tasks still due.
 */
 export default function Courtroom({ c, data }: SceneProps) {
   return (
@@ -25,6 +25,12 @@ export default function Courtroom({ c, data }: SceneProps) {
             <meshStandardMaterial color={c.border} />
           </mesh>
         </group>
+      ))}
+      {Array.from({ length: Math.min(8, data.tasksLeft) }, (_, i) => (
+        <mesh key={i} position={[-1.65, -1.15 + i * 0.1, 0.5]} rotation={[0, i * 0.35, 0]}>
+          <boxGeometry args={[0.7, 0.08, 0.5]} />
+          <meshStandardMaterial color={[c.field1, c.field2, c.field3][i % 3]} />
+        </mesh>
       ))}
       <Scales c={c} balance={data.balance} />
       <Float position={[1.45, -0.9, 0.6]} seed={1} amount={0.04} spin={0.2}>

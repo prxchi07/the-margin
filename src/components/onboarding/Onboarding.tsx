@@ -4,6 +4,8 @@ import { useState } from "react";
 import { fieldOrder, fieldProfiles } from "@/config/fields";
 import type { Goal, Profile } from "@/lib/profile";
 import { goalLabels, knownUniversities, parseAttendanceRule } from "@/lib/profile";
+import BranchPicker from "@/components/settings/BranchPicker";
+import { findBranch } from "@/config/branches";
 import ThemePicker from "@/components/settings/ThemePicker";
 
 type OnboardingProps = {
@@ -135,12 +137,16 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
           <>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {fieldOrder.map((id) => (
-                <button key={id} type="button" onClick={() => update({ field: id })} className={optionClasses(draft.field === id)}>
+                <button key={id} type="button" onClick={() => update({ field: id, branch: "" })} className={optionClasses(draft.field === id)}>
                   {fieldProfiles[id].label}
                 </button>
               ))}
             </div>
             <p className="mt-3 text-sm text-text-muted">You&apos;ll get: {fieldProfiles[draft.field].youGet}</p>
+            <div className="mt-4">
+              <p className="kicker mb-2">Your branch</p>
+              <BranchPicker field={draft.field} branch={draft.branch ?? ""} course={draft.course} onPick={(field, branch) => update({ field, branch })} />
+            </div>
           </>
         )}
 
@@ -150,6 +156,13 @@ export default function Onboarding({ initial, onFinish }: OnboardingProps) {
               Course
               <input value={draft.course} onChange={(e) => update({ course: e.target.value })} placeholder="B.Tech CSE (AIML)" className={inputClasses} />
             </label>
+            {/* Suggests a branch from what you type (you decide) */}
+            <div>
+              <p className="mb-1 text-text-muted">
+                {fieldProfiles[draft.field].label} · {findBranch(draft.field, draft.branch)?.label ?? "General"}
+              </p>
+              <BranchPicker field={draft.field} branch={draft.branch ?? ""} course={draft.course} onPick={(field, branch) => update({ field, branch })} />
+            </div>
             <label className="flex flex-col gap-1 text-text-muted">
               Year
               <input value={draft.year} onChange={(e) => update({ year: e.target.value })} placeholder="2nd year" className={inputClasses} />

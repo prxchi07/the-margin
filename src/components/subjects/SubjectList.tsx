@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import Link from "next/link";
 import { useProfile, useSubjects } from "@/hooks/useStudyData";
@@ -81,8 +82,8 @@ export default function SubjectList() {
       </form>
 
       {subjects.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-6 text-center text-sm text-text-muted">
-          Add your subjects for this semester to track their syllabus and attendance.
+        <div className="rounded-card border border-border bg-surface">
+          <EmptyState>Add your subjects for this semester to track their syllabus and attendance.</EmptyState>
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">

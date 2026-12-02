@@ -1,5 +1,6 @@
 "use client";
 
+import { celebrate } from "@/lib/celebrate";
 import { useEffect, useEffectEvent, useState } from "react";
 import type { Card } from "@/lib/flashcards";
 import type { Grade } from "@/lib/sm2";
@@ -41,6 +42,7 @@ export default function ReviewSession({ startingCards, allCards, today, onUpdate
     onReviewed(choice !== "again");
 
     const [, ...rest] = queue; // "destructuring": skip the first id, keep the rest
+    if (choice !== "again" && rest.length === 0) celebrate(); // that was the last card
     setQueue(choice === "again" ? [...rest, currentCard.id] : rest);
     setShowAnswer(false);
     setReviewedCount(reviewedCount + 1);

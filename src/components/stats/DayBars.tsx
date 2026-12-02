@@ -1,3 +1,4 @@
+import EmptyState from "@/components/ui/EmptyState";
 import { formatDueLabel } from "@/lib/dates";
 
 type DayBarsProps = {
@@ -17,7 +18,7 @@ export default function DayBars({ data, today, unit, format = String }: DayBarsP
   // Show a few date labels under the chart, not one per bar (they wouldn't fit)
   const labelEvery = Math.ceil(data.length / 7);
 
-  if (total === 0) return <p className="py-6 text-center text-sm text-text-muted">Nothing in this period yet.</p>;
+  if (total === 0) return <EmptyState first={false}>Nothing in this period yet.</EmptyState>;
 
   return (
     <div>

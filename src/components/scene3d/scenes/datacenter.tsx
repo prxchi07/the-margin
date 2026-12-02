@@ -5,12 +5,14 @@ import type { SceneProps } from "../kit";
 
 /*
   Engineering: a server rack with blinking lights, a laptop with glowing
-  lines of code, and a git branch graph floating above.
+  lines of code, and a git branch graph floating above. Commits = streak days, lines of code = tasks done today,
+  green server lights = syllabus covered (the red one: attendance trouble).
 */
-export default function Datacenter({ c }: SceneProps) {
+export default function Datacenter({ c, data }: SceneProps) {
   const commits: [number, number, number][] = [[-1.6, 0, 0], [-0.8, 0, 0], [0, 0, 0], [0.8, 0, 0], [1.6, 0, 0]];
   const branch: [number, number, number][] = [[-0.4, 0.45, 0], [0.4, 0.45, 0]];
-  const codeLines = [0.9, 0.6, 1.0, 0.45, 0.75, 0.55];
+  const codeLines = [0.9, 0.6, 1.0, 0.45, 0.75, 0.55].slice(0, data.tasksDone);
+  const serversLit = Math.round(data.coverage * 4);
   return (
     <group>
       {/* Server rack */}
@@ -25,8 +27,8 @@ export default function Datacenter({ c }: SceneProps) {
               <boxGeometry args={[0.95, 0.34, 0.04]} />
               <meshStandardMaterial color={c.border} metalness={0.3} />
             </mesh>
-            <Blinker position={[-0.36, 0, 0.03]} color={c.field1} seed={i} />
-            <Blinker position={[-0.26, 0, 0.03]} color={i === 2 ? c.danger : c.field2} seed={i + 4} speed={3} />
+            <Blinker position={[-0.36, 0, 0.03]} color={i < serversLit ? c.field1 : c.muted} seed={i} />
+            <Blinker position={[-0.26, 0, 0.03]} color={i === 2 && data.balance < 0 ? c.danger : c.field2} seed={i + 4} speed={3} />
             {[0, 1, 2, 3, 4].map((v) => (
               <mesh key={v} position={[0.05 + v * 0.07, 0, 0.03]}>
                 <boxGeometry args={[0.035, 0.22, 0.01]} />
@@ -68,7 +70,11 @@ export default function Datacenter({ c }: SceneProps) {
         {[...commits, ...branch].map((p, i) => (
           <mesh key={i} position={p}>
             <sphereGeometry args={[0.11, 20, 20]} />
-            <meshStandardMaterial color={i >= commits.length ? c.field2 : c.field1} emissive={i >= commits.length ? c.field2 : c.field1} emissiveIntensity={0.35} />
+            <meshStandardMaterial
+              color={i >= commits.length ? c.field2 : i < data.streak ? c.field1 : c.muted}
+              emissive={i >= commits.length ? c.field2 : c.field1}
+              emissiveIntensity={i < data.streak ? 0.45 : 0}
+            />
           </mesh>
         ))}
       </Float>

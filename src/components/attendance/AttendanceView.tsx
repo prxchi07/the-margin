@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import Link from "next/link";
 import { useAttendanceRecords, useProfile, useSubjects, useTimetable } from "@/hooks/useStudyData";
@@ -64,11 +65,13 @@ export default function AttendanceView() {
       <>
         {/* A timetable photo can create the subjects too */}
         <TimetableImport subjects={subjects} addSubject={addSubject} addSlot={addSlot} />
-        <div className="rounded-card border border-border bg-surface p-6 text-center text-sm text-text-muted">
-          <Link href="/subjects" className="text-accent">
-            Add your subjects
-          </Link>{" "}
-          first, or import your timetable above, then mark classes here.
+        <div className="rounded-card border border-border bg-surface">
+          <EmptyState>
+            <Link href="/subjects" className="text-accent">
+              Add your subjects
+            </Link>{" "}
+            first, or import your timetable above, then mark classes here.
+          </EmptyState>
         </div>
       </>
     );

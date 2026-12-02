@@ -4,6 +4,7 @@ import { AiError, getProvider } from "@/lib/server/ai/providers";
 import { CHAT_ERROR_MARK, cleanDocs, cleanMessages } from "@/lib/aiChat";
 import type { ChatSource } from "@/lib/aiChat";
 import { retrieve } from "@/lib/retrieval";
+import { findBranch } from "@/config/branches";
 import { fieldProfiles } from "@/config/fields";
 import type { FieldId } from "@/config/fields";
 
@@ -24,7 +25,11 @@ export async function POST(request: Request) {
   const messages = cleanMessages(body?.messages);
   if (messages === null) return fail(400, "Type a question first.");
   const docs = cleanDocs(body?.docs);
-  const field = fieldProfiles[body?.field as FieldId] ?? fieldProfiles.other;
+  // The names come from our own config, never from the request itself
+  const fieldId = typeof body?.field === "string" && Object.hasOwn(fieldProfiles, body.field) ? (body.field as FieldId) : "other";
+  const branch = findBranch(fieldId, typeof body?.branch === "string" ? body.branch : undefined);
+  const field = { ...fieldProfiles[fieldId], ...branch?.profile };
+  const studies = (branch?.label ?? field.label).replace(/^[A-Z][a-z]/, (start) => start.toLowerCase()); // "AI, ML" keeps its capitals
 
   const provider = getProvider(body?.provider);
   if (provider === null) return fail(503, "AI isn't set up yet.");
@@ -37,7 +42,7 @@ export async function POST(request: Request) {
   const sources: ChatSource[] = chunks.map((chunk, index) => ({ n: index + 1, title: chunk.title, docId: chunk.docId }));
   const sourceText = chunks.length === 0 ? "(no matching material found)" : chunks.map((chunk, index) => `[${index + 1}] ${chunk.title}\n${chunk.text}`).join("\n\n");
 
-  const system = `You are the study assistant in The Margin, a study app, for a ${field.label.toLowerCase()} student. ${field.aiStyle}
+  const system = `You are the study assistant in The Margin, a study app, for a student of ${studies}. ${field.aiStyle}
 Use the SOURCES (the student's own syllabus and notes) when they are relevant and cite them like [1].
 If the sources don't cover the question, say so in one line, then answer from general knowledge.
 Write plain text: short paragraphs and "- " bullet points, no headings or tables. Keep it under about 250 words unless asked for more.

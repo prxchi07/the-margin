@@ -1,9 +1,10 @@
 "use client";
 
+import { celebrate } from "@/lib/celebrate";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useToday } from "@/hooks/useToday";
-import { useFocusSessions, useProfile, useTasks, useTimerSettings } from "@/hooks/useStudyData";
+import { useFocusSessions, useTasks, useTimerSettings } from "@/hooks/useStudyData";
 import type { FocusSession, Phase, TimerSettings, TimerState } from "@/lib/timer";
 import {
   DEFAULT_TIMER_SETTINGS,
@@ -19,8 +20,7 @@ import {
 } from "@/lib/timer";
 import { playChime } from "@/lib/sound";
 import TimerVisual from "./TimerVisual";
-import { themeFor } from "@/config/themes";
-import { skinFor } from "@/config/fieldSkins";
+import { useLook } from "@/hooks/useLook";
 import TimerSettingsPanel from "./TimerSettingsPanel";
 import TodaySessions from "./TodaySessions";
 
@@ -37,12 +37,8 @@ export default function FocusTimer() {
   const { sessions, addSession } = useFocusSessions();
   const { tasks } = useTasks();
   const today = useToday();
-  const { profile } = useProfile();
-  // The timer picture and Start words come from your field skin, unless the theme overrides them
-  const theme = themeFor(profile.theme);
-  const skin = skinFor(profile.field);
-  const timerVisual = theme.timer ?? skin.timer;
-  const startLabel = theme.startLabel ?? skin.words.focus;
+  // The timer picture and Start words come from your look (your choice, theme or field)
+  const { timer: timerVisual, startLabel } = useLook();
 
   // "now" only exists to make the clock re-render while running. It's null
   // until the first tick, because reading the time during render isn't allowed.
@@ -67,6 +63,7 @@ export default function FocusTimer() {
       subject: selectedTask?.subject ?? "",
     };
     addSession(session);
+    celebrate();
   }
 
   /** Move on from the current phase: log focus time, then go to the next phase. */

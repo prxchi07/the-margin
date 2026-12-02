@@ -1,8 +1,9 @@
 "use client";
 
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
-import { useNotes, useProfile, useSubjects } from "@/hooks/useStudyData";
-import { fieldProfiles } from "@/config/fields";
+import { useNotes, useSubjects } from "@/hooks/useStudyData";
+import { useLook } from "@/hooks/useLook";
 import { getTemplate, noteTemplates } from "@/config/noteTemplates";
 import type { Note } from "@/lib/blocks";
 import { noteText } from "@/lib/blocks";
@@ -19,8 +20,7 @@ import { Paperclip } from "lucide-react";
 export default function NotesView() {
   const { notes, loading, addNote, updateNote, deleteNote } = useNotes();
   const { subjects } = useSubjects();
-  const { profile } = useProfile();
-  const field = fieldProfiles[profile.field] ?? fieldProfiles.other;
+  const { field } = useLook();
 
   // Your field's templates first, then the rest (a Set removes duplicates)
   const templateOrder = [...new Set([...field.noteTemplates, ...noteTemplates.map((t) => t.id)])];
@@ -80,9 +80,9 @@ export default function NotesView() {
         </div>
 
         {shown.length === 0 ? (
-          <p className="rounded-card border border-border bg-surface p-4 text-sm text-text-muted">
-            {notes.length === 0 ? "No notes yet. Pick a template and create one." : "No notes match."}
-          </p>
+          <div className="rounded-card border border-border bg-surface">
+            <EmptyState first={notes.length === 0}>{notes.length === 0 ? "Pick a template above and create your first note." : "No notes match."}</EmptyState>
+          </div>
         ) : (
           <ul className="rounded-card border border-border bg-surface">
             {shown.map((note) => (
