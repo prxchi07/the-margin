@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { User } from "firebase/auth";
 import { apiHeaders } from "@/lib/firebase";
+import { streamFetch } from "@/lib/streamFetch";
 import { shrinkImage } from "@/lib/shrinkImage";
 
 /*
@@ -77,7 +78,7 @@ export async function startImport(kind: ImportKind, file: File, user: User, targ
     const upload = await shrinkImage(file);
     const body = new FormData();
     body.append("file", upload);
-    const response = await fetch(routes[kind], { method: "POST", headers: await apiHeaders(user, false), body });
+    const response = await streamFetch(routes[kind], { method: "POST", headers: await apiHeaders(user, false), body });
     const data = (await response.json().catch(() => ({}))) as { error?: string };
     if (!response.ok) throw new Error(data.error ?? "Import failed. Try again.");
     setJob(kind, { kind, fileName: file.name, targetId, startedAt: jobs[kind]?.startedAt ?? Date.now(), status: "done", result: data });

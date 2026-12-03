@@ -1,3 +1,4 @@
+import { corsPreflight, withCors } from "@/lib/server/cors";
 import { quotaMessage, takeDailyQuota } from "@/lib/server/rateLimit";
 import { authorizeAi, fail } from "@/lib/server/ai/guard";
 import { AiError } from "@/lib/server/ai/providers";
@@ -13,7 +14,11 @@ import { cleanExtraction } from "@/lib/syllabusImport";
     1. Is AI set up? From the app? Who is calling?  2. Is the file OK?
     3. Under today's limit?  4. Ask the AI  5. Clean the answer
 */
-export async function POST(request: Request) {
+// Uploads may come straight here from the short address (no 60-second cut-off there): see lib/server/cors.ts
+export const OPTIONS = corsPreflight;
+export const POST = withCors(handle);
+
+async function handle(request: Request): Promise<Response> {
   const caller = await authorizeAi(request);
   if (caller instanceof Response) return caller;
 

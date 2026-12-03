@@ -12,8 +12,9 @@ export async function deleteAccount(uid: string): Promise<void> {
 
   const tokens = await db.collection("connectorTokens").where("uid", "==", uid).get();
   const shares = await db.collection("shares").where("ownerUid", "==", uid).get();
+  const feedback = await db.collection("feedback").where("uid", "==", uid).get();
   const batch = db.batch();
-  [...tokens.docs, ...shares.docs].forEach((doc) => batch.delete(doc.ref));
+  [...tokens.docs, ...shares.docs, ...feedback.docs].forEach((doc) => batch.delete(doc.ref));
   batch.delete(db.doc(`demoVisits/${uid}`));
   await batch.commit();
 

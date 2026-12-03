@@ -49,7 +49,7 @@ export default function CardRow({ card, today, onUpdate, onDelete }: CardRowProp
       <button
         type="button"
         onClick={() => {
-          if (window.confirm("Delete this card?")) onDelete(card.id);
+          onDelete(card.id);
         }}
         className="text-xs text-text-muted hover:text-danger"
       >

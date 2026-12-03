@@ -5,7 +5,24 @@ import type { NextConfig } from "next";
 process.env.NEXT_PUBLIC_BUILD_ID ??= `b${Date.now().toString(36)}`;
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false, // don't advertise what we run
+  // Instructions to the browser that make common attacks harder
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" }, // never guess a file's type
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, // other sites don't learn which page you were on
+          { key: "Permissions-Policy", value: "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)" }, // the mic is for dictation
+          { key: "Strict-Transport-Security", value: "max-age=31536000" }, // always https
+          // Other sites can't show us inside a frame (clickjacking), and injected plug-ins or <base> tags do nothing
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+          { key: "X-Frame-Options", value: "DENY" }, // the same, for old browsers
+        ],
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

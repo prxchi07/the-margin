@@ -1,13 +1,11 @@
 "use client";
 
-import { doc, increment, setDoc, writeBatch } from "firebase/firestore";
+import { doc, increment, setDoc } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
+import { moveToTrash } from "@/lib/trashStore";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useUserCollection } from "@/hooks/useUserCollection";
 import type { Card, Deck, ReviewDay } from "@/lib/flashcards";
-
-// Firestore allows at most 500 writes in one batch; stay safely under it.
-const BATCH_LIMIT = 400;
 
 /*
   All deck/card reading and writing in one place. In Phase 1 this used
@@ -31,17 +29,13 @@ export function useFlashcards() {
 
   async function deleteDeck(deckId: string) {
     if (!user) return;
-    const db = getDb();
-    // Delete the deck AND its cards. A "batch" applies many writes all-or-nothing.
-    const refs = [
-      doc(db, "users", user.uid, "decks", deckId),
-      ...cards.items.filter((card) => card.deckId === deckId).map((card) => doc(db, "users", user.uid, "cards", card.id)),
-    ];
-    for (let start = 0; start < refs.length; start += BATCH_LIMIT) {
-      const batch = writeBatch(db);
-      refs.slice(start, start + BATCH_LIMIT).forEach((ref) => batch.delete(ref));
-      await batch.commit();
-    }
+    const deck = decks.items.find((item) => item.id === deckId);
+    if (!deck) return;
+    // The deck AND its cards go to the trash together, so Restore brings back both
+    await moveToTrash(user.uid, [
+      { collection: "decks", id: deck.id, data: deck },
+      ...cards.items.filter((card) => card.deckId === deckId).map((card) => ({ collection: "cards", id: card.id, data: card })),
+    ]);
   }
 
   return {

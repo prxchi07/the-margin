@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChartColumn, ChevronUp, Compass, LayoutList, LogOut, QrCode, Settings } from "lucide-react";
+import { ChartColumn, ChevronUp, Compass, LayoutList, LogOut, MessageSquare, QrCode, Settings, Trash2 } from "lucide-react";
 import { useProfile } from "@/hooks/useStudyData";
 import { startTour } from "@/lib/tourStart";
+import { openFeedback } from "@/components/feedback/FeedbackDialog";
 import { useAuth } from "./AuthProvider";
 
 const links = [
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/stats", label: "Progress", icon: ChartColumn },
   { href: "/share", label: "Import with a code", icon: QrCode },
+  { href: "/trash", label: "Trash", icon: Trash2 },
   { href: "/more", label: "All pages", icon: LayoutList },
 ];
 
@@ -47,6 +49,9 @@ export default function AccountMenu() {
           ))}
           <button type="button" onClick={() => { setOpen(false); startTour(); }} className={item}>
             <Compass size={16} aria-hidden="true" /> Take the tour
+          </button>
+          <button type="button" onClick={() => { setOpen(false); openFeedback(); }} className={item}>
+            <MessageSquare size={16} aria-hidden="true" /> Send feedback
           </button>
           <button type="button" onClick={signOutUser} className={`${item} text-text-muted`}>
             <LogOut size={16} aria-hidden="true" /> Sign out

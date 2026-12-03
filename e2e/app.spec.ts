@@ -185,3 +185,37 @@ test("syllabus import inside a subject: picks the right one, warns about another
   // A topic that was already ticked stays ticked
   await expect(page.getByRole("checkbox", { name: /ER diagrams/ }).first()).toBeChecked();
 });
+
+test("trash: undo brings back a task; a deleted subject can be restored with its attendance", async ({ page }) => {
+  await page.goto("/tasks");
+  await expect(page.getByText("DBMS quiz prep")).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: "DBMS quiz prep" }).getByRole("button", { name: /Delete/ }).click();
+  await expect(page.getByText("DBMS quiz prep", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("DBMS quiz prep", { exact: true })).toBeVisible();
+
+  await page.goto("/subjects/demo-os");
+  await page.getByRole("tab", { name: "Details" }).click();
+  page.on("dialog", (dialog) => void dialog.accept()); // "are you sure?"
+  await page.getByRole("button", { name: "Delete subject" }).click();
+  await expect(page).toHaveURL(/\/subjects$/);
+  await expect(page.getByText(/Deleted “Operating Systems”/)).toBeVisible();
+  await page.goto("/trash");
+  await page.getByRole("listitem").filter({ hasText: "Operating Systems" }).getByRole("button", { name: "Restore" }).click();
+  await expect(page.getByText(/“Operating Systems” is back/)).toBeVisible();
+  await page.goto("/subjects/demo-os");
+  await expect(page.getByText("76%").first()).toBeVisible(); // the same attendance as before
+});
+
+test("privacy page opens without signing in, and feedback can be sent", async ({ page, isMobile }) => {
+  await page.goto("/more");
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  await page.getByRole("textbox", { name: "Your feedback" }).fill("The E2E robot likes it");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByText(/thank you/)).toBeVisible();
+  if (isMobile) return;
+  const visitor = await page.context().browser()!.newPage();
+  await visitor.goto("http://localhost:3001/privacy.html");
+  await expect(visitor.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible();
+  await visitor.close();
+});

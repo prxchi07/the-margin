@@ -11,7 +11,6 @@ import { noteText } from "@/lib/blocks";
 import SubjectSelect, { subjectName } from "@/components/ui/SubjectSelect";
 import { cardClasses, inputClasses, primaryButton } from "@/components/ui/styles";
 import NoteEditor from "./NoteEditor";
-import { deleteAllAttachments } from "@/lib/noteAttachments";
 import { Paperclip } from "lucide-react";
 
 /*
@@ -116,8 +115,7 @@ export default function NotesView() {
             subjects={subjects}
             onSave={(changes) => updateNote(openNote.id, { ...changes, updatedAt: new Date().toISOString() })}
             onDelete={() => {
-              // Delete the attached files from Storage first, then the note
-              void deleteAllAttachments(openNote.attachments ?? []).then(() => deleteNote(openNote.id));
+              deleteNote(openNote.id); // its files stay until the trash is emptied
               setOpenId(null);
             }}
             onClose={() => setOpenId(null)}

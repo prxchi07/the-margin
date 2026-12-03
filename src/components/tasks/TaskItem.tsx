@@ -64,7 +64,7 @@ export default function TaskItem({ task, today, onChange, onDelete }: TaskItemPr
 
   function handleDelete() {
     // A simple browser confirm box, so one mis-click can't delete a task
-    if (window.confirm(`Delete "${task.title}"?`)) onDelete(task.id);
+    onDelete(task.id);
   }
 
   return (

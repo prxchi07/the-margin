@@ -17,6 +17,8 @@ import SectionTabs from "@/components/SectionTabs";
 import SideTools from "@/components/side/SideTools";
 import Tour from "@/components/tour/Tour";
 import UpdateWatcher from "@/components/update/UpdateWatcher";
+import UndoToast from "@/components/trash/UndoToast";
+import FeedbackDialog from "@/components/feedback/FeedbackDialog";
 import CornerPet from "@/components/pet/CornerPet";
 import TiltLayer from "@/components/motion/TiltLayer";
 import "./globals.css";
@@ -78,6 +80,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <OnboardingGate>
                   <DemoBanner />
                   <DemoPresence />
+                  <UndoToast />
+                  <FeedbackDialog />
                   <ImportLocalData />
                   <ClassReminders />
                   <CommandPalette />

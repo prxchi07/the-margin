@@ -2,13 +2,12 @@
 
 import { doc, increment, writeBatch } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
+import { moveToTrash } from "@/lib/trashStore";
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { AttendanceRecord } from "@/lib/attendance";
 import { countsFor } from "@/lib/attendance";
 import type { Subject } from "@/lib/subjects";
 import type { TimetableSlot } from "@/lib/timetable";
-
-const BATCH_LIMIT = 400;
 
 /*
   Writes that must keep the attendance RECORDS and the subject's COUNTERS
@@ -61,20 +60,14 @@ export function useAttendanceActions() {
     await batch.commit();
   }
 
-  /** Delete a subject together with its attendance records and timetable slots. */
+  /** Move a subject to the trash together with its attendance records and timetable slots. */
   async function deleteSubject(subject: Subject, records: AttendanceRecord[], slots: TimetableSlot[]) {
     if (!user) return;
-    const db = getDb();
-    const refs = [
-      doc(db, "users", user.uid, "subjects", subject.id),
-      ...records.filter((r) => r.subjectId === subject.id).map((r) => doc(db, "users", user.uid, "attendance", r.id)),
-      ...slots.filter((s) => s.subjectId === subject.id).map((s) => doc(db, "users", user.uid, "timetable", s.id)),
-    ];
-    for (let start = 0; start < refs.length; start += BATCH_LIMIT) {
-      const batch = writeBatch(db);
-      refs.slice(start, start + BATCH_LIMIT).forEach((ref) => batch.delete(ref));
-      await batch.commit();
-    }
+    await moveToTrash(user.uid, [
+      { collection: "subjects", id: subject.id, data: subject },
+      ...records.filter((r) => r.subjectId === subject.id).map((r) => ({ collection: "attendance", id: r.id, data: r })),
+      ...slots.filter((s) => s.subjectId === subject.id).map((s) => ({ collection: "timetable", id: s.id, data: s })),
+    ]);
   }
 
   return { markAttendance, deleteRecord, deleteSubject };

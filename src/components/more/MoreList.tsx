@@ -4,7 +4,8 @@ import Link from "next/link";
 import { allNavItemsFor } from "@/config/navigation";
 import { useLook } from "@/hooks/useLook";
 import { extrasFor } from "@/config/themes";
-import { ClipboardList } from "lucide-react";
+import { openFeedback } from "@/components/feedback/FeedbackDialog";
+import { ClipboardList, MessageSquare } from "lucide-react";
 import { useLogbook, useProfile } from "@/hooks/useStudyData";
 
 // Every page in one list, including tools your field doesn't show as tabs.
@@ -24,6 +25,11 @@ export default function MoreList() {
           </Link>
         </li>
       ))}
+      <li>
+        <button type="button" onClick={openFeedback} className="flex w-full items-center gap-3 py-3 text-left text-sm hover:text-accent">
+          <MessageSquare size={18} strokeWidth={1.75} aria-hidden="true" className="text-text-muted" /> Send feedback
+        </button>
+      </li>
     </ul>
   );
 }

@@ -1,3 +1,4 @@
+import { corsPreflight, withCors } from "@/lib/server/cors";
 import { quotaMessage, takeDailyQuota } from "@/lib/server/rateLimit";
 import { authorizeAi, fail } from "@/lib/server/ai/guard";
 import { AiError } from "@/lib/server/ai/providers";
@@ -6,7 +7,11 @@ import { readUpload } from "@/lib/server/ai/upload";
 import { cleanTimetable } from "@/lib/timetableImport";
 
 // POST /api/import-timetable — same checks as the syllabus import, then the timetable prompt.
-export async function POST(request: Request) {
+// Uploads may come straight here from the short address (no 60-second cut-off there): see lib/server/cors.ts
+export const OPTIONS = corsPreflight;
+export const POST = withCors(handle);
+
+async function handle(request: Request): Promise<Response> {
   const caller = await authorizeAi(request);
   if (caller instanceof Response) return caller;
 

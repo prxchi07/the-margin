@@ -121,6 +121,14 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - `SyllabusImport` is used on /subjects (works out the subject) and inside a subject (`into`); the running job carries
   `targetId` so it shows and is reviewed in the right place.
 
+## Trash, feedback, privacy
+- Deleting = `moveToTrash` (`src/lib/trash.ts` rules, `trashStore.ts`): `useUserCollection.remove` does it; anything that deletes
+  several documents calls it with all of them so Restore brings them back together. Copy first, then delete. Files go only when
+  the trash is emptied or after 30 days. NOT covered: single attachments, attendance marks, syllabus units/topics, page blocks.
+- Feedback: `/api/feedback` → `feedback` collection (owner reads it in the Firebase console).
+- `public/privacy.html` must stay TRUE: update it whenever what's stored or sent to an AI changes.
+- Upload routes use `withCors` + `streamFetch` too. Security headers are in `next.config.ts`.
+
 ## Demo clean-up (deletes accounts: be careful)
 - Rules in `src/lib/demoCleanup.ts` (tested; doubtful = keep). `demoSweep.ts` runs from `/api/version`, at most every 10 min,
   and re-checks the account right before deleting. `DemoPresence` reports "seen"/"end" to `/api/demo` (`demoVisits/{uid}`).

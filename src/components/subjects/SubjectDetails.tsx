@@ -130,7 +130,7 @@ export default function SubjectDetails({ subject, profileRule, today, onUpdate, 
       <button
         type="button"
         onClick={() => {
-          if (window.confirm(`Delete "${subject.name}" with its syllabus, attendance and timetable slots? This can't be undone.`)) onDelete();
+          if (window.confirm(`Delete "${subject.name}" with its syllabus, attendance and timetable slots? You can get it back from the Trash for 30 days.`)) onDelete();
         }}
         className="self-start text-sm text-text-muted hover:text-danger"
       >

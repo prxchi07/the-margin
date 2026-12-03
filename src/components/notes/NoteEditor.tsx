@@ -109,7 +109,7 @@ export default function NoteEditor({ note, subjects, onSave, onDelete, onClose }
         <button
           type="button"
           onClick={() => {
-            if (window.confirm("Delete this note? This can't be undone.")) onDelete();
+            onDelete(); // goes to the Trash, with an Undo note
           }}
           className={`${secondaryButton} ml-auto hover:text-danger`}
         >

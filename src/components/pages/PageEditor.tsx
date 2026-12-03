@@ -8,7 +8,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { usePages, useSubjects } from "@/hooks/useStudyData";
 import { celebrate } from "@/lib/celebrate";
 import { MAX_ATTACHMENTS } from "@/lib/blocks";
-import { attachFile, clearUploadProgress, deleteAllAttachments, removeAttachment, useUploadProgress } from "@/lib/noteAttachments";
+import { attachFile, clearUploadProgress, removeAttachment, useUploadProgress } from "@/lib/noteAttachments";
 import { IMPORT_ACCEPT, IMPORT_MAX_BYTES, IMPORT_TYPES_TEXT, looksImportable } from "@/lib/syllabusImport";
 import { joinSpoken } from "@/lib/speech";
 import {
@@ -180,10 +180,9 @@ export function Editor({ page, pages, compact = false, startAt = null }: { page:
   function removePage() {
     const inside = childPages(pages, page.id);
     const note = inside.length > 0 ? ` The ${inside.length} ${inside.length === 1 ? "page" : "pages"} inside it will move up one level.` : "";
-    if (!window.confirm(`Delete "${shown.title || "Untitled"}" and its files? This can't be undone.${note}`)) return;
+    if (!window.confirm(`Delete "${shown.title || "Untitled"}" ? You can get it back from the Trash for 30 days.${note}`)) return;
     deleted.current = true;
     inside.forEach((child) => updatePage(child.id, { parentId: page.parentId }));
-    void deleteAllAttachments(page.attachments ?? []);
     deletePage(page.id);
     router.push(page.subjectId ? `/subjects/${page.subjectId}` : "/pages");
   }

@@ -134,7 +134,7 @@ export default function ReadingsView() {
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm(`Remove "${reading.title}"?`)) deleteReading(reading.id);
+                  deleteReading(reading.id);
                 }}
                 className="text-xs text-text-muted hover:text-danger"
               >

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore";
+import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
+import { moveToTrash } from "@/lib/trashStore";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 /*
@@ -19,6 +20,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
   <T extends { id: string }> means: works for any type, as long as it has
   an id field — like a bounded generic `<T extends HasId>` in Java.
 */
+const NOTHING: never[] = []; // one constant, so "no items" is always the same object
+
 export function useUserCollection<T extends { id: string }>(name: string) {
   const { user } = useAuth();
   const uid = user?.uid ?? null;
@@ -39,7 +42,7 @@ export function useUserCollection<T extends { id: string }>(name: string) {
   }, [uid, name, key]);
 
   const loading = snapshot === null || snapshot.key !== key;
-  const items = loading ? [] : snapshot.items;
+  const items = loading ? NOTHING : snapshot.items;
 
   /** Create or replace one item (its id is the document id). */
   const save = useCallback(
@@ -64,14 +67,15 @@ export function useUserCollection<T extends { id: string }>(name: string) {
     [uid, name],
   );
 
+  /** Delete = move to the trash (30 days, with an Undo note). */
   const remove = useCallback(
     (id: string) => {
       if (uid === null) return;
-      deleteDoc(doc(getDb(), "users", uid, name, id)).catch((error) =>
-        console.error(`Could not delete from ${name}:`, error),
-      );
+      const item = items.find((candidate) => candidate.id === id);
+      if (!item) return; // already gone
+      moveToTrash(uid, [{ collection: name, id, data: item as Record<string, unknown> }]).catch(() => {}); // it reports its own errors
     },
-    [uid, name],
+    [uid, name, items],
   );
 
   return { items, loading, save, update, remove };

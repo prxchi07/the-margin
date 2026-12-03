@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen, CalendarCheck, CalendarDays, ChartColumn, Dumbbell, FileText, GraduationCap, House, Layers, Library, ListChecks, Newspaper,
-  NotebookPen, PawPrint, QrCode, Settings, Smile, Sparkles, SquareKanban, Timer,
+  NotebookPen, PawPrint, QrCode, Settings, Smile, Sparkles, SquareKanban, Timer, Trash2,
 } from "lucide-react";
 import type { BlockId } from "@/config/fields";
 
@@ -61,6 +61,7 @@ const others: NavItem[] = [
   { href: "/mood", label: "Mood", icon: Smile },
   { href: "/pet", label: "Pet", icon: PawPrint },
   { href: "/share", label: "Import with a code", icon: QrCode },
+  { href: "/trash", label: "Trash", icon: Trash2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

@@ -63,6 +63,7 @@ export default function DataSettings() {
   return (
     <section className={`${cardClasses} p-5 text-sm`}>
       <h2 className="kicker mb-3 border-b border-ink pb-1">Your data</h2>
+      <p className="mb-3 text-text-muted">What we store and who sees it: <a href="/privacy.html" className="text-accent underline">privacy page</a>.</p>
       <button type="button" onClick={download} disabled={busy} className={secondaryButton}>
         Download my data (JSON)
       </button>

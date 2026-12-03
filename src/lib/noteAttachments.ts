@@ -6,6 +6,7 @@ import { arrayRemove, arrayUnion, doc, updateDoc } from "firebase/firestore";
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { apiHeaders, getDb, getFileStorage } from "@/lib/firebase";
 import type { NoteAttachment } from "@/lib/blocks";
+import { streamFetch } from "@/lib/streamFetch";
 import { shrinkImage } from "@/lib/shrinkImage";
 
 /*
@@ -81,7 +82,7 @@ export async function attachFile(user: User, noteId: string, original: File, own
     try {
       const body = new FormData();
       body.append("file", file);
-      const response = await fetch("/api/extract-text", { method: "POST", headers: await apiHeaders(user, false), body });
+      const response = await streamFetch("/api/extract-text", { method: "POST", headers: await apiHeaders(user, false), body });
       const data = (await response.json().catch(() => ({}))) as { text?: string };
       if (response.ok) text = data.text ?? "";
     } catch {
@@ -102,11 +103,6 @@ export async function attachFile(user: User, noteId: string, original: File, own
 export async function removeAttachment(user: User, noteId: string, attachment: NoteAttachment, collection: "notes" | "pages" = "notes"): Promise<void> {
   await deleteObject(ref(getFileStorage(), attachment.path)).catch(() => {}); // already gone is fine
   await updateDoc(doc(getDb(), "users", user.uid, collection, noteId), { attachments: arrayRemove(attachment) });
-}
-
-/** Delete every attached file of a note (used before deleting the note). */
-export async function deleteAllAttachments(attachments: NoteAttachment[]): Promise<void> {
-  await Promise.all(attachments.map((file) => deleteObject(ref(getFileStorage(), file.path)).catch(() => {})));
 }
 
 /** A temporary link to open or download the file. */

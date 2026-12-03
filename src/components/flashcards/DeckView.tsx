@@ -67,7 +67,7 @@ export default function DeckView({ params }: DeckViewProps) {
   }
 
   function handleDeleteDeck() {
-    if (deck && window.confirm(`Delete "${deck.name}" and all ${deckCards.length} of its cards?`)) {
+    if (deck && window.confirm(`Delete "${deck.name}" and all ${deckCards.length} of its cards? You can get them back from the Trash for 30 days.`)) {
       deleteDeck(deckId);
       router.push("/flashcards"); // go back to the list after deleting
     }

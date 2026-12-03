@@ -122,7 +122,7 @@ export default function LogbookView() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm("Delete this entry?")) deleteEntry(entry.id);
+                    deleteEntry(entry.id);
                   }}
                   className="text-xs text-text-muted hover:text-danger"
                 >

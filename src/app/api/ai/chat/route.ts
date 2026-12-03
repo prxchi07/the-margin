@@ -1,4 +1,4 @@
-import { corsHeaders, parseOrigins } from "@/lib/cors";
+import { corsPreflight, withCors } from "@/lib/server/cors";
 import { quotaMessage, takeDailyQuota } from "@/lib/server/rateLimit";
 import { authorizeAi, fail, readJsonBody } from "@/lib/server/ai/guard";
 import { AiError, getProvider } from "@/lib/server/ai/providers";
@@ -18,21 +18,8 @@ import type { FieldId } from "@/config/fields";
     3. Generate: the AI answers and cites them like [2]; the page shows which sources those are.
 */
 
-// Other addresses whose pages may use the chat (set on the server; none by default)
-const ALLOWED_ORIGINS = parseOrigins(process.env.CHAT_ALLOWED_ORIGINS);
-
-/** The browser asks permission first ("preflight") before sending our sign-in header to another address. */
-export function OPTIONS(request: Request) {
-  const headers = corsHeaders(request.headers.get("origin"), ALLOWED_ORIGINS);
-  return new Response(null, { status: Object.keys(headers).length > 0 ? 204 : 403, headers });
-}
-
-export async function POST(request: Request) {
-  const response = await answer(request);
-  // Errors need these headers too, or the page couldn't read the message
-  for (const [name, value] of Object.entries(corsHeaders(request.headers.get("origin"), ALLOWED_ORIGINS))) response.headers.set(name, value);
-  return response;
-}
+export const OPTIONS = corsPreflight;
+export const POST = withCors(answer); // the page may be at the short address
 
 async function answer(request: Request): Promise<Response> {
   const caller = await authorizeAi(request);

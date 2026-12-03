@@ -75,6 +75,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
           {usingEmulators ? "Emulator: sign in as test user" : "Try the demo, no sign-in"}
         </button>
         {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+        <a href="/privacy.html" className="mt-4 inline-block text-xs text-text-muted underline">Privacy</a>
       </div>
     );
   }

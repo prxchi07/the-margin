@@ -1,7 +1,7 @@
 /*
   The short address passes requests on through Google's hosting, which waits
   for the whole answer. NEXT_PUBLIC_STREAM_ORIGIN is the server's own address,
-  which sends it word by word. Empty (local development) = just use this site.
+  which sends it word by word and allows long uploads. Empty (local development) = just use this site.
 */
 const STREAM_ORIGIN = process.env.NEXT_PUBLIC_STREAM_ORIGIN ?? "";
 

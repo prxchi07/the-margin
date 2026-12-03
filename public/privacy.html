@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · The Margin</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f0e6; --paper: #fbf8f0; --text: #2b2a27; --muted: #6b675e; --line: #d9d2c0; --accent: #1f4a86; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #171613; --paper: #211f1b; --text: #ece7db; --muted: #a8a294; --line: #3a372f; --accent: #93b6e6; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 42rem; margin: 2rem auto; padding: 2rem 1.5rem; background: var(--paper); border: 1px solid var(--line); border-left: 2px solid #e8a0a0; border-radius: 8px; }
+  h1 { font-size: 2.4rem; line-height: 1.1; margin: 0 0 .5rem; border-bottom: 3px double var(--text); padding-bottom: .5rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 .25rem; }
+  ul { padding-left: 1.2rem; } li { margin: .35rem 0; }
+  a { color: var(--accent); } .muted { color: var(--muted); font-size: .95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy</h1>
+  <p class="muted">Last updated 3 December 2026. The Margin is a student project, not a company. This page says what it stores, who can see it, and how to remove it.</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>No ads, no tracking, no analytics, and nothing is sold.</li>
+    <li>Other users can't see your things unless you share a deck or timetable by code.</li>
+    <li>Some features send text or files to Google's AI. Your mood log is never sent.</li>
+    <li>You can download or delete everything in Settings.</li>
+  </ul>
+
+  <h2>What is stored</h2>
+  <ul>
+    <li><strong>Your sign-in:</strong> the name, email address and account id that Google gives us. We never see your password.</li>
+    <li><strong>What you add:</strong> your profile, subjects, syllabus, attendance, marks, tasks, notes, pages, flashcards, study sessions, mood log, assistant chats, pet and settings.</li>
+    <li><strong>Files you attach</strong> to notes and pages, and the text read from them.</li>
+    <li><strong>Daily counts</strong> of AI requests and feedback, to enforce limits.</li>
+    <li><strong>Feedback you send,</strong> with the kind of page you were on, your browser type and your account id.</li>
+    <li><strong>On your device:</strong> a copy of your data so the app works offline, a running timer, and small choices such as the dictation language.</li>
+  </ul>
+
+  <h2>Where, and who can see it</h2>
+  <p>It is stored with Google Firebase, in data centres in the United States. Security rules let each person read only their own things. The person who runs The Margin could reach stored data through Google's tools in order to fix problems or answer a request, as with any app like this.</p>
+  <p>Google's servers also keep ordinary technical logs, such as the time of a request and its internet address. If a page crashes, the error message and the page's address are written to those logs.</p>
+
+  <h2>Artificial intelligence</h2>
+  <ul>
+    <li><strong>Importing</strong> a syllabus or timetable sends that file (for Word files, its text) to Google's Gemini AI. An import is not kept by us unless you save the result.</li>
+    <li><strong>Attaching</strong> a PDF or photo sends it to Gemini so its text can be read. Word files are read on our own server.</li>
+    <li><strong>The assistant</strong> sends your question, the recent conversation, and the few pieces of your syllabus, notes, pages or reading list that best match it.</li>
+    <li><strong>AI flashcards</strong> send the material you choose.</li>
+    <li>Google handles these under its Gemini terms. Depending on the type of service, Google may use them to improve its products, so <strong>don't send anything confidential</strong>, such as a real patient's or client's details.</li>
+    <li>AI can be wrong. Check anything important.</li>
+  </ul>
+
+  <h2>Dictation</h2>
+  <p>The microphone button uses your browser's own speech recognition. In Chrome and Edge the sound is usually sent to the browser maker to be turned into words. The Margin receives only the words, never the sound.</p>
+
+  <h2>Sharing and connected apps</h2>
+  <p>If you share a deck or timetable, a copy is made, and anyone signed in who has the code can open it. You can stop sharing in Settings. If you create a connector token, the AI app you give it to can read your study data (not your mood log) and add tasks and cards, until you revoke it.</p>
+
+  <h2>How long things are kept</h2>
+  <ul>
+    <li>Your data stays until you delete it.</li>
+    <li>Most things you delete wait in the Trash for 30 days. They are removed for good the next time you use the app after that, or at once if you empty the Trash.</li>
+    <li>"Delete my account" in Settings removes your data, files, shares, tokens, feedback and sign-in. It can't be undone.</li>
+    <li>Demo accounts are deleted after you leave.</li>
+  </ul>
+
+  <h2>The mood log is not medical advice</h2>
+  <p>It's a diary. If you're struggling, please talk to someone you trust. In India, Tele-MANAS is free, day and night: <a href="tel:14416">14416</a>.</p>
+
+  <h2>Questions and changes</h2>
+  <p>Use <strong>Send feedback</strong> (press your name in the app). If this page changes in a way that matters, the date at the top changes too.</p>
+  <p><a href="/">← Back to The Margin</a></p>
+</main>
+</body>
+</html>

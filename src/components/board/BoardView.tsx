@@ -174,7 +174,7 @@ function BoardItemDetails({ item, subjects, onSave, onDelete }: DetailsProps) {
         <button
           type="button"
           onClick={() => {
-            if (window.confirm(`Delete "${item.title}"?`)) onDelete();
+            onDelete();
           }}
           className={`${secondaryButton} ml-auto py-1.5 hover:text-danger`}
         >

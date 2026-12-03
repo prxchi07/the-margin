@@ -63,6 +63,13 @@ real Claude connection, deploy.
 
 ## Log
 
+### 2026-12-03 — Safety batch
+- Trash with Undo (30 days), feedback, privacy page, security headers, uploads straight to the server (no 60 s cut-off).
+- Tested: files kept until emptied, a subject with 900 attendance records undone, expiry, other users refused.
+- Still to do: scheduled backups and App Check (owner's decision), not yet deployed.
+- GitHub: private repo prxchi07/the-margin, CI green.
+
+
 ### 2026-12-02 — AI answers stream on the short address
 - The chat alone calls the server's own address (CORS: only https://the-margin.web.app); falls back to the short address.
 - Before: 3.0 s then all at once; long address 1.0 s, word by word. Live result still to be measured after the deploy.
