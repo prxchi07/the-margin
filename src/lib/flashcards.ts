@@ -13,6 +13,7 @@ export type Deck = {
   name: string;
   subject: string;
   createdAt: string;
+  archivedIn?: string; // put away with that semester: hidden, and its cards aren't due
 };
 
 // "&" combines two types: a Card has its own fields PLUS all of ReviewState's.

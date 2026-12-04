@@ -3,11 +3,12 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAttendanceRecords, useProfile, useSubjects, useTimetable } from "@/hooks/useStudyData";
+import { useAttendanceRecords, useProfile, useSemesters, useSubjects, useTimetable } from "@/hooks/useStudyData";
 import { useAttendanceActions } from "@/hooks/useAttendanceActions";
 import { useToday } from "@/hooks/useToday";
 import { effectiveRule, summarize } from "@/lib/attendance";
 import { allTopics, progress } from "@/lib/syllabus";
+import { nameOf, semesterOf } from "@/lib/semesters";
 import { formatDaysLeft, nextExam } from "@/lib/subjects";
 import PageHeader from "@/components/PageHeader";
 import SubjectPages from "./SubjectPages";
@@ -27,7 +28,8 @@ const tabs: { id: Tab; label: string }[] = [
 export default function SubjectView({ params }: { params: Promise<{ subjectId: string }> }) {
   const { subjectId } = use(params); // the id from the URL (see the flashcards deck page)
   const router = useRouter();
-  const { subjects, loading, addSubject, updateSubject } = useSubjects();
+  const { subjects, allSubjects, loading, addSubject, updateSubject } = useSubjects();
+  const { semesters } = useSemesters();
   const { records, loading: recordsLoading } = useAttendanceRecords();
   const { slots } = useTimetable();
   const { profile, loading: profileLoading } = useProfile();
@@ -39,7 +41,7 @@ export default function SubjectView({ params }: { params: Promise<{ subjectId: s
     return <p className="text-sm text-text-muted">Loading subject…</p>;
   }
 
-  const subject = subjects.find((s) => s.id === subjectId);
+  const subject = allSubjects.find((s) => s.id === subjectId); // any semester: old subjects stay readable
   if (!subject) {
     return (
       <div className="rounded-card border border-border bg-surface p-6 text-sm">
@@ -67,6 +69,9 @@ export default function SubjectView({ params }: { params: Promise<{ subjectId: s
       <Link href="/subjects" className="mb-2 inline-block text-sm text-text-muted hover:text-text">
         ← All subjects
       </Link>
+      {semesterOf(subject) !== semesters.current && (
+        <p className="mb-3 rounded-control bg-surface-muted px-3 py-2 text-sm">From <strong>{nameOf(semesters, semesterOf(subject))}</strong>, an earlier semester. <Link href="/semesters" className="text-accent">See your semesters</Link></p>
+      )}
       <PageHeader
         title={subject.name}
         subtitle={[subject.code, subject.credits !== null ? `${subject.credits} credits` : "", subject.faculty].filter(Boolean).join(" · ") || undefined}

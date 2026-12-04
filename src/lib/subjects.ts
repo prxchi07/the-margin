@@ -26,6 +26,7 @@ export type Subject = {
   syllabus: Syllabus;
   assessments?: Assessment[]; // marks for the Grades page (missing on older subjects = none yet)
   createdAt: string;
+  semesterId?: string; // which semester it belongs to (missing = the first one, see lib/semesters.ts)
 };
 
 export type NewSubjectInput = Pick<Subject, "name" | "code" | "credits" | "faculty" | "minAttendance">;

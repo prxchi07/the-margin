@@ -26,6 +26,7 @@ import { formatDayCount, formatDueLabel } from "@/lib/dates";
 import { attendanceAdvice, effectiveRule, formatPercent, summarize } from "@/lib/attendance";
 import { slotsOnDate } from "@/lib/timetable";
 import { boardDueSoon } from "@/lib/blocks";
+import { looksFinished } from "@/lib/semesters";
 import { issueNumber, leadStory } from "@/lib/frontPage";
 import { firstName } from "@/lib/profile";
 import { useLook } from "@/hooks/useLook";
@@ -177,6 +178,12 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* ---------- left: lead story + today's list ---------- */}
         <div className="flex flex-col gap-8">
+
+          {looksFinished(subjects, today) && (
+            <Column kicker="Semester over?">
+              <p className="text-sm">All your exams are behind you. <Link href="/semesters" className="text-accent underline">Start the next semester</Link>: this one is kept, with your SGPA added to your CGPA.</p>
+            </Column>
+          )}
 
           {setupLeft > 0 && (
             <Column kicker={`Getting started · ${setupSteps.length - setupLeft} of ${setupSteps.length}`}>

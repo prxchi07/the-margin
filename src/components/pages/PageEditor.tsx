@@ -64,7 +64,7 @@ type Draft = { title: string; blocks: PageBlock[]; savedAs: string | null };
 export function Editor({ page, pages, compact = false, startAt = null }: { page: Page; pages: Page[]; compact?: boolean; startAt?: number | null }) {
   const router = useRouter();
   const { user } = useAuth();
-  const { subjects } = useSubjects();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
   const { updatePage, deletePage } = usePages();
   const upload = useUploadProgress(page.id);
 

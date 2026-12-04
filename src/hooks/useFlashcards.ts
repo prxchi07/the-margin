@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { doc, increment, setDoc } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
 import { moveToTrash } from "@/lib/trashStore";
@@ -38,9 +39,17 @@ export function useFlashcards() {
     ]);
   }
 
+  // Decks put away with an earlier semester are hidden, and their cards don't count as due
+  const visibleDecks = useMemo(() => decks.items.filter((deck) => !deck.archivedIn), [decks.items]);
+  const visibleCards = useMemo(() => {
+    const hidden = new Set(decks.items.filter((deck) => deck.archivedIn).map((deck) => deck.id));
+    return cards.items.filter((card) => !hidden.has(card.deckId));
+  }, [decks.items, cards.items]);
+
   return {
-    decks: decks.items,
-    cards: cards.items,
+    decks: visibleDecks,
+    allDecks: decks.items,
+    cards: visibleCards,
     reviewDays: reviewDays.items,
     loading: decks.loading || cards.loading,
     addDeck: decks.save,

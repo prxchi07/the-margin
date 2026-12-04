@@ -15,7 +15,7 @@ import { cardClasses, chipClasses, inputClasses, primaryButton } from "@/compone
 // Logbook: dated entries such as clinical postings or lab sessions, with hours.
 export default function LogbookView() {
   const { entries, loading, addEntry, deleteEntry } = useLogbook();
-  const { subjects } = useSubjects();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
   const today = useToday();
   const { field } = useLook();
 

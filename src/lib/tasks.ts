@@ -30,6 +30,7 @@ export type Task = {
   subtasks: Subtask[];
   createdAt: string; // full timestamp (ISO format)
   completedAt: string | null;
+  archivedIn?: string; // put away with that semester (hidden from the task lists)
 };
 
 // The fields the "add task" form fills in. Pick<> copies just these fields from Task.

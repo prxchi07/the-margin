@@ -14,6 +14,7 @@ import { attendanceAdvice, effectiveRule, formatPercent, summarize } from "@/lib
 import { allTopics, progress } from "@/lib/syllabus";
 import { retrieve } from "@/lib/retrieval";
 import type { Page } from "@/lib/pages";
+import { FIRST_SEMESTER, semesterOf } from "@/lib/semesters";
 import { buildStudyDocs } from "@/lib/studyContext";
 
 /*
@@ -69,14 +70,25 @@ function findSubject(subjects: Subject[], query: string): Subject | null {
   );
 }
 
+/** The current semester's subjects (earlier semesters are archived, see lib/semesters.ts). */
+async function currentSubjects(uid: string): Promise<Subject[]> {
+  const [subjects, settings] = await Promise.all([readCollection<Subject>(uid, "subjects"), adminDb().doc(`users/${uid}/settings/semesters`).get()]);
+  const current = (settings.get("current") as string | undefined) ?? FIRST_SEMESTER;
+  return subjects.filter((subject) => semesterOf(subject) === current);
+}
+
+async function currentTasks(uid: string): Promise<Task[]> {
+  return (await readCollection<Task>(uid, "tasks")).filter((task) => !task.archivedIn);
+}
+
 // ------------------------------------------------------------------ read
 
 export async function getOverview(uid: string, today: string) {
   const [profile, subjects, tasks, cards, board] = await Promise.all([
     // Promise.all runs these reads at the same time instead of one after another
     readProfile(uid),
-    readCollection<Subject>(uid, "subjects"),
-    readCollection<Task>(uid, "tasks"),
+    currentSubjects(uid),
+    currentTasks(uid),
     readCollection<Card>(uid, "cards"),
     readCollection<BoardItem>(uid, "board"),
   ]);
@@ -102,12 +114,12 @@ export async function getOverview(uid: string, today: string) {
 }
 
 export async function listSubjects(uid: string, today: string) {
-  const [profile, subjects] = await Promise.all([readProfile(uid), readCollection<Subject>(uid, "subjects")]);
+  const [profile, subjects] = await Promise.all([readProfile(uid), currentSubjects(uid)]);
   return subjects.sort((a, b) => a.name.localeCompare(b.name)).map((subject) => subjectSummary(subject, profile, today));
 }
 
 export async function getSyllabus(uid: string, subjectQuery: string) {
-  const subjects = await readCollection<Subject>(uid, "subjects");
+  const subjects = await currentSubjects(uid);
   const subject = findSubject(subjects, subjectQuery);
   if (!subject) return { error: `No subject matches "${subjectQuery}". Subjects: ${subjects.map((s) => s.name).join(", ") || "none yet"}.` };
   return {
@@ -118,7 +130,7 @@ export async function getSyllabus(uid: string, subjectQuery: string) {
 }
 
 export async function listTasks(uid: string, filter: "today" | "week" | "overdue" | "all", today: string) {
-  const tasks = await readCollection<Task>(uid, "tasks");
+  const tasks = await currentTasks(uid);
   return sortTasks(tasks.filter((task) => matchesFilter(task, filter, today))).map((task) => ({
     title: task.title,
     dueDate: task.dueDate,
@@ -132,7 +144,7 @@ export async function listTasks(uid: string, filter: "today" | "week" | "overdue
 /** Search notes, pages, syllabus and reading list (the same BM25 search the in-app assistant uses). */
 export async function searchStudyMaterial(uid: string, query: string, today: string) {
   const [subjects, notes, readings, pages] = await Promise.all([
-    readCollection<Subject>(uid, "subjects"),
+    currentSubjects(uid),
     readCollection<Note>(uid, "notes"),
     readCollection<Reading>(uid, "readings"),
     readCollection<Page>(uid, "pages"),

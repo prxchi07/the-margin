@@ -3,6 +3,8 @@
 import { sortSubjects } from "@/lib/subjects";
 import type { Subject } from "@/lib/subjects";
 import { inputClasses } from "./styles";
+import { useSemesters } from "@/hooks/useStudyData";
+import { nameOf, semesterOf } from "@/lib/semesters";
 
 type SubjectSelectProps = {
   subjects: Subject[];
@@ -13,6 +15,9 @@ type SubjectSelectProps = {
 
 // A dropdown of your subjects, used by every building block.
 export default function SubjectSelect({ subjects, value, onChange, label = "Subject" }: SubjectSelectProps) {
+  const { semesters } = useSemesters();
+  // Offer this semester's subjects, plus the one already chosen if it's from an earlier semester
+  const offered = subjects.filter((subject) => semesterOf(subject) === semesters.current || subject.id === value);
   return (
     <select
       value={value ?? ""}
@@ -21,9 +26,10 @@ export default function SubjectSelect({ subjects, value, onChange, label = "Subj
       className={inputClasses}
     >
       <option value="">No subject</option>
-      {sortSubjects(subjects).map((subject) => (
+      {sortSubjects(offered).map((subject) => (
         <option key={subject.id} value={subject.id}>
           {subject.name}
+          {semesterOf(subject) !== semesters.current ? ` (${nameOf(semesters, semesterOf(subject))})` : ""}
         </option>
       ))}
     </select>

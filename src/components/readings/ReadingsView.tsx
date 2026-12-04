@@ -14,7 +14,7 @@ const statuses = Object.keys(readingStatusLabels) as ReadingStatus[];
 
 export default function ReadingsView() {
   const { readings, loading, addReading, updateReading, deleteReading } = useReadings();
-  const { subjects } = useSubjects();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
 
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");

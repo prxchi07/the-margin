@@ -121,6 +121,14 @@ Verify with lint + type check + tests + build, and check the page in the browser
 - `SyllabusImport` is used on /subjects (works out the subject) and inside a subject (`into`); the running job carries
   `targetId` so it shows and is reviewed in the right place.
 
+## Semesters (archive, never delete)
+- `src/lib/semesters.ts` (tested), settings doc `semesters` {current, list}. `subject.semesterId` (missing = `sem-1`);
+  `task.archivedIn`, `deck.archivedIn`. `useSubjects()` → `subjects` = CURRENT semester, `allSubjects` = every semester:
+  use `allSubjects` only to show names of older things (notes, pages, logs) and in the archive. `useTimetable`, `useTasks`,
+  `useFlashcards` filter too; the MCP server filters in `studyActions.ts`. A new reader of subjects must use these hooks.
+- Flow: `/semesters` (`NewSemesterFlow`, `useSemesterActions`): label first, switch `current` last; SGPA → grades.pastSemesters
+  under the semester's id (so it's never counted twice; Reopen removes it).
+
 ## Trash, feedback, privacy
 - Deleting = `moveToTrash` (`src/lib/trash.ts` rules, `trashStore.ts`): `useUserCollection.remove` does it; anything that deletes
   several documents calls it with all of them so Restore brings them back together. Copy first, then delete. Files go only when

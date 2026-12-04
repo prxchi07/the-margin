@@ -18,7 +18,7 @@ import { cardClasses, inputClasses, primaryButton, secondaryButton } from "@/com
 */
 export default function BoardView({ boardName }: { boardName: string }) {
   const { items, loading, addItem, updateItem, deleteItem } = useBoard();
-  const { subjects } = useSubjects();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
   const today = useToday();
 
   const [title, setTitle] = useState("");

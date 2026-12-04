@@ -17,7 +17,7 @@ const RECENT_SHOWN = 20;
 
 export default function PracticeView() {
   const { logs, loading, addLog, deleteLog } = usePractice();
-  const { subjects } = useSubjects();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
   const today = useToday();
   const { field, skin } = useLook();
 

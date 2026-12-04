@@ -61,6 +61,7 @@ const others: NavItem[] = [
   { href: "/mood", label: "Mood", icon: Smile },
   { href: "/pet", label: "Pet", icon: PawPrint },
   { href: "/share", label: "Import with a code", icon: QrCode },
+  { href: "/semesters", label: "Semesters", icon: GraduationCap },
   { href: "/trash", label: "Trash", icon: Trash2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

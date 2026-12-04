@@ -28,7 +28,7 @@ export function useNotepadHref(): string | null {
 export default function Notepad() {
   const pathname = usePathname();
   const { pages, loading, addPage, updatePage } = usePages();
-  const { subjects } = useSubjects();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
   const [id, setId] = useLocalStorage<string | null>(KEY, null);
   // The page just started here. Shown straight from memory until the database list has it
   // too; waiting even a moment would send the next letters to the wrong place.

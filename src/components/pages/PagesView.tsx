@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { usePages, useSubjects } from "@/hooks/useStudyData";
+import { usePages, useSemesters, useSubjects } from "@/hooks/useStudyData";
 import { childPages, pageText } from "@/lib/pages";
+import { nameOf, semesterOf } from "@/lib/semesters";
 import { sortSubjects } from "@/lib/subjects";
 import EmptyState from "@/components/ui/EmptyState";
 import { cardClasses, inputClasses } from "@/components/ui/styles";
@@ -12,7 +13,8 @@ import PageTree from "./PageTree";
 /** Every page, grouped by subject, with search across all their text. */
 export default function PagesView() {
   const { pages, loading } = usePages();
-  const { subjects } = useSubjects();
+  const { semesters } = useSemesters();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
   const [search, setSearch] = useState("");
   if (loading) return <p className="text-sm text-text-muted">Loading pages…</p>;
 
@@ -21,7 +23,7 @@ export default function PagesView() {
   const topLevel = childPages(pages, null);
   // A top-level page belongs to its subject's group; deleted subjects fall into "No subject"
   const groups = [
-    ...sortSubjects(subjects).map((subject) => ({ id: subject.id, name: subject.name, pages: topLevel.filter((page) => page.subjectId === subject.id) })),
+    ...sortSubjects(subjects).map((subject) => ({ id: subject.id, name: semesterOf(subject) === semesters.current ? subject.name : `${subject.name} · ${nameOf(semesters, semesterOf(subject))}`, pages: topLevel.filter((page) => page.subjectId === subject.id) })),
     { id: "none", name: "No subject", pages: topLevel.filter((page) => !subjects.some((subject) => subject.id === page.subjectId)) },
   ].filter((group) => group.pages.length > 0);
 

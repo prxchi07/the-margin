@@ -63,6 +63,12 @@ real Claude connection, deploy.
 
 ## Log
 
+### 2026-12-04 — Start a new semester
+- /semesters: 3 steps (marks → SGPA into CGPA, what comes along, new name). Old subjects, attendance and timetable are
+  archived, not deleted; Reopen undoes it. Today suggests it once every exam date has passed.
+- Checked all 17 pages after a switch: only kept tasks/decks and history (focus sessions, linked notes) show old names.
+
+
 ### 2026-12-03 — Safety batch
 - Trash with Undo (30 days), feedback, privacy page, security headers, uploads straight to the server (no 60 s cut-off).
 - Tested: files kept until emptied, a subject with 900 attendance records undone, expiry, other users refused.

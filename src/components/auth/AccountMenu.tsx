@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChartColumn, ChevronUp, Compass, LayoutList, LogOut, MessageSquare, QrCode, Settings, Trash2 } from "lucide-react";
+import { ChartColumn, ChevronUp, Compass, GraduationCap, LayoutList, LogOut, MessageSquare, QrCode, Settings, Trash2 } from "lucide-react";
 import { useProfile } from "@/hooks/useStudyData";
 import { startTour } from "@/lib/tourStart";
 import { openFeedback } from "@/components/feedback/FeedbackDialog";
@@ -12,6 +12,7 @@ const links = [
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/stats", label: "Progress", icon: ChartColumn },
   { href: "/share", label: "Import with a code", icon: QrCode },
+  { href: "/semesters", label: "Semesters", icon: GraduationCap },
   { href: "/trash", label: "Trash", icon: Trash2 },
   { href: "/more", label: "All pages", icon: LayoutList },
 ];

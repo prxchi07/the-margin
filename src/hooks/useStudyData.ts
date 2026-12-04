@@ -16,15 +16,25 @@ import type { Page } from "@/lib/pages";
 import type { GradeSettings } from "@/lib/grades";
 import type { SavedChat } from "@/lib/aiChat";
 import { DEFAULT_GRADE_SETTINGS } from "@/lib/grades";
+import { DEFAULT_SEMESTERS, FIRST_SEMESTER, semesterOf, type SemesterSettings } from "@/lib/semesters";
+import { useCallback, useMemo } from "react";
 
 /*
   Named hooks for each kind of data, so components say what they want
   ("tasks") instead of where it lives (Firestore paths).
 */
 
+export function useSemesters() {
+  const { value, loading, update } = useUserDoc<SemesterSettings>("semesters", DEFAULT_SEMESTERS);
+  return { semesters: value, loading, updateSemesters: update };
+}
+
+/** Tasks of the current semester (`archivedTasks` = put away with an earlier one). */
 export function useTasks() {
   const { items, loading, save, remove } = useUserCollection<Task>("tasks");
-  return { tasks: items, loading, saveTask: save, deleteTask: remove };
+  const tasks = useMemo(() => items.filter((task) => !task.archivedIn), [items]);
+  const archivedTasks = useMemo(() => items.filter((task) => task.archivedIn), [items]);
+  return { tasks, archivedTasks, loading, saveTask: save, deleteTask: remove };
 }
 
 export function useFocusSessions() {
@@ -32,16 +42,27 @@ export function useFocusSessions() {
   return { sessions: items, loading, addSession: save };
 }
 
+/**
+ * `subjects` = the CURRENT semester's (what almost every page wants);
+ * `allSubjects` = every semester's (for names of old things, and the archive).
+ */
 export function useSubjects() {
   const { items, loading, save, update } = useUserCollection<Subject>("subjects");
-  // Creating uses save (whole new doc). Editing uses update (only the changed
-  // fields), so an edit can never overwrite the attendance counters.
-  return { subjects: items, loading, addSubject: save, updateSubject: update };
+  const { semesters, loading: semestersLoading } = useSemesters();
+  const current = semesters.current;
+  const subjects = useMemo(() => items.filter((subject) => semesterOf(subject) === current), [items, current]);
+  // A new subject joins the current semester. Creating uses save (whole new doc); editing uses
+  // update (only the changed fields), so an edit can never overwrite the attendance counters.
+  const addSubject = useCallback((subject: Subject) => save(current === FIRST_SEMESTER ? subject : { ...subject, semesterId: current }), [save, current]);
+  return { subjects, allSubjects: items, loading: loading || semestersLoading, addSubject, updateSubject: update };
 }
 
+/** Class times of the current semester's subjects. */
 export function useTimetable() {
   const { items, loading, save, remove } = useUserCollection<TimetableSlot>("timetable");
-  return { slots: items, loading, addSlot: save, deleteSlot: remove };
+  const { subjects, loading: subjectsLoading } = useSubjects();
+  const slots = useMemo(() => items.filter((slot) => subjects.some((subject) => subject.id === slot.subjectId)), [items, subjects]);
+  return { slots, loading: loading || subjectsLoading, addSlot: save, deleteSlot: remove };
 }
 
 export function useAttendanceRecords() {

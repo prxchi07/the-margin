@@ -219,3 +219,42 @@ test("privacy page opens without signing in, and feedback can be sent", async ({
   await expect(visitor.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible();
   await visitor.close();
 });
+
+test("new semester: old subjects are put away (not deleted), SGPA joins CGPA, and it can be reopened", async ({ page }) => {
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.goto("/grades");
+  await expect(page.getByText("2 past semesters + this one")).toBeVisible();
+  await page.goto("/semesters");
+  await page.getByRole("button", { name: "Start a new semester" }).click();
+  await page.getByRole("textbox", { name: "This semester is called" }).fill("Semester 3");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("radio", { name: "Put them away with this semester" }).check();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("textbox", { name: "The new semester is called" })).toHaveValue("Semester 4");
+  await page.getByRole("button", { name: "Start Semester 4" }).click();
+  await expect(page.getByText("New semester started")).toBeVisible();
+
+  // A fresh start everywhere…
+  await page.goto("/subjects");
+  await expect(page.getByRole("link", { name: /Syllabus:/ })).toHaveCount(0);
+  await page.goto("/tasks");
+  await expect(page.getByText("DBMS quiz prep")).toHaveCount(0);
+  await page.goto("/grades");
+  await expect(page.getByText("3 past semesters + this one")).toBeVisible();
+  // …but nothing lost: old subjects, notes and flashcards are still there
+  await page.goto("/flashcards");
+  await expect(page.getByText("DBMS").first()).toBeVisible();
+  await page.goto("/semesters");
+  await expect(page.getByRole("heading", { name: "Semester 3" })).toBeVisible();
+  await page.getByRole("link", { name: /Database Management Systems/ }).click();
+  await expect(page.getByText(/an earlier semester/)).toBeVisible();
+
+  // Changed your mind? Reopen it.
+  await page.goto("/semesters");
+  await page.getByRole("button", { name: "Reopen" }).click();
+  await expect(page.getByText("Back in Semester 3.")).toBeVisible();
+  await page.goto("/subjects");
+  await expect(page.getByRole("link", { name: /Syllabus:/ }).first()).toBeVisible();
+  await page.goto("/grades");
+  await expect(page.getByText("2 past semesters + this one")).toBeVisible();
+});

@@ -19,7 +19,7 @@ import { Paperclip } from "lucide-react";
 */
 export default function NotesView() {
   const { notes, loading, addNote, updateNote, deleteNote } = useNotes();
-  const { subjects } = useSubjects();
+  const { allSubjects: subjects } = useSubjects(); // every semester\'s, so older things keep their subject
   const { field } = useLook();
 
   // Your field's templates first, then the rest (a Set removes duplicates)
