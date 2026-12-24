@@ -27,7 +27,7 @@ const compact = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, 
  * Is `short` an abbreviation of `name`? It must use every word's first letter in
  * order, and may take more letters from inside a word: DBMS = D-ata-B-ase M… S…
  */
-function abbreviates(short: string, name: string): boolean {
+export function abbreviates(short: string, name: string): boolean {
   const letters = compact(short);
   const parts = words(name);
   if (parts.length < 2 || letters.length < parts.length || letters.length > 8) return false;

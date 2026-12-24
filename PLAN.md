@@ -253,7 +253,7 @@ Each phase ends with something working. A "session" ≈ 1–2 hours.
 | 3 | Subjects, syllabus checklist, timetable, attendance + bunk calculator | Amity-specific core | ✅ Done 2026-12-01 |
 | 4 | Building blocks (notes, practice, trackers, readings, logs), dashboard, stats | Everything in one view | ✅ Done 2026-12-01 |
 | 5 | In-app AI: Gemini → AI adapter + OpenRouter; syllabus PDF → topics; RAG | AI inside StudyHub | ✅ Built (real-AI test pending) |
-| 6 | MCP connector: read tools, safe create tools, OAuth | StudyHub inside Claude / ChatGPT | ✅ Built with connector tokens; OAuth after deploy |
+| 6 | MCP connector: read tools, safe create tools, OAuth | StudyHub inside Claude / ChatGPT | ✅ Built with connector tokens; OAuth not needed (claude.ai accepts a token header) |
 | 7 | Themes (Forest, Rain, Game), other field profiles, tests, deploy, README, invite classmates | Live with real users | ✅ Built; deploy + classmates pending |
 
 ---
@@ -283,4 +283,4 @@ analytics; used by N students.
 - [ ] Line up one student per field for user interviews.
 - [x] Build phases 1–7.
 - [x] Firestore-backed AI limit, demo mode, grades, calendar/planner, sharing, CI + E2E (2026-12-01).
-- [ ] Deploy to App Hosting; OAuth for MCP; push reminders (FCM); embeddings.
+- [ ] Deploy to App Hosting; push reminders (FCM); embeddings.

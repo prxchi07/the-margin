@@ -3,6 +3,12 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
+**MCP connector extended (2026-12-23), not deployed yet.** 14 tools (was 7): new get_timetable, get_grades, get_revision_plan,
+get_due_flashcards, create_page, mark_task_done, tick_topic. 300 calls per person per day; cards of archived decks no longer count
+as due; subjects can be found by initials ("DBMS"). Settings has steps for claude.ai. Tested on the emulators over HTTP; a real
+Claude app still has to be connected after the deploy. Decision: no OAuth, because claude.ai custom connectors accept a token
+in a request header (Claude's docs, read 2026-12-23). OAuth would only be needed for a one-click listing in Claude's directory.
+
 **Renamed to The Margin and redesigned (2026-12-01):** newspaper front page on notebook paper — see CLAUDE.md "Design system".
 **All 7 phases built (overnight session 2026-12-01).** Phases 1–3 earlier; Phase 4 (building blocks +
 Stats), Phase 5 (AI adapter, AI flashcards, assistant with RAG), Phase 6 (MCP connector), Phase 7 (themes,
@@ -31,11 +37,10 @@ real Claude connection, deploy.
 9. Optional: `OPENROUTER_API_KEY`; Sentry (needs an account) — `/api/client-error` logs crashes meanwhile.
 
 ## Next steps (building)
-1. After deploy: OAuth 2.1 for the MCP server (claude.ai custom connectors need it); real push reminders
+1. Connect a real Claude app to the MCP server (Settings → Connect an AI app); real push reminders
    (Firebase Cloud Messaging + a scheduled job) so reminders work with the app closed.
 2. Embeddings for retrieval (BM25 works on words; embeddings would match meaning).
-3. Save assistant chats (`chats` collection) if wanted; timetable-from-photo import.
-4. User interviews (one student per field), then tune field profiles.
+3. User interviews (one student per field), then tune field profiles.
 
 ## Open issues / to decide
 - **Not tested with real services:** Gemini (overloaded during the session), OpenRouter (no key), MCP tools
@@ -44,8 +49,8 @@ real Claude connection, deploy.
 - AI daily limit: in Firestore now, but falls back to memory if Admin credentials are missing (logs a warning).
 - Class reminder notifications only work while the app is open/installed and alive (no server push yet).
 - Grade scale and Amity template are assumptions — the user must check them.
-- MCP uses personal connector tokens, not OAuth: fine for Claude Code / local clients; claude.ai's connector
-  directory needs OAuth + HTTPS hosting.
+- MCP uses personal connector tokens, not OAuth: fine for Claude Code and claude.ai custom connectors; only a listing in
+  Claude's connector directory would need OAuth.
 - Themes: accent buttons use `text-white`; in Rain/Dark the white-on-accent contrast is a little low (~4:1).
   A proper fix is an `--on-accent` token. Game theme renames Tasks/Focus/Stats only in the sidebar.
 - npm 10.9.3 crashes ("edgesOut") resolving Vitest's optional browser peers; Vitest was installed with

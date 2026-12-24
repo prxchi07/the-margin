@@ -31,7 +31,7 @@ it("shows the kind note only for several rough days close together", () => {
 });
 
 it("mood never reaches the AI: no AI or MCP code mentions it", () => {
-  for (const file of ["src/lib/studyContext.ts", "src/lib/server/studyActions.ts", "src/lib/server/mcp/tools.ts", "src/components/assistant/AssistantView.tsx"]) {
+  for (const file of ["src/lib/studyContext.ts", "src/lib/server/studyActions.ts", "src/lib/server/mcp/tools.ts", "src/lib/connector.ts", "src/components/assistant/AssistantView.tsx"]) {
     expect(readFileSync(file, "utf8")).not.toMatch(/mood/i);
   }
 });

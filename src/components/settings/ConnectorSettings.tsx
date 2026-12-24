@@ -85,20 +85,43 @@ export default function ConnectorSettings() {
     <section className={`${cardClasses} p-5 text-sm`}>
       <h2 className="kicker mb-3 border-b border-ink pb-1">Connect an AI app (MCP)</h2>
       <p className="mb-3 text-text-muted">
-        Lets Claude (or another app that supports MCP connectors) read your subjects, syllabus, attendance and tasks, and add tasks or flashcards when you ask. It can&apos;t delete anything.
+        Lets Claude (or another app that supports MCP connectors) read your subjects, timetable, attendance, grades, tasks, notes and flashcards. When you ask, it can add
+        tasks, flashcards and pages, mark a task done or tick a topic. It can&apos;t delete anything, and it never sees your mood log.
       </p>
 
       {newToken && (
-        <div className="mb-3 rounded-control border border-warning bg-warning-soft p-3">
+        <div data-no-reload className="mb-3 rounded-control border border-warning bg-warning-soft p-3">
           <p className="font-medium">Copy your token now. It won&apos;t be shown again.</p>
           <code className="mt-1 block break-all rounded-control bg-surface p-2 text-xs">{newToken}</code>
-          <p className="mt-2 text-xs">For Claude Code, run in a terminal:</p>
+          <p className="mt-3 text-xs font-medium">Claude app (claude.ai)</p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs">
+            <li>
+              Open{" "}
+              <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer" className="underline">
+                claude.ai/customize/connectors
+              </a>{" "}
+              on a computer.
+            </li>
+            <li>Choose Add, then Add custom connector.</li>
+            <li>
+              Name: The Margin. URL: <code className="break-all">{endpoint}</code>
+            </li>
+            <li>For sign-in, choose API key, paste the token, and send it as Authorization: Bearer.</li>
+            <li>
+              No API key option? Choose No sign-in, open Request headers, pick authorization, and type <code>Bearer</code>, a space, then the token.
+            </li>
+            <li>Choose Add, then ask Claude: &quot;What&apos;s due today in The Margin?&quot;</li>
+          </ol>
+          <p className="mt-3 text-xs font-medium">Claude Code: run in a terminal</p>
           <code className="mt-1 block break-all rounded-control bg-surface p-2 text-xs">
             claude mcp add --transport http studyhub {endpoint} --header &quot;Authorization: Bearer {newToken}&quot;
           </code>
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={() => navigator.clipboard.writeText(newToken)} className={`${secondaryButton} py-1`}>
               Copy token
+            </button>
+            <button type="button" onClick={() => navigator.clipboard.writeText(endpoint)} className={`${secondaryButton} py-1`}>
+              Copy URL
             </button>
             <button type="button" onClick={() => setNewToken("")} className={`${secondaryButton} py-1`}>
               Done
@@ -136,7 +159,7 @@ export default function ConnectorSettings() {
         </ul>
       )}
       {error && <p className="mt-2 text-danger">{error}</p>}
-      <p className="mt-3 text-xs text-text-muted">Endpoint: {endpoint || "/api/mcp"}. Treat a token like a password: anyone with it can read your study data.</p>
+      <p className="mt-3 text-xs text-text-muted">Endpoint: {endpoint || "/api/mcp"}. Treat a token like a password: anyone with it can read your study data. If one leaks, revoke it here.</p>
     </section>
   );
 }

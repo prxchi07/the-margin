@@ -11,12 +11,12 @@ Replace the [brackets] with real numbers once you have them. Never claim a numbe
 - Added AI features with server-side guards: syllabus and timetable import from PDFs/photos with validated output and
   user review, and an assistant that answers from the user's own notes using BM25 retrieval with cited sources.
 - Secured multi-user data with Firestore/Storage security rules, token-verified API routes, per-user and guest rate
-  limits, file-signature checks and a 30-day restorable trash; 194 unit tests and 16 Playwright journeys run in
+  limits, file-signature checks and a 30-day restorable trash; 204 unit tests and 17 Playwright journeys run in
   GitHub Actions CI.
 
 Short version (one line, for a crowded resume):
 - Full-stack study app (Next.js, Firebase, Gemini) with SM-2 flashcards, attendance/grade maths, AI syllabus import
-  and RAG assistant; security rules, rate limits, 190+ tests and CI; live with [N] users.
+  and RAG assistant; security rules, rate limits, 200+ tests and CI; live with [N] users.
 
 ## 30-second pitch
 
@@ -36,6 +36,7 @@ revision planner, search for the AI) is pure functions with unit tests."
 | What if the AI returns bad JSON or nonsense? | `src/lib/syllabusImport.ts` (`cleanExtraction`): validate, then the user reviews |
 | How do you stop someone using up your AI budget? | `src/lib/server/rateLimit.ts`, `src/lib/aiLimits.ts` |
 | How is "delete" made safe? Why copy before delete? | `src/lib/trash.ts`, `src/lib/trashStore.ts` |
+| What is MCP, and how do you stop an AI misusing it? | `src/app/api/mcp/route.ts`, `src/lib/server/mcp/tools.ts`: hashed tokens, checked arguments, no delete tools, a daily limit, and it never guesses between two matches |
 | Why Firestore and not SQL? What are its limits? | Documents per user, offline cache, live updates; no joins, so data is shaped per screen |
 | How would it scale to 10,000 users? | Firestore and Cloud Run scale on their own; rate limits move to Firestore (done); costs are the real limit |
 | What was the hardest bug? | Pick one from `PROGRESS.md` you can explain fully (e.g. the hydration error #418, or the 60-second Hosting limit that broke streaming) |

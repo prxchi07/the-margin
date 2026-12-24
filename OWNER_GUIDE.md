@@ -45,6 +45,7 @@ They live in `apphosting.yaml`. Change the value, commit, then deploy.
 |---|---|
 | `AI_DAILY_LIMIT` | AI requests per signed-in person per day (30) |
 | `AI_GUEST_DAILY_LIMIT` / `AI_ALL_GUESTS_DAILY_LIMIT` | Demo limits (3 each, 60 together) |
+| `CONNECTOR_DAILY_LIMIT` | Requests per person per day from connected AI apps (300 if not set) |
 | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` | Which Gemini models are used. **If AI suddenly stops working, Google may have retired a model:** add `GEMINI_MODEL` with a current name from AI Studio and deploy |
 | `APP_TIMEZONE` | Asia/Kolkata |
 

@@ -50,7 +50,7 @@ Works on phones too (installable as an app), with a bottom menu.
 | Sharing | Share a deck or timetable with an 8-character code. |
 | Demo | "Try the demo" creates a guest account with a sample semester dated from today; it deletes itself afterwards. |
 | Your data | Export everything as JSON, or delete your account and all data. |
-| MCP connector | Claude and other MCP clients can read your overview and create tasks or flashcards (no deletes). |
+| MCP connector | Claude and other MCP clients can use your study data through 14 tools: read subjects, timetable, grades, revision plan and notes, quiz you on due cards, add tasks, cards and pages, tick topics. No deletes, a daily limit, and never the mood log. |
 
 ## Engineering highlights
 
@@ -93,8 +93,8 @@ streaming + uploads ────────────────────
 
 ## Tests
 
-- **194 unit tests** (Vitest) for the logic in `src/lib/`.
-- **16 end-to-end journeys** (Playwright), each run on a desktop and a phone screen, clicking through the real app
+- **204 unit tests** (Vitest) for the logic in `src/lib/`.
+- **17 end-to-end journeys** (Playwright), each run on a desktop and a phone screen, clicking through the real app
   against the Firebase emulators.
 - GitHub Actions runs lint, type check, unit tests, build and the end-to-end tests on every push.
 

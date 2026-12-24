@@ -258,3 +258,25 @@ test("new semester: old subjects are put away (not deleted), SGPA joins CGPA, an
   await page.goto("/grades");
   await expect(page.getByText("2 past semesters + this one")).toBeVisible();
 });
+
+test("connected AI app: a token from Settings can tick a topic, and stops working when revoked", async ({ page, request }) => {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Create token" }).click();
+  const token = (await page.locator("code", { hasText: /^shub_/ }).textContent({ timeout: 15_000 }))?.trim();
+
+  /** Call one MCP tool the way Claude does: JSON-RPC with the token in a header. */
+  const callTool = (name: string, args: object) =>
+    request.post("/api/mcp", {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } },
+    });
+  expect((await (await callTool("tick_topic", { subject: "DBMS", topic: "ACID properties" })).json()).result.isError).toBe(false);
+  await page.goto("/subjects/demo-dbms");
+  await expect(page.getByText("4 of 8 topics covered")).toBeVisible();
+
+  await page.goto("/settings");
+  page.once("dialog", (dialog) => dialog.accept()); // "Revoke …?"
+  await page.getByRole("button", { name: "Revoke" }).click();
+  await expect(page.getByText("No tokens yet.")).toBeVisible();
+  expect((await callTool("list_tasks", {})).status()).toBe(401);
+});

@@ -65,10 +65,12 @@ Verify with lint + type check + tests + build, and check the page in the browser
   `syllabus.ts` (import prompt). Routes: `/api/ai/status|flashcards|chat`. Pure helpers: `src/lib/aiFlashcards.ts`,
   `aiChat.ts`, `retrieval.ts` (BM25), `studyContext.ts` (subjects/notes/readings → searchable docs), `aiClient.ts`.
 - MCP: `src/app/api/mcp/route.ts` (JSON-RPC; spec 2026-07-28 + 2025 `initialize`), tools in
-  `src/lib/server/mcp/tools.ts` (read + create only, args validated), data in `src/lib/server/studyActions.ts`,
+  `src/lib/server/mcp/tools.ts` (read, create, and two undoable changes: task done, topic ticked; never delete; args validated), data in `src/lib/server/studyActions.ts`,
   tokens in `src/lib/server/connectorTokens.ts` + `/api/connector/tokens`. Admin SDK in `src/lib/server/admin.ts`
   bypasses rules: ALWAYS scope to the verified uid. Needs `gcloud auth application-default login` locally
   against the real project; emulators need nothing.
+  Pure MCP logic (matching names without guessing, grade report, Markdown → page blocks) in `src/lib/connector.ts` (tested);
+  300 tool calls per person per day in `connectorLimit.ts` (`CONNECTOR_DAILY_LIMIT`). claude.ai connects with a request header (no OAuth needed).
 - Building blocks: types/logic `src/lib/blocks.ts`, hooks `useNotes/usePractice/useBoard/useReadings/useLogbook`,
   pages `/notes /practice /board /readings /logbook`, `/stats`, `/assistant`. Field profile `blocks` decides the
   sidebar (`navItemsFor`). Themes: tokens in globals.css, extras (words, timer visual, backdrop) in
