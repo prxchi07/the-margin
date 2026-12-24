@@ -3,10 +3,10 @@
 Read this with `PLAN.md` at the start of each session. Newest entries at the top.
 
 ## Current status
-**MCP connector extended (2026-12-23), not deployed yet.** 14 tools (was 7): new get_timetable, get_grades, get_revision_plan,
+**MCP connector extended (2026-12-23), live since 2026-12-24.** 14 tools (was 7): new get_timetable, get_grades, get_revision_plan,
 get_due_flashcards, create_page, mark_task_done, tick_topic. 300 calls per person per day; cards of archived decks no longer count
 as due; subjects can be found by initials ("DBMS"). Settings has steps for claude.ai. Tested on the emulators over HTTP; a real
-Claude app still has to be connected after the deploy. Decision: no OAuth, because claude.ai custom connectors accept a token
+Claude app still has to be connected. Decision: no OAuth, because claude.ai custom connectors accept a token
 in a request header (Claude's docs, read 2026-12-23). OAuth would only be needed for a one-click listing in Claude's directory.
 
 **Renamed to The Margin and redesigned (2026-12-01):** newspaper front page on notebook paper — see CLAUDE.md "Design system".
